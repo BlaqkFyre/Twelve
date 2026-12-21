@@ -1,0 +1,50 @@
+# TWELVE
+
+A two-player card game for phones, tablets and computers. Lowest score wins. Play by sharing one device, or live on two phones.
+
+Plain HTML, CSS and JavaScript: no build step and nothing to install.
+
+## Run it
+`python tools/serve.py`, then open http://localhost:8793
+
+## Test it
+- In a browser: http://localhost:8793/tests/
+- With Node: `node tests/run.mjs` (GitHub runs this before every publish; a failure stops the publish)
+- Two-phone play without Firebase: open http://localhost:8793/?tabs in two tabs and play one against the other (localhost only)
+
+## Publish it
+1. Push to the `main` branch of the GitHub repository.
+2. Once only: repository Settings → Pages → Source → **GitHub Actions**.
+3. Each push after that tests and publishes the site. All paths are relative, so it works from `/<repository>/`.
+
+## Switch on two-phone play
+1. In the Firebase console, create a project on the free Spark plan.
+2. Build → Firestore Database → Create database (production mode).
+3. Firestore → Rules: paste in `firestore.rules`, then Publish.
+4. Build → Authentication → Sign-in method: enable **Anonymous**.
+5. Authentication → Settings → Authorised domains: add your `github.io` address.
+6. Project settings → Your apps → Web app: copy the settings into `js/firebase-config.js`.
+
+## How it fits together
+| File | What it does |
+|---|---|
+| `js/engine.js` | Cards, shuffle, turns, scoring. No screen code. `viewFor()` is the only thing the screen sees |
+| `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
+| `js/stats.js` | Match history, statistics, highlights, export |
+| `js/app.js` | Screens, taps and animation |
+| `js/themes.js`, `css/themes.css` | The seven looks |
+| `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
+
+## Fairness
+- The 150 cards are shuffled in full before each round (Fisher-Yates, using the browser's cryptographic random numbers), dealt alternately, and the order never changes afterwards.
+- Nothing adjusts the cards for score, player or anything else. If the draw pile runs out, the discards (except the top one) are shuffled to refill it.
+- Face-down tiles and the draw pile are never put on the page, even in a hidden form.
+- **Limit:** the device or the shared game record has to store the whole deck, so someone technical could look it up with developer tools. Preventing that needs a paid server.
+
+## Rules where published versions differ
+- A swapped-out tile goes on the discard pile first, then any cleared column on top of it.
+- If the player who ended the round ties for lowest, their positive score is doubled.
+- The match ends when anyone reaches 100. Equal totals are a draw.
+
+## Where things are saved
+Finished matches, names, settings and an unfinished shared game are kept in the browser on each device. Clearing browser data removes them; export from the Statistics page to keep a copy. A two-phone result is saved on both phones.

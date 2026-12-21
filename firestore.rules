@@ -1,0 +1,43 @@
+rules_version = '2';
+// Security rules for TWELVE two-phone games.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+// Each game is one document named by its 6-character code. Players sign in anonymously.
+// Nobody can list games. Only the two players can change a game, and a third person can't join.
+// Anyone who has the code can read the game record, which includes the face-down tiles: the app never
+// shows them, but these rules can't hide them. Fine between friends; not suitable for playing strangers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{code} {
+      function signedIn() { return request.auth != null; }
+      function player(p) { return p is map && p.keys().hasOnly(['name']) && p.name is string && p.name.size() > 0 && p.name.size() <= 14; }
+      function shape(d) {
+        return d.keys().hasOnly(['host', 'guest', 'hostPlayer', 'guestPlayer', 'state', 'v', 'updated'])
+          && player(d.hostPlayer) && d.v is int && d.updated == request.time;
+      }
+
+      allow get: if signedIn();
+      allow list, delete: if false;
+
+      allow create: if signedIn() && code.matches('^[A-Z2-9]{6}$') && shape(request.resource.data)
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.guest == null && request.resource.data.guestPlayer == null
+        && request.resource.data.state == null && request.resource.data.v == 0;
+
+      allow update: if signedIn() && shape(request.resource.data)
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.hostPlayer == resource.data.hostPlayer
+        && request.resource.data.v == resource.data.v + 1
+        && request.resource.data.state is string && request.resource.data.state.size() < 200000
+        && player(request.resource.data.guestPlayer)
+        && (
+          // joining: the free seat, once, as yourself
+          (resource.data.guest == null && request.auth.uid != resource.data.host && request.resource.data.guest == request.auth.uid)
+          // playing: one of the two players, with the seats unchanged
+          || (resource.data.guest != null && request.auth.uid in [resource.data.host, resource.data.guest]
+              && request.resource.data.guest == resource.data.guest
+              && request.resource.data.guestPlayer == resource.data.guestPlayer)
+        );
+    }
+  }
+}

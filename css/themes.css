@@ -1,0 +1,71 @@
+/* Each theme only sets colours. Layout is shared and lives in styles.css.
+   Tile groups: neg (-2, -1), zero, low (1-4), mid (5-8), high (9-12). */
+:root, [data-theme="refined"] {
+  color-scheme: dark;
+  --ink: #f6f1e6; --muted: #b9c3d1; --veil: rgb(9 19 34 / .38); --line: rgb(230 183 92 / .38);
+  --panel: #12233a; --panel2: #1b3150; --panel-ink: #f6f1e6; --panel-muted: #b9c3d1;
+  --chip: rgb(10 22 38 / .82); --accent: #e6b75c; --accent-ink: #1c1405;
+  --p1: #4fdbe6; --p2: #f5c25a; --c1: #17a2b8; --c2: #d08a10; --chart: #0d1b2e;
+  --btn-a: linear-gradient(#34506f, #1d3350); --btn-a-ink: #fff; --btn-b: linear-gradient(#eec36b, #c48a2c); --btn-b-ink: #221603;
+  --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e;
+  --f-ink: #13233a; --edge-face: rgb(255 255 255 / .75);
+  --f-neg: linear-gradient(135deg, #dfe5ff, #93a4ec); --f-zero: linear-gradient(135deg, #fff, #cfdbe6);
+  --f-low: linear-gradient(135deg, #f1fbf4, #7fc9bd); --f-mid: linear-gradient(135deg, #fff5dc, #f0b952); --f-high: linear-gradient(135deg, #ffeadd, #ee8763);
+}
+[data-theme="hybrid"] {
+  --veil: rgb(13 18 54 / .2); --line: rgb(255 255 255 / .25);
+  --panel: #171d50; --panel2: #232b6e; --chip: rgb(13 18 54 / .88); --muted: #c4c9ee; --panel-muted: #c4c9ee; --chart: #10153f;
+  --p1: #35e0e6; --p2: #ffab4a; --accent: #35e0e6; --accent-ink: #04282b;
+  --btn-a: linear-gradient(#1fb9ac, #0a7f7c); --btn-a-ink: #fff; --btn-b: linear-gradient(#ff7a45, #d63a1c); --btn-b-ink: #fff;
+  --f-neg: linear-gradient(135deg, #f0e2ff, #a56df0); --f-zero: linear-gradient(135deg, #fff, #bcd4ff);
+  --f-low: linear-gradient(135deg, #d9fff7, #2fc9bb); --f-mid: linear-gradient(135deg, #fff3cf, #ffb02e); --f-high: linear-gradient(135deg, #ffe0d6, #ff6d55);
+}
+[data-theme="contemporary"] {
+  --veil: rgb(8 6 28 / .25); --line: rgb(120 130 255 / .4); --muted: #b9b8e2;
+  --panel: #15113a; --panel2: #221c57; --panel-muted: #b9b8e2; --chip: rgb(14 11 42 / .85); --chart: #100c2e;
+  --p1: #3fd4ff; --p2: #d987ff; --accent: #7b8cff; --accent-ink: #080622;
+  --btn-a: linear-gradient(#1c70d8, #0f47a0); --btn-a-ink: #fff; --btn-b: linear-gradient(#9a3fe0, #6420a8); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #1d1a55, #0c0a2b); --back-ink: #cfe2ff; --edge: #5b62d8;
+  --f-neg: linear-gradient(135deg, #7df0ff, #1fa5d8); --f-zero: linear-gradient(135deg, #f4f6ff, #b9c3f7);
+  --f-low: linear-gradient(135deg, #c5fff0, #35c9b5); --f-mid: linear-gradient(135deg, #ffe9d2, #f3a566); --f-high: linear-gradient(135deg, #8d48e0, #4a1b94); --fi-high: #fff;
+}
+[data-theme="forest"] {
+  --veil: rgb(9 24 14 / .38); --line: rgb(168 205 116 / .4); --muted: #c5d6b6;
+  --panel: #182c1d; --panel2: #25432c; --panel-muted: #c5d6b6; --chip: rgb(13 31 20 / .82); --chart: #12231a;
+  --p1: #6fe3c1; --p2: #f2cd5c; --accent: #a8cd74; --accent-ink: #14230a;
+  --btn-a: linear-gradient(#46793a, #274d22); --btn-a-ink: #fff; --btn-b: linear-gradient(#dba63e, #a87018); --btn-b-ink: #1e1303;
+  --back: linear-gradient(90deg, #5f4327, #7a5834 30%, #644628 62%, #533a21); --back-ink: #f2e2b8; --edge: #3d2a17;
+  --f-ink: #22301a; --edge-face: rgb(94 82 50 / .6);
+  --f-neg: linear-gradient(135deg, #e5f3ff, #a3c8d8); --f-zero: linear-gradient(135deg, #fdfcf4, #d8d9c4);
+  --f-low: linear-gradient(135deg, #f1f7dc, #b5cf86); --f-mid: linear-gradient(135deg, #fbf0cd, #dfc078); --f-high: linear-gradient(135deg, #f9dfc4, #d5935c);
+}
+[data-theme="castle"] {
+  --veil: rgb(18 18 30 / .42); --line: rgb(214 178 96 / .45); --muted: #d2cddb;
+  --panel: #232536; --panel2: #34374f; --panel-muted: #c9c6d6; --chip: rgb(22 23 38 / .86); --chart: #181a29;
+  --p1: #6fc3ff; --p2: #ffc861; --accent: #dcb458; --accent-ink: #1e1503;
+  --btn-a: linear-gradient(#2f62b8, #1b3c7c); --btn-a-ink: #fff; --btn-b: linear-gradient(#bd3038, #821b22); --btn-b-ink: #fff;
+  --back: linear-gradient(#24509c, #14305f); --back-ink: #ecc566; --edge: #d3a94c;
+  --f-ink: #241c10; --edge-face: #d3a94c;
+  --f-neg: linear-gradient(#3a72cc, #1c4488); --fi-neg: #fff; --f-zero: linear-gradient(#f2f3f7, #b7bdca);
+  --f-low: linear-gradient(#bcd6ef, #7ba6d2); --f-mid: linear-gradient(#f8e8c0, #dcbb78); --f-high: linear-gradient(#c63a41, #87191f); --fi-high: #fff;
+}
+[data-theme="snow"] {
+  color-scheme: light;
+  --ink: #0e2a50; --muted: #274a75; --veil: rgb(240 248 255 / .45); --line: rgb(30 80 140 / .35);
+  --panel: #f7fbff; --panel2: #dfeefb; --panel-ink: #0e2a50; --panel-muted: #3b5a80; --chip: #12376b; --chart: #f7fbff;
+  --p1: #7fe6ff; --p2: #ffd67a; --c1: #0e7fa8; --c2: #b8720a; --accent: #14498f; --accent-ink: #fff;
+  --btn-a: linear-gradient(#2a86d2, #125a9c); --btn-a-ink: #fff; --btn-b: linear-gradient(#f2ab35, #cf7c0c); --btn-b-ink: #231400;
+  --back: linear-gradient(145deg, #1c4f96, #0f2f66); --back-ink: #f0cc75; --edge: #c79a3e;
+  --f-ink: #0f2b55; --edge-face: rgb(120 160 200 / .7);
+  --f-neg: linear-gradient(135deg, #cfe2ff, #7fa8ec); --f-zero: linear-gradient(135deg, #fff, #dbe6ef);
+  --f-low: linear-gradient(135deg, #eafaff, #9adcf0); --f-mid: linear-gradient(135deg, #fffaf0, #f0d9ab); --f-high: linear-gradient(135deg, #ffede8, #f2a493);
+}
+[data-theme="christmas"] {
+  --veil: rgb(9 18 42 / .36); --muted: #c3cfe6; --panel: #132448; --panel2: #1e3565; --panel-muted: #c3cfe6; --chip: rgb(10 20 46 / .86); --chart: #0e1b38;
+  --p1: #7fe3ff; --p2: #ffcd68; --accent: #ecc061; --accent-ink: #1f1503;
+  --btn-a: linear-gradient(#2c72b8, #174578); --btn-a-ink: #fff; --btn-b: linear-gradient(#d23a3f, #931c22); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #1a3363, #0d1c3d); --back-ink: #ecc061; --edge: #c99a43;
+  --f-ink: #1d2030; --edge-face: rgb(190 145 70 / .8);
+  --f-neg: linear-gradient(135deg, #eef6ff, #a9c9ea); --f-zero: linear-gradient(135deg, #fffefb, #e4dfd2);
+  --f-low: linear-gradient(135deg, #f7f8e6, #bcd5a6); --f-mid: linear-gradient(135deg, #fff6df, #ecc98a); --f-high: linear-gradient(135deg, #ffeadd, #e99f86);
+}

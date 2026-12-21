@@ -1,0 +1,10 @@
+# TWELVE: guide for Claude
+Personal two-player card game. Plain HTML/CSS/JS, no build step. See README.md for files, testing and publishing.
+
+- The screen must only use `viewFor()` output. Never pass engine state to rendering code: it holds hidden cards.
+- Never alter the shuffle to affect outcomes. The owner wants real-card randomness.
+- Public name is TWELVE; don't use the original game's name or artwork.
+- Run http://localhost:8793/tests/ after any rules, stats or room change, and add a test for new rules.
+- `localhost:8793/?tabs` lets two tabs play each other without Firebase.
+- Don't wait on animation events alone: they stall when the page is in the background.
+- If the shared record's fields change in `js/room.js`, update `firestore.rules` and tell the owner to publish it again.

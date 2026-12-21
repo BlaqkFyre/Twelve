@@ -1,0 +1,5 @@
+# Design briefs and concept pictures stay on this computer
+*.docx
+*Card Game*.png
+.claude/settings.local.json
+__pycache__/

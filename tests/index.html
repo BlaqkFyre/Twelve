@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TWELVE tests</title>
+<style>body{font:16px/1.5 system-ui;max-width:44rem;margin:2rem auto;padding:0 1rem}li.bad{color:#b00020;font-weight:600}</style>
+<h1 id="sum">Running…</h1><ul id="list"></ul>
+<script type="module">
+import { runAll } from './tests.js';
+const r = await runAll(), bad = r.filter(x => !x.ok);
+sum.textContent = bad.length ? `${bad.length} of ${r.length} tests failed` : `All ${r.length} tests passed`;
+for (const x of r) { const li = document.createElement('li'); li.className = x.ok ? '' : 'bad'; li.textContent = (x.ok ? '✓ ' : '✗ ') + x.name + (x.ok ? '' : `: ${x.error}`); list.append(li); }
+</script></html>

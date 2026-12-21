@@ -1,0 +1,593 @@
+import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
+import { recordFrom, saveMatch, loadHistory, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
+import { connect, onlineReady, createRoom, joinRoom, playInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
+import { THEMES, scene, backArt, motif, emblem } from './themes.js';
+import { lineChart, wireCharts } from './charts.js';
+import { sound } from './sound.js';
+import { esc, num, wait, readJSON, writeJSON } from './util.js';
+
+const $ = (s, root = document) => root.querySelector(s);
+const app = $('#app');
+const GAME_KEY = 'twelve-game-v1', ROOM_KEY = 'twelve-room-v1', PREFS_KEY = 'twelve-prefs-v1', NAMES_KEY = 'twelve-names-v1';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const prefs = { theme: 'refined', sound: true, calm: reduced.matches, pass: true, ...readJSON(PREFS_KEY) };
+if (!THEMES.some(t => t.id === prefs.theme)) prefs.theme = 'refined';
+const names = () => ({ a: '', b: '', me: '', ...readJSON(NAMES_KEY) });
+const play$ = name => sound(name, prefs.sound);
+
+/* ---------- Icons ---------- */
+const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), back: icon('<path d="M15 5l-7 7 7 7"/>'), close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+  draw: icon('<rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/>'), take: icon('<path d="M12 3v11M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+  drop: icon('<path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'), undo: icon('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  up: icon('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'), close2: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), star: icon('<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.3 9z"/>'),
+  double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
+};
+
+/* ---------- Toasts and dialogs ---------- */
+let toastTimer;
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.classList.add('on');
+  (($('dialog[open]:last-of-type')) || document.body).append(t); // stay above an open dialog
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('on'); document.body.append(t); }, 3200);
+}
+function dialog(html, { cls = '', locked = false, title = '' } = {}) {
+  const d = document.createElement('dialog');
+  d.className = cls;
+  if (title) d.setAttribute('aria-label', title);
+  d.innerHTML = cls === 'full' ? html : `<div class="panel">${title ? `<div class="dlg-head"><h2>${esc(title)}</h2>${locked ? '' : `<button class="round-btn" data-act="close" aria-label="Close">${I.close}</button>`}</div>` : ''}${html}</div>`;
+  if (locked) d.addEventListener('cancel', e => e.preventDefault());
+  else d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  // Browsers can report a close late, so tidy up straight away; the listener covers the Escape key.
+  d.closed = new Promise(done => {
+    const tidy = () => { if (d.contains($('#toast'))) document.body.append($('#toast')); d.remove(); done(); };
+    d.close = () => { HTMLDialogElement.prototype.close.call(d); tidy(); };
+    d.addEventListener('close', tidy);
+  });
+  document.body.append(d); d.showModal(); wireCharts(d);
+  return d;
+}
+const closeDialogs = () => document.querySelectorAll('dialog').forEach(d => d.close());
+function ask(title, text, yes) {
+  return new Promise(done => {
+    const d = dialog(`<p>${esc(text)}</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn main" data-yes>${esc(yes)}</button></div>`, { title });
+    $('[data-yes]', d).onclick = () => { done(true); d.close(); };
+    d.closed.then(() => done(false));
+  });
+}
+
+/* ---------- Theme ---------- */
+function applyPrefs() {
+  document.documentElement.dataset.theme = prefs.theme;
+  document.documentElement.toggleAttribute('data-calm', prefs.calm);
+  if ($('#scene').dataset.id !== prefs.theme) { $('#scene').innerHTML = scene(prefs.theme); $('#scene').dataset.id = prefs.theme; }
+  $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
+}
+const savePrefs = () => { writeJSON(PREFS_KEY, prefs); applyPrefs(); };
+
+/* ---------- Tiles ---------- */
+const groupOf = v => (v < 0 ? 'neg' : v === 0 ? 'zero' : v <= 4 ? 'low' : v <= 8 ? 'mid' : 'high');
+const faceHTML = v => `<span class="face g-${groupOf(v)}"><b class="num">${num(v)}</b>${motif(prefs.theme, groupOf(v))}</span>`;
+// A face-down tile has no number anywhere in the page, only its back.
+const insides = cell => `<span class="flipper"><span class="back">${cell?.up ? '' : backArt(prefs.theme)}</span>${cell?.up ? faceHTML(cell.v) : ''}</span>`;
+const tile = (cell, cls = '', attrs = '') => `<span class="tile ${cell ? (cell.up ? 'up' : '') : 'gone'} ${cls}" ${attrs}>${cell ? insides(cell) : ''}</span>`;
+const say = cell => (!cell ? 'cleared' : cell.up ? num(cell.v).replace('−', 'minus ') : 'face down');
+
+function smallBoard(grid, cleared = []) {
+  const cells = grid.map((c, i) => { const g = cleared.find(x => x.c === i % 4); return g ? tile({ up: true, v: g.v }, 'ghost') : tile(c); });
+  return `<div class="grid12" role="img" aria-label="${[0, 1, 2].map(r => `Row ${r + 1}: ${grid.slice(r * 4, r * 4 + 4).map(say).join(', ')}`).join('. ')}">${cells.join('')}</div>`;
+}
+
+/* ---------- Pages ---------- */
+let page = 'home';
+function show(name, html) { page = name; app.innerHTML = html; app.scrollTop = 0; wireCharts(app); }
+const pageHead = title => `<div class="head"><button class="round-btn" data-act="home" aria-label="Back">${I.back}</button><h1>${title}</h1></div>`;
+
+function home() {
+  if (game?.mode === 'online' && game.state?.phase === 'gameEnd') localStorage.removeItem(ROOM_KEY);
+  leaveGame();
+  closeDialogs();
+  history.replaceState(null, '', location.pathname + location.search);
+  document.title = 'TWELVE';
+  const saved = readJSON(GAME_KEY), room = readJSON(ROOM_KEY);
+  show('home', `<div class="page home">
+    <div class="logo">${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small></div>
+    <div class="fan" aria-hidden="true">${[-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join('')}</div>
+    <div class="stack">
+      ${saved ? `<button class="btn main" data-act="resume"><span>Resume game<small>${esc(saved.players[0].name)} and ${esc(saved.players[1].name)}, round ${saved.round}</small></span></button>` : ''}
+      ${room ? `<button class="btn main" data-act="rejoin"><span>Rejoin two-phone game<small>Code ${esc(room.code)}</small></span></button>` : ''}
+      <button class="btn ${saved || room ? 'alt' : 'main'}" data-act="setup"><span>Share this device<small>Pass it between turns</small></span></button>
+      <button class="btn alt" data-act="online"><span>Play on two phones<small>Live, each on your own</small></span></button>
+      <div class="row"><button class="btn" data-act="stats">Statistics</button><button class="btn" data-act="rules">How to play</button></div>
+      <button class="btn" data-act="settings">Themes and settings</button>
+    </div></div>`);
+}
+
+const nameField = (id, label, value) => `<label class="field">${label}<input type="text" id="${id}" maxlength="12" autocomplete="off" value="${esc(value)}" required></label>`;
+
+function setupPage() {
+  const n = names();
+  show('setup', `<form class="page" data-form="setup">${pageHead('Who’s playing?')}
+    <div class="panel stack">${nameField('n1', 'Player 1', n.a)}${nameField('n2', 'Player 2', n.b)}
+    <p class="muted">Statistics are kept by name, so use the same names each time.</p></div>
+    <button class="btn main">Deal the tiles</button></form>`);
+}
+
+function onlinePage(code = '') {
+  if (!onlineReady()) return dialog('<p>Two-phone play needs the free Firebase connection, which hasn’t been added to this copy of the game yet. Sharing one device works now.</p>', { title: 'Not switched on yet' });
+  const n = names();
+  show('online', `<form class="page" data-form="join">${pageHead(code ? 'Join the game' : 'Play on two phones')}
+    <div class="panel stack">${nameField('me', 'Your name', n.me || n.a)}</div>
+    ${code ? '' : '<div class="panel stack"><h2>Start a game</h2><p class="muted">You’ll get a link and a code to send to the other player.</p><button type="button" class="btn main" data-act="host">Start a game</button></div>'}
+    <div class="panel stack">${code ? '' : '<h2>Join a game</h2>'}<label class="field">Game code<input type="text" class="code-in" id="code" maxlength="${CODE_LENGTH}" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code)}" required></label>
+    <button class="btn ${code ? 'main' : 'alt'}">Join</button></div></form>`);
+}
+
+const inviteLink = code => `${location.origin}${location.pathname}${location.search}#join=${code}`;
+function lobby(code) {
+  show('lobby', `<div class="page">${pageHead('Invite the other player')}
+    <div class="panel stack"><p class="muted" style="text-align:center">Send the link, or read out this code</p><div class="room-code">${esc(code)}</div>
+    <button class="btn main" data-act="invite">Send the link</button></div>
+    <p style="text-align:center" role="status">Waiting for them to join…</p></div>`);
+}
+
+/* ---------- The game in progress ---------- */
+// game: { mode, state, persp, seat, code, net, stop }. persp is whose board is the large one.
+let game = null, busy = false, queue = Promise.resolve(), resultsFor = null;
+const live = g => game === g && page === 'game';
+
+function leaveGame() { game?.stop?.(); game = null; busy = false; queue = Promise.resolve(); resultsFor = null; }
+const viewNow = (g = game) => viewFor(g.state, g.mode === 'online' ? g.seat : (g.state.turn ?? g.persp));
+const activeShared = (v, persp) => (v.phase === 'setup' ? (faceUp(v.grids[persp]) < 2 ? persp : 1 - persp) : v.turn ?? persp);
+
+function startShared(state) {
+  leaveGame();
+  game = { mode: 'shared', state, persp: 0 };
+  game.persp = activeShared(viewNow(), 0);
+  writeJSON(GAME_KEY, state);
+  drawGame(viewNow());
+  const v = viewNow();
+  if (v.phase === 'roundEnd' || v.phase === 'gameEnd') showResults(v);
+}
+
+function drawGame(v) {
+  const them = 1 - game.persp;
+  const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
+  show('game', `<section class="game" aria-label="Game table">
+    <header class="score">${chip(v, order[0])}<div class="logo">${emblem(prefs.theme)}TWELVE<small data-round></small></div>${chip(v, order[1])}</header>
+    <div class="bar"><button class="tracker" data-act="peek" style="--who:var(--p${them + 1})"></button><button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button></div>
+    <p class="status" role="status"></p>
+    <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
+    <div class="actions"></div>
+    <div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
+    <aside class="opp panel"><h2></h2><div data-opp></div></aside></section>`);
+  paint(v);
+}
+const chip = (v, p) => `<div class="chip c${p}" data-chip="${p}"><span>${esc(v.players[p].name)}</span><b></b></div>`;
+
+function canTap(v, i) {
+  if (busy) return false;
+  const me = game.persp, cell = v.grids[me][i];
+  if (!cell) return false;
+  if (v.phase === 'setup') return !cell.up && faceUp(v.grids[me]) < 2;
+  if (v.turn !== me || (game.mode === 'online' && v.turn !== game.seat)) return false;
+  return v.phase === 'held' || (v.phase === 'reveal' && !cell.up);
+}
+const myTurn = v => !busy && v.turn === game.persp && v.phase === 'turn';
+
+function statusText(v) {
+  const me = game.persp, other = esc(v.players[1 - me].name), online = game.mode === 'online';
+  const you = online ? '' : `${esc(v.players[me].name)}: `;
+  const cap = t => (you ? you + t[0].toLowerCase() + t.slice(1) : t);
+  if (v.phase === 'setup') {
+    const left = 2 - faceUp(v.grids[me]);
+    return left > 0 ? cap(left === 2 ? 'Turn over two tiles' : 'Turn over one more tile') : online ? `Waiting for ${other} to turn over two tiles` : '';
+  }
+  if (v.phase === 'roundEnd' || v.phase === 'gameEnd') return 'All tiles revealed';
+  const lead = v.last.start ? `${startLine(v)}<br>` : '';
+  const final = v.ender !== null ? 'Last turn! ' : '';
+  if (v.turn !== me) return `${lead || moveLine(v)}${{ turn: `${final}${other}’s turn`, held: v.held?.from === 'draw' ? `${other} drew a tile` : `${other} took the ${num(v.held?.v)}`, reveal: `${other} is turning over a tile` }[v.phase]}`;
+  if (v.phase === 'held') return v.held.from === 'draw' ? `You drew ${num(v.held.v)}. Tap a tile to swap it,<br>or discard it` : `Tap the tile you want to swap for the ${num(v.held.v)}`;
+  if (v.phase === 'reveal') return 'Now turn over one hidden tile';
+  return `${lead || (online ? moveLine(v) : '')}${final}${cap('Draw a tile or take the discard')}`;
+}
+const startLine = v => {
+  const s = v.last.start, n = esc(v.players[v.starter].name);
+  if (s.by === 'ended') return `${n} ended the last round, so goes first.`;
+  if (s.by === 'chance') return `Both showed ${num(s.sums[0])}. ${n} goes first by chance.`;
+  return `${n} goes first with the higher tiles, ${num(Math.max(...s.sums))} to ${num(Math.min(...s.sums))}.`;
+};
+function lastMove(v) {
+  const l = v.last, n = esc(v.players[l.p]?.name ?? '');
+  const cleared = l.cleared?.length ? ` and cleared a column of ${num(l.cleared[0].v)}s` : '';
+  if (l.type === 'place') return `${n} swapped ${l.wasHidden ? 'a hidden tile' : `a ${num(l.out)}`} for a ${num(l.v)}${cleared}.`;
+  if (l.type === 'flip') return `${n} discarded a ${num(l.dropped)} and turned over a ${num(l.v)}${cleared}.`;
+  return '';
+}
+const moveLine = v => { const t = lastMove(v); return t && v.last.p !== game.persp ? `${t}<br>` : ''; };
+
+function trackerHTML(v, p) {
+  const g = v.grids[p], up = faceUp(g), hid = faceDown(g), gone = 12 - up - hid;
+  return `<span class="who">${esc(v.players[p].name)}<span class="segs" aria-hidden="true">${'<i class="f"></i>'.repeat(up)}${'<i></i>'.repeat(hid)}${'<i class="x"></i>'.repeat(gone)}</span></span><span>${up} / ${up + hid} revealed</span><span>${hid} hidden</span>`;
+}
+
+// Brings the table up to date with a view. Only tiles that changed are touched, so they can animate.
+function paint(v, grid = v.grids[game.persp]) {
+  const me = game.persp, them = 1 - me;
+  app.querySelectorAll('[data-chip]').forEach(el => {
+    const p = +el.dataset.chip;
+    $('b', el).textContent = num(v.totals[p]);
+    el.classList.toggle('on', v.turn === p || (v.phase === 'setup' && faceUp(v.grids[p]) < 2 && (game.mode === 'online' || p === me)));
+  });
+  $('[data-round]').textContent = `Round ${v.round}`;
+  const tr = $('.tracker'); tr.innerHTML = trackerHTML(v, them); tr.classList.toggle('near', faceDown(v.grids[them]) <= 2);
+  tr.setAttribute('aria-label', `See ${v.players[them].name}’s tiles. ${faceUp(v.grids[them])} revealed, ${faceDown(v.grids[them])} hidden.`);
+  const st = $('.status'), text = statusText(v);
+  if (st.dataset.t !== text) { st.innerHTML = `<span>${text}</span>`; st.dataset.t = text; }
+  st.classList.toggle('last', v.ender !== null && v.phase !== 'roundEnd' && v.phase !== 'gameEnd');
+
+  app.querySelectorAll('.board .tile').forEach((el, i) => {
+    const cell = grid[i], key = !cell ? 'gone' : cell.up ? `up${cell.v}` : 'down', was = el.dataset.k;
+    if (key !== was) {
+      el.dataset.k = key;
+      if (key === 'gone') el.innerHTML = '';
+      else if (was === 'down' && cell.up) $('.flipper', el).insertAdjacentHTML('beforeend', faceHTML(cell.v)); // keep the back while it turns
+      else el.innerHTML = insides(cell);
+      if (was === 'down') void el.offsetWidth;
+      el.classList.toggle('up', !!cell?.up); el.classList.toggle('gone', !cell);
+    }
+    const can = canTap(v, i);
+    el.classList.toggle('can', can);
+    el.setAttribute('aria-disabled', !can);
+    el.setAttribute('aria-label', `Row ${Math.floor(i / 4) + 1}, column ${i % 4 + 1}: ${say(cell)}`);
+  });
+
+  const mine = v.turn === me, turn = myTurn(v), top = v.discardTop;
+  let a = '';
+  if (v.phase === 'turn') a = `<button class="btn alt" data-act="draw" ${turn ? '' : 'disabled'}>${I.draw}Draw a tile</button><button class="btn main" data-act="take" ${turn ? '' : 'disabled'}>${I.take}Take the ${num(top)}</button>`;
+  if (v.phase === 'held' && mine) a = v.held.from === 'draw' ? `<button class="btn main" data-act="discardHeld">${I.drop}Discard the ${num(v.held.v)}</button>` : `<button class="btn alt" data-act="putBack">${I.undo}Put it back</button>`;
+  $('.actions').innerHTML = a;
+  const [dp, xp] = app.querySelectorAll('.pile');
+  dp.innerHTML = `${tile({ up: false }, turn ? 'can' : '')}Draw pile: ${v.drawCount}`; xp.innerHTML = `${tile(top === null ? null : { up: true, v: top }, turn ? 'can' : '')}Discard pile`;
+  [dp, xp].forEach(p => { p.classList.toggle('can', turn); p.setAttribute('aria-disabled', !turn); });
+  xp.setAttribute('aria-label', top === null ? 'Discard pile, empty' : `Discard pile, showing ${say({ up: true, v: top })}`);
+  const h = $('.held'), hk = v.held ? `${v.held.from}${v.held.v}` : '';
+  if (h.dataset.k !== hk) {
+    h.dataset.k = hk; h.className = `held ${v.held ? `in-${v.held.from}` : ''}`;
+    h.innerHTML = v.held ? `${tile(v.held.v === null ? { up: false } : { up: true, v: v.held.v })}${mine ? 'In your hand' : 'In hand'}` : '';
+  }
+  $('.opp h2').textContent = `${v.players[them].name}’s tiles`;
+  $('[data-opp]').innerHTML = smallBoard(v.grids[them]);
+}
+
+function fly(value, from, to, size) {
+  if (!from || !to) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const el = document.createElement('span');
+  el.innerHTML = tile({ up: true, v: value }); const t = el.firstChild;
+  t.classList.add('fly'); t.style.cssText = `left:${a.left}px;top:${a.top}px;--t:${size}px`;
+  document.body.append(t);
+  const flight = t.animate([{ transform: 'none' }, { transform: `translate(${(b.left - a.left) / 2}px,${(b.top - a.top) / 2 - 26}px) scale(1.08)` }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px)` }], { duration: 300, easing: 'ease-in-out' });
+  // Animations stop while the page is in the background, so never wait on one for long
+  return Promise.race([flight.finished.catch(() => {}), wait(450)]).then(() => t.remove());
+}
+
+// Shows one new position: moving tiles first, then the result, then any cleared columns.
+async function present(g, v, inOrder) {
+  if (!live(g)) return;
+  const l = v.last, me = g.persp;
+  const held = $('.held .tile'), pile = app.querySelectorAll('.pile .tile')[1];
+  if (inOrder && !prefs.calm && !document.hidden) {
+    const size = $('.board .tile').offsetWidth;
+    if (l.type === 'place') {
+      const target = l.p === me ? $(`.board [data-i="${l.i}"]`) : null;
+      held?.classList.add('away'); target?.classList.add('away');
+      await Promise.all([fly(l.v, held, target, size), fly(l.out, target || held, pile, size)]);
+      target?.classList.remove('away');
+    } else if (l.type === 'discardHeld') {
+      held?.classList.add('away'); await fly(l.v, held, pile, size);
+    }
+    if (!live(g)) return;
+  }
+  if (inOrder) play$({ setupFlip: 'flip', flip: 'flip', draw: 'draw', take: 'draw', place: 'place', discardHeld: 'place', putBack: 'draw' }[l.type] || 'place');
+  const cleared = inOrder ? [...(l.cleared || []), ...(l.endCleared || [])] : [];
+  const mine = cleared.filter(x => x.p === me);
+  if (mine.length) { // show the three matching tiles for a moment before they go
+    const grid = v.grids[me].map((c, i) => { const x = mine.find(y => y.c === i % 4); return x ? { up: true, v: x.v } : c; });
+    paint(v, grid);
+    const els = [...app.querySelectorAll('.board .tile')].filter((_, i) => mine.some(x => x.c === i % 4));
+    els.forEach(e => e.classList.remove('can'));
+    await wait(prefs.calm ? 500 : 480); if (!live(g)) return;
+    els.forEach(e => e.classList.add('match')); play$('column');
+    await wait(380); if (!live(g)) return;
+    els.forEach(e => e.classList.add('clearing'));
+    await wait(prefs.calm ? 200 : 540); if (!live(g)) return;
+    els.forEach(e => e.classList.remove('match', 'clearing'));
+  } else if (cleared.length) play$('column');
+  paint(v);
+  if (cleared.length) toast(cleared.map(x => `${v.players[x.p].name} cleared three ${num(x.v)}s`).join('. '));
+}
+
+function finished(g) {
+  if (g.state.phase !== 'gameEnd') return;
+  try { saveMatch(recordFrom(g.state, g.mode)); } catch { toast('This result couldn’t be saved. The browser’s storage may be full.'); }
+}
+
+async function move(type, i) {
+  const g = game;
+  if (!g || busy) return;
+  busy = true;
+  const m = type === 'nextRound' ? { type, round: g.state.round } : { type, i };
+  try {
+    if (g.mode === 'online') {
+      await playInRoom(g.net, g.code, m);
+      if (game !== g) return;
+      await queue; // the watcher below shows the new position
+    } else {
+      const p = g.state.phase === 'setup' ? g.persp : g.state.turn;
+      g.state = play(g.state, p, m);
+      finished(g);
+      writeJSON(GAME_KEY, g.state);
+      const v = viewNow(g);
+      await present(g, v, true);
+      if (game === g) await afterShared(g, v);
+    }
+  } catch (e) { if (game === g) problem(e); } finally {
+    if (game === g) { busy = false; if (page === 'game') paint(viewNow()); }
+  }
+}
+function problem(e) {
+  if (e instanceof RuleError) toast(e.message);
+  else { console.error(e); toast(game?.mode === 'shared' ? 'Something went wrong. Go back and resume the game.' : 'Couldn’t reach the game. Check your connection and try again.'); }
+}
+
+async function afterShared(g, v) {
+  if (v.phase === 'roundEnd' || v.phase === 'gameEnd') { await wait(1300); if (live(g)) showResults(v); return; }
+  const next = activeShared(v, g.persp);
+  if (next === g.persp) return;
+  await wait(v.last.type === 'setupFlip' ? 800 : 1000);
+  if (!live(g)) return;
+  if (prefs.pass) await handover(v, next);
+  if (!live(g)) return;
+  g.persp = next;
+  busy = false;
+  drawGame(viewNow());
+  if (!prefs.pass) toast(`${v.players[next].name}’s turn`);
+}
+
+function handover(v, next) {
+  const n = esc(v.players[next].name);
+  const text = v.last.start ? startLine(v) : v.phase === 'setup' ? `${n} turns over two tiles next.` : lastMove(v);
+  play$('turn');
+  return new Promise(done => {
+    const d = dialog(`<div class="scenic" aria-hidden="true">${scene(prefs.theme)}</div><div class="handover">${tile({ up: false })}<h2>Pass to ${n}</h2><p>${text}</p>${v.ender !== null ? `<p><b>${esc(v.players[v.ender].name)} has revealed every tile. This is your last turn.</b></p>` : ''}<button class="btn main" data-act="close" autofocus>I’m ${n}</button></div>`, { cls: 'full', locked: true, title: `Pass to ${v.players[next].name}` });
+    d.closed.then(done);
+  });
+}
+
+/* ---------- Results ---------- */
+function resultSide(v, r, p) {
+  return `<div><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}
+    <p class="sum">Tiles add up to ${num(r.raw[p])}${r.doubled && r.ender === p ? '<br>Doubled' : ''}<b class="num">${num(r.scores[p])}</b></p></div>`;
+}
+const doubleNote = (players, r) => (r.doubled ? `<p class="note">${esc(players[r.ender].name)} ended the round without the lowest score outright, so ${num(r.raw[r.ender])} is doubled to ${num(r.scores[r.ender])}.</p>` : '');
+const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${esc(players[p].name)}<b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
+
+function showResults(v) {
+  const key = `${v.id}/${v.round}`;
+  if (resultsFor === key) return;
+  resultsFor = key;
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  const r = v.rounds.at(-1), over = v.phase === 'gameEnd';
+  const boards = `<div class="boards">${resultSide(v, r, 0)}${resultSide(v, r, 1)}</div>${doubleNote(v.players, r)}`;
+  if (!over) {
+    play$('round');
+    const best = r.scores[0] === r.scores[1] ? 'Round tied' : `${v.players[r.scores[0] < r.scores[1] ? 0 : 1].name} wins round ${v.round}`;
+    const d = dialog(`${boards}<div><h2>Total so far</h2>${bigScore(v.players, v.totals)}</div><button class="btn main" data-next autofocus>Next round</button>`, { locked: true, title: best });
+    $('[data-next]', d).onclick = () => { d.close(); nextRound(v); };
+    return;
+  }
+  const rec = loadHistory().find(m => m.id === v.id) || recordFrom(game.state, game.mode);
+  play$('win');
+  const d = dialog(`${bigScore(v.players, v.totals, v.winner)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
+    ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div>`, { locked: true, title: v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!` });
+  $('[data-again]', d).onclick = () => { d.close(); rematch(v); };
+  if (v.winner >= 0) confetti(d);
+  if (game.mode === 'shared') localStorage.removeItem(GAME_KEY);
+}
+
+async function nextRound(v) {
+  if (game.mode === 'online') { if (game.state.round === v.round && game.state.id === v.id) await move('nextRound'); return; }
+  try { game.state = play(game.state, 0, { type: 'nextRound' }); } catch (e) { return problem(e); }
+  startShared(game.state);
+}
+async function rematch(v) {
+  const g = game;
+  if (g.mode === 'shared') return startShared(createMatch(v.players));
+  try { await rematchInRoom(g.net, g.code, v.id); } catch (e) { problem(e); resultsFor = null; if (game === g) showResults(v); }
+}
+
+function confetti(root) {
+  if (prefs.calm) return;
+  const colours = ['var(--p1)', 'var(--p2)', 'var(--accent)', '#fff', '#ef6f5b'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i'); c.className = 'confetti'; c.style.left = `${Math.random() * 100}vw`; c.style.background = colours[i % 5]; root.append(c);
+    c.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 160 - 80}px, 110vh) rotate(${Math.random() * 1200}deg)` }], { duration: 1900 + Math.random() * 1700, delay: Math.random() * 500, easing: 'ease-in', fill: 'both' }).finished.then(() => c.remove(), () => {});
+  }
+}
+
+/* ---------- Two phones ---------- */
+function watchRoom(net, code, seat) {
+  leaveGame();
+  const g = game = { mode: 'online', net, code, seat, persp: seat, state: null };
+  writeJSON(ROOM_KEY, { code });
+  let last = null;
+  const stop = net.watch(code, doc => {
+    if (game !== g) return;
+    if (!doc) { localStorage.removeItem(ROOM_KEY); home(); return toast('That game is no longer available.'); }
+    if (!doc.state) { if (page !== 'lobby') lobby(code); return; }
+    const s = JSON.parse(doc.state);
+    if (last && last.id === s.id && last.seq === s.seq) return;
+    const fresh = !last || last.id !== s.id || last.round !== s.round, inOrder = !fresh && s.seq === last.seq + 1;
+    const was = last; last = { id: s.id, seq: s.seq, round: s.round };
+    queue = queue.then(async () => {
+      if (game !== g) return;
+      const turnWas = g.state?.turn;
+      g.state = s; finished(g);
+      const v = viewNow(g);
+      if (fresh || page !== 'game') { drawGame(v); if (was && $('dialog[open]')) toast(was.id === s.id ? 'The next round has started.' : 'A rematch has started.'); }
+      else await present(g, v, inOrder);
+      if (game !== g) return;
+      const mine = v.turn === seat && v.phase === 'turn';
+      document.title = mine ? 'Your turn · TWELVE' : 'TWELVE';
+      if (mine && turnWas !== seat) { play$('turn'); if (prefs.sound) navigator.vibrate?.(60); }
+      if (v.phase === 'roundEnd' || v.phase === 'gameEnd') { await wait(fresh ? 0 : 1300); if (live(g)) showResults(v); }
+    }).catch(e => console.error(e));
+  }, e => { console.error(e); if (game === g) toast('Lost the connection to the game. Go back and rejoin.'); });
+  if (game === g) g.stop = stop; else stop();
+}
+async function withRoom(button, work) {
+  if (button) button.disabled = true;
+  try { await work(await connect()); } catch (e) { problem(e); } finally { if (button?.isConnected) button.disabled = false; }
+}
+function myName() {
+  const el = $('#me');
+  if (!el.value.trim()) { el.focus(); toast('Enter your name first.'); return null; }
+  const name = el.value.trim();
+  writeJSON(NAMES_KEY, { ...names(), me: name });
+  return { name };
+}
+const joinWith = (button, code, me) => withRoom(button, async net => { const seat = await joinRoom(net, code, me); history.replaceState(null, '', location.pathname + location.search); watchRoom(net, code, seat); });
+
+/* ---------- Statistics ---------- */
+const DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const pairKey = m => m.players.map(p => nameKey(p.name)).sort().join('\n');
+let pairShown = null;
+
+const ICONS = { up: I.up, close: I.close2, star: I.star, double: I.double, column: I.column };
+const hlList = list => `<ul class="hl">${list.map(h => `<li>${ICONS[h.icon]}<div><b>${esc(h.title)}</b><span>${esc(h.text)}</span></div></li>`).join('')}</ul>`;
+
+function matchDetail(m) {
+  const n = m.players.map(p => p.name), hl = highlights(m).slice(0, 5);
+  return `${hl.length ? `<div><h2>Memorable moments</h2>${hlList(hl)}</div>` : ''}
+    <div><h2>Total after each round</h2>${lineChart({ names: n, title: 'Total score after each round', target: TARGET, labels: ['Start', ...m.rounds.map((_, i) => `R${i + 1}`)], series: [0, 1].map(p => [0, ...m.rounds.map(r => r.totals[p])]) })}</div>
+    <div><h2>Round scores</h2><table><tr><th>Round</th><th>${esc(n[0])}</th><th>${esc(n[1])}</th><th>Ended by</th></tr>${m.rounds.map((r, i) => `<tr><td>${i + 1}</td>${[0, 1].map(p => `<td class="${r.scores[p] < r.scores[1 - p] ? 'lead' : ''}">${num(r.scores[p])}${r.doubled && r.ender === p ? ' (×2)' : ''}</td>`).join('')}<td>${esc(n[r.ender])}</td></tr>`).join('')}</table></div>`;
+}
+
+function statsPage() {
+  const all = loadHistory().sort((a, b) => a.date.localeCompare(b.date));
+  if (!all.length) return show('stats', `<div class="page">${pageHead('Statistics')}<div class="panel stack"><h2>No finished matches yet</h2><p class="muted">Play a match to 100 points and it will appear here, with your averages, streaks and best moments.</p><button class="btn main" data-act="setup">Start a match</button></div></div>`);
+  const pairs = [...new Map(all.map(m => [pairKey(m), m.players.map(p => p.name)]))];
+  if (!pairs.some(([k]) => k === pairShown)) pairShown = pairKey(all.at(-1));
+  const list = all.filter(m => pairKey(m) === pairShown), pair = pairs.find(([k]) => k === pairShown)[1];
+  const s = pair.map(n => playerStats(list, n));
+  const seat = (m, i) => m.players.findIndex(p => nameKey(p.name) === nameKey(pair[i]));
+  const f = (v, d = 0) => (v === null ? '–' : num(d ? v.toFixed(d) : v));
+  const rows = [['Games won', 'won', 1], ['Win rate', x => (x.winRate === null ? '–' : `${Math.round(x.winRate * 100)}%`)], ['Average final score', x => f(x.avgFinal, 1), -1, 'avgFinal'], ['Average round score', x => f(x.avgRound, 1), -1, 'avgRound'],
+    ['Best round', 'bestRound', -1], ['Worst round', 'worstRound', -1], ['Lowest winning total', 'lowestWin', -1], ['Current streak', 'streak', 1], ['Longest streak', 'bestStreak', 1], ['Columns cleared', 'columns', 1], ['Rounds ended', 'ended'], ['Scores doubled', 'doubled', -1]];
+  const row = ([label, get, better, raw]) => {
+    const val = typeof get === 'string' ? s.map(x => x[get]) : s.map(x => x[raw]), out = typeof get === 'string' ? val.map(v => f(v)) : s.map(get);
+    return `<tr><td>${label}</td>${[0, 1].map(i => `<td class="${better && val[i] !== null && val[1 - i] !== null && (val[i] - val[1 - i]) * better > 0 ? 'lead' : ''}">${out[i]}</td>`).join('')}</tr>`;
+  };
+  const moments = list.slice().reverse().slice(0, 10).flatMap(m => highlights(m).slice(0, 2).map(h => ({ ...h, text: `${h.text} ${DATE.format(new Date(m.date))}.` }))).slice(0, 6);
+  const recent = list.slice(-20);
+  show('stats', `<div class="page wide">${pageHead('Statistics')}
+    ${pairs.length > 1 ? `<label class="field">Players<select id="pair">${pairs.map(([k, n], i) => `<option value="${i}" ${k === pairShown ? 'selected' : ''}>${esc(n[0])} and ${esc(n[1])}</option>`).join('')}</select></label>` : ''}
+    <div class="cols"><div class="panel"><h2>Head to head: ${s[0].played} ${s[0].played === 1 ? 'match' : 'matches'}${s[0].drawn ? `, ${s[0].drawn} drawn` : ''}</h2><table><tr><th></th>${pair.map((n, i) => `<th><i class="key k${i}"></i>${esc(n)}</th>`).join('')}</tr>${rows.map(row).join('')}</table></div>
+    <div class="stack">${recent.length > 1 ? `<div class="panel"><h2>Final scores, lower is better</h2>${lineChart({ names: pair, title: 'Final score in each match', labels: recent.map(m => new Date(m.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })), series: [0, 1].map(i => recent.map(m => m.totals[seat(m, i)])) })}</div>` : ''}
+    ${moments.length ? `<div class="panel"><h2>Recent highlights</h2>${hlList(moments)}</div>` : ''}</div></div>
+    <div class="panel"><h2>Match history</h2><ul class="matches">${list.slice().reverse().map(m => `<li><button data-act="match" data-id="${esc(m.id)}"><span>${m.winner < 0 ? 'Draw' : `${esc(m.players[m.winner].name)} won`}<small>${DATE.format(new Date(m.date))}, ${m.rounds.length} ${m.rounds.length === 1 ? 'round' : 'rounds'}</small></span><b>${esc(m.players[0].name)} ${num(m.totals[0])} · ${num(m.totals[1])} ${esc(m.players[1].name)}</b></button></li>`).join('')}</ul></div>
+    <div class="row"><button class="btn" data-act="csv">Export spreadsheet (CSV)</button><button class="btn" data-act="json">Export data (JSON)</button><button class="btn" data-act="reset">Reset statistics</button></div></div>`);
+}
+function download(name, type, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- Rules and settings ---------- */
+const RULES = `<div class="rules">
+  <div><h3>The aim</h3><p>Finish with the lowest total. The match ends when someone reaches 100 points.</p></div>
+  <div><h3>The start</h3><p>You each get 12 face-down tiles. Nobody knows what’s under them, not even you. Turn over two each. In round 1 the higher pair goes first. After that, whoever ended the last round does.</p></div>
+  <div><h3>Your turn</h3><p><b>Take the discard</b> and swap it with any of your tiles. Or <b>draw a tile</b>, then either swap it with any of your tiles, or discard it and turn over one of your hidden tiles.</p><p>You can’t look under a hidden tile before choosing to swap it.</p></div>
+  <div><h3>Clear a column</h3><p>Three matching tiles in a column, all face up, are removed and score nothing.</p></div>
+  <div><h3>Ending a round</h3><p>When all of a player’s tiles are face up, the other player gets one last turn. Then every hidden tile is revealed, matching columns are removed, and the rest are added up.</p></div>
+  <div><h3>The risk</h3><p>If you end the round and don’t have the lowest score outright, your score is doubled. A tie counts as not lowest. Zero and minus scores are never doubled.</p></div>
+  <div><h3>The tiles</h3><p>150 in total: five −2s, ten −1s, fifteen 0s, and ten of every number from 1 to 12. They’re fully shuffled before each round and that order never changes. If the draw pile runs out, the discards are shuffled to refill it.</p></div></div>`;
+
+function settingsHTML() {
+  const sw = (k, label, note) => `<label class="switch"><span>${label}${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
+  return `<div class="themes">${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" aria-pressed="${prefs.theme === t.id}"><span class="mini">${[-1, 4, 11].map(v => `<span class="tile up"><span class="flipper"><span class="face g-${groupOf(v)}"><b class="num">${num(v)}</b></span></span></span>`).join('')}</span>${t.name}<small>${t.note}</small></button>`).join('')}</div>
+    <div>${sw('sound', 'Sound')}${sw('pass', 'Pass screen between turns', 'When sharing one device')}${sw('calm', 'Reduce motion')}</div>`;
+}
+
+/* ---------- Taps and typing ---------- */
+const ACTIONS = {
+  home, setup: setupPage, stats: statsPage,
+  online: () => onlinePage(),
+  close: el => el.closest('dialog').close(),
+  rules: () => dialog(RULES, { title: 'How to play' }),
+  settings: () => dialog(settingsHTML(), { title: 'Themes and settings' }),
+  menu: () => dialog('<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="home"><span>Leave the table<small>Your game is saved</small></span></button></div>', { title: 'Menu' }),
+  peek: () => { const v = viewNow(), p = 1 - game.persp; dialog(`<div class="peek">${smallBoard(v.grids[p])}</div>`, { title: `${v.players[p].name}’s tiles` }); },
+  resume: () => { const s = readJSON(GAME_KEY); if (s) startShared(s); else home(); },
+  rejoin: el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' }),
+  host: el => { const me = myName(); if (me) withRoom(el, async net => { const code = await createRoom(net, me); watchRoom(net, code, 0); }); },
+  invite: async () => {
+    const url = inviteLink(game.code), text = `Play TWELVE with me. Code: ${game.code}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'TWELVE', text, url });
+      else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it into a message.'); }
+    } catch (e) { if (e.name !== 'AbortError') dialog(`<p>Send this link:</p><p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(url)}</p>`, { title: 'Invite link' }); }
+  },
+  draw: () => myTurn(viewNow()) && move('draw'),
+  take: () => myTurn(viewNow()) && move('take'),
+  discardHeld: () => move('discardHeld'),
+  putBack: () => move('putBack'),
+  tile: el => { const v = viewNow(), i = +el.dataset.i; if (canTap(v, i)) move(v.phase === 'held' ? 'place' : 'flip', i); },
+  theme: el => {
+    prefs.theme = el.dataset.id; savePrefs();
+    el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
+    if (page === 'game') drawGame(viewNow());
+    else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; }
+  },
+  match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}`, { title: DATE.format(new Date(m.date)) }); },
+  csv: () => download('twelve-history.csv', 'text/csv', `\ufeff${toCSV(loadHistory())}`),
+  json: () => download('twelve-history.json', 'application/json', JSON.stringify(loadHistory(), null, 2)),
+  reset: async () => { if (await ask('Reset statistics?', 'This permanently deletes every saved match on this device. Export a copy first if you might want it.', 'Delete everything')) { clearHistory(); statsPage(); } },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  e.preventDefault(); // buttons inside a form shouldn't also submit it
+  ACTIONS[el.dataset.act](el);
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.pref;
+  if (k) { prefs[k] = e.target.checked; savePrefs(); if (k === 'sound') play$('flip'); }
+  if (e.target.id === 'pair') { const all = loadHistory().sort((a, b) => a.date.localeCompare(b.date)); pairShown = [...new Set(all.map(pairKey))][+e.target.value]; statsPage(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'code') e.target.value = cleanCode(e.target.value); });
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.target.dataset.form === 'setup') {
+    const a = $('#n1').value.trim(), b = $('#n2').value.trim();
+    if (!a || !b) return toast('Enter both names.');
+    if (nameKey(a) === nameKey(b)) return toast('Use two different names, so your statistics stay separate.');
+    if (readJSON(GAME_KEY) && !await ask('Start a new match?', 'The match you left unfinished will be lost.', 'Start new match')) return;
+    writeJSON(NAMES_KEY, { ...names(), a, b });
+    startShared(createMatch([{ name: a }, { name: b }]));
+  } else {
+    const me = myName(), code = $('#code').value;
+    if (!me) return;
+    if (code.length !== CODE_LENGTH) return toast(`The code has ${CODE_LENGTH} letters and numbers.`);
+    joinWith($('button:not([type=button]):last-of-type', e.target), code, me);
+  }
+});
+addEventListener('offline', () => game?.mode === 'online' && toast('You’re offline. The game will catch up when you reconnect.'));
+
+applyPrefs();
+const invited = new URLSearchParams(location.hash.slice(1)).get('join');
+if (invited) onlinePage(cleanCode(invited)); else home();
+addEventListener('hashchange', () => { const c = new URLSearchParams(location.hash.slice(1)).get('join'); if (c) { leaveGame(); onlinePage(cleanCode(c)); } });
