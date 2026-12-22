@@ -157,7 +157,6 @@ function drawGame(v) {
   show('game', `<section class="game" aria-label="Game table">
     <header class="score">${chip(v, order[0])}<div class="logo">${emblem(prefs.theme)}TWELVE<small data-round></small></div>${chip(v, order[1])}</header>
     <div class="bar"><button class="tracker" data-act="peek" style="--who:var(--p${them + 1})"></button><button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button></div>
-    <div class="tally"></div>
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
     <div class="actions"></div>
@@ -210,7 +209,7 @@ const moveLine = v => { const t = lastMove(v); return t && v.last.p !== game.per
 
 function trackerHTML(v, p) {
   const g = v.grids[p], up = faceUp(g), hid = faceDown(g), gone = 12 - up - hid;
-  return `<span class="who">${esc(v.players[p].name)}<span class="segs" aria-hidden="true">${'<i class="f"></i>'.repeat(up)}${'<i></i>'.repeat(hid)}${'<i class="x"></i>'.repeat(gone)}</span></span><span>${up} / ${up + hid} revealed</span><span>${hid} hidden</span>`;
+  return `<span class="reveal"><span class="who">${esc(v.players[p].name)}</span><span class="segs" aria-hidden="true">${'<i class="f"></i>'.repeat(up)}${'<i></i>'.repeat(hid)}${'<i class="x"></i>'.repeat(gone)}</span><span>${up} / ${up + hid}</span><span class="hid">${hid} hidden</span></span>`;
 }
 
 // How the round is going, one turn behind, so it guides rather than decides a move.
@@ -220,7 +219,7 @@ function tallyHTML(v) {
   const side = p => `<b class="num" style="color:var(--p${p + 1})">${t ? num(t[p]) : '–'}</b>`;
   const gap = t ? Math.abs(t[0] - t[1]) : 0;
   const text = !t ? 'Round score' : gap ? `${esc(v.players[t[0] < t[1] ? 0 : 1].name)} ${over ? 'had the lower tiles' : 'leads'} by ${gap}` : 'Level';
-  return `${side(order[0])}<span>${text}<small>${over ? 'All tiles, before any doubling' : t ? 'Face-up tiles, one turn behind' : 'Starts once tiles are turned over'}</small></span>${side(order[1])}`;
+  return `<span class="tally">${side(order[0])}<span>${text}<small>${over ? 'before any doubling' : t ? 'one turn behind' : 'starts after the first tiles'}</small></span>${side(order[1])}</span>`;
 }
 
 // Brings the table up to date with a view. Only tiles that changed are touched, so they can animate.
@@ -232,9 +231,9 @@ function paint(v, grid = v.grids[game.persp]) {
     el.classList.toggle('on', v.turn === p || (v.phase === 'setup' && faceUp(v.grids[p]) < 2 && (game.mode === 'online' || p === me)));
   });
   $('[data-round]').textContent = `Round ${v.round}`;
-  const tr = $('.tracker'); tr.innerHTML = trackerHTML(v, them); tr.classList.toggle('near', faceDown(v.grids[them]) <= 2);
-  tr.setAttribute('aria-label', `See ${v.players[them].name}’s tiles. ${faceUp(v.grids[them])} revealed, ${faceDown(v.grids[them])} hidden.`);
-  $('.tally').innerHTML = tallyHTML(v);
+  const tr = $('.tracker'); tr.innerHTML = tallyHTML(v) + trackerHTML(v, them);
+  tr.classList.toggle('near', faceDown(v.grids[them]) <= 1); // one hidden tile left: they could end the round next turn
+  tr.setAttribute('aria-label', `See ${v.players[them].name}’s tiles. ${faceUp(v.grids[them])} revealed, ${faceDown(v.grids[them])} hidden. ${$('.tally', tr).innerText.replace(/\s+/g, ' ')}`);
   const st = $('.status'), text = statusText(v);
   if (st.dataset.t !== text) { st.innerHTML = `<span>${text}</span>`; st.dataset.t = text; }
   st.classList.toggle('last', v.ender !== null && v.phase !== 'roundEnd' && v.phase !== 'gameEnd');
