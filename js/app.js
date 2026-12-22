@@ -345,9 +345,10 @@ async function move(type, i) {
   const m = type === 'nextRound' ? { type, round: g.state.round } : { type, i };
   try {
     if (g.mode === 'online') {
-      await playInRoom(g.net, g.code, m);
+      const doc = await playInRoom(g.net, g.code, m);
       if (game !== g) return;
-      await queue; // the watcher below shows the new position
+      g.receive(doc); // show it now, without waiting for the watcher to report it
+      await queue;
     } else {
       const p = g.state.phase === 'setup' ? g.persp : g.state.turn;
       g.state = play(g.state, p, m);
@@ -431,7 +432,7 @@ async function nextRound(v) {
 async function rematch(v) {
   const g = game;
   if (g.mode === 'shared') return startShared(createMatch(v.players));
-  try { await rematchInRoom(g.net, g.code, v.id); } catch (e) { problem(e); resultsFor = null; if (game === g) showResults(v); }
+  try { const doc = await rematchInRoom(g.net, g.code, v.id); if (game === g) g.receive(doc); } catch (e) { problem(e); resultsFor = null; if (game === g) showResults(v); }
 }
 
 function confetti(root) {
@@ -448,13 +449,14 @@ function watchRoom(net, code, seat) {
   leaveGame();
   const g = game = { mode: 'online', net, code, seat, persp: seat, state: null };
   writeJSON(ROOM_KEY, { code });
-  let last = null;
-  const stop = net.watch(code, doc => {
+  let last = null, version = -1;
+  g.receive = doc => {
     if (game !== g) return;
     if (!doc) { localStorage.removeItem(ROOM_KEY); home(); return toast('That game is no longer available.'); }
+    if (doc.v <= version) return; // already shown
+    version = doc.v;
     if (!doc.state) { if (page !== 'lobby') lobby(code); return; }
     const s = JSON.parse(doc.state);
-    if (last && last.id === s.id && last.seq === s.seq) return;
     const fresh = !last || last.id !== s.id || last.round !== s.round, inOrder = !fresh && s.seq === last.seq + 1;
     const was = last; last = { id: s.id, seq: s.seq, round: s.round };
     queue = queue.then(async () => {
@@ -470,7 +472,8 @@ function watchRoom(net, code, seat) {
       if (mine && turnWas !== seat) { play$('turn'); if (prefs.sound) navigator.vibrate?.(60); }
       if (v.phase === 'roundEnd' || v.phase === 'gameEnd') { await wait(fresh ? 0 : 1300); if (live(g)) showResults(v); }
     }).catch(e => console.error(e));
-  }, e => { console.error(e); if (game === g) toast('Lost the connection to the game. Go back and rejoin.'); });
+  };
+  const stop = net.watch(code, g.receive, e => { console.error(e); if (game === g) toast('Lost the connection to the game. Go back and rejoin.'); });
   if (game === g) g.stop = stop; else stop();
 }
 async function withRoom(button, work) {

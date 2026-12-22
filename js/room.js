@@ -55,6 +55,17 @@ export async function connect() {
 }
 export const onlineReady = () => !!FIREBASE_CONFIG || testMode();
 
+// When both phones write at the same moment, the security rules turn the slower one away because its
+// version number is out of date. Trying again reads the new position first.
+async function retryClash(work) {
+  for (let left = 4; ; left--) {
+    try { return await work(); } catch (e) {
+      if (e.code !== 'permission-denied' || !left) throw e;
+      await new Promise(r => setTimeout(r, 60 + randomInt(200)));
+    }
+  }
+}
+
 async function startFirebase() {
   const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${FB}firebase-${n}.js`)));
   const app = A.initializeApp(FIREBASE_CONFIG);
@@ -65,7 +76,7 @@ async function startFirebase() {
     uid: user.uid,
     create: (code, doc) => F.setDoc(ref(code), { ...doc, updated: F.serverTimestamp() }),
     async get(code) { const d = await F.getDoc(ref(code)); return d.exists() ? d.data() : null; },
-    update: (code, change) => F.runTransaction(db, async tx => {
+    update: (code, change) => retryClash(() => F.runTransaction(db, async tx => {
       const snap = await tx.get(ref(code));
       if (!snap.exists()) throw new RuleError('No game found with that code.');
       const now = snap.data(), next = change(now);
@@ -73,7 +84,7 @@ async function startFirebase() {
       const doc = { ...next, v: now.v + 1 };
       tx.set(ref(code), { ...doc, updated: F.serverTimestamp() });
       return doc;
-    }),
+    })),
     watch: (code, fn, onError) => F.onSnapshot(ref(code), d => fn(d.exists() ? d.data() : null), onError),
   };
 }

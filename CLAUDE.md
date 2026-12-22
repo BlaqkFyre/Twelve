@@ -9,3 +9,5 @@ Personal two-player card game. Plain HTML/CSS/JS, no build step. See README.md f
 - The on-board round score (`tally`) is one turn behind on purpose, so it guides rather than decides a move.
 - Don't wait on animation events alone: they stall when the page is in the background.
 - If the shared record's fields change in `js/room.js`, update `firestore.rules` and tell the owner to publish it again.
+- Two-phone play is live on Firebase project `twelve-game-fb3b2` (Firestore, anonymous sign-in). Simultaneous writes are refused by the rules as `permission-denied`, so `retryClash()` in `js/room.js` must stay.
+- To test real Firebase with two players on one computer, use `localhost:8793` and `127.0.0.1:8793` in two tabs: they count as separate devices.
