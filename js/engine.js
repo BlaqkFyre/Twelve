@@ -67,6 +67,7 @@ function deal(s, opts) {
   s.held = null;
   s.phase = 'setup';
   s.cleared = [[], []];
+  s.tally = null;
   s.last = { type: 'deal' };
   s.seq += 1;
 }
@@ -190,12 +191,16 @@ function begin(s, opts) {
   } else {
     s.last.start = { by: 'ended' };
   }
+  s.tally = { now: s.grids.map(sumUp), shown: s.grids.map(sumUp) };
   s.turn = s.starter;
   s.phase = 'turn';
 }
 
 function finishTurn(s, p) {
   s.last.cleared = clearColumns(s, p);
+  // The score tracker runs one turn behind: what p was showing before the turn they've just taken
+  s.tally ||= { now: s.grids.map(sumUp), shown: [] };
+  s.tally = { shown: s.tally.now.map((n, i) => (i === p ? n : s.tally.shown[i] ?? n)), now: s.tally.now.map((n, i) => (i === p ? sumUp(s.grids[p]) : n)) };
   if (s.ender !== null) return finishRound(s);
   if (faceDown(s.grids[p]) === 0) {
     s.ender = p;
@@ -235,6 +240,7 @@ export function viewFor(s, viewer) {
   return {
     id: s.id, players: s.players, totals: s.totals, round: s.round, rounds: s.rounds, phase: s.phase,
     turn: s.turn, starter: s.starter, ender: s.ender, winner: s.winner, cleared: s.cleared, last: s.last, seq: s.seq,
+    tally: s.tally?.shown ?? null, // face-up totals, one turn behind
     drawCount: s.draw.length,
     discardCount: s.discard.length,
     discardTop: s.discard.length ? s.discard.at(-1) : null,

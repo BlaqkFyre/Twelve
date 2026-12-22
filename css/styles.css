@@ -88,7 +88,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .grid12 { display: grid; grid-template-columns: repeat(4, var(--t)); gap: var(--gap); justify-content: center; }
 
 /* ---------- Game ---------- */
-.game { --gap: clamp(6px, 2vw, 10px); --t: min(calc((100vw - 28px - 3 * var(--gap)) / 4), calc((100dvh - 286px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4.3), 116px);
+.game { --gap: clamp(6px, 2vw, 10px); --t: min(calc((100vw - 28px - 3 * var(--gap)) / 4), calc((100dvh - 328px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4.3), 116px);
   height: 100dvh; min-height: 460px; max-width: 34rem; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
 .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
 .chip { background: var(--chip); color: #fff; border-radius: 14px; padding: 4px 10px 5px; text-align: center; min-width: 0; box-shadow: inset 0 0 0 1px var(--line); }
@@ -107,26 +107,23 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .segs { display: flex; gap: 2.5px; flex: none; }
 .segs i { width: 6px; height: 9px; border-radius: 3px; background: rgb(255 255 255 / .28); }
 .segs i.f { background: var(--who); } .segs i.x { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
+.tally { display: grid; grid-template-columns: 3.2rem 1fr 3.2rem; align-items: center; text-align: center; background: var(--chip); color: #fff; border-radius: 14px; padding: 3px 8px; box-shadow: inset 0 0 0 1px var(--line); font-size: .9rem; line-height: 1.2; }
+.tally b { font-size: 1.35rem; line-height: 1; } .tally small { display: block; font-size: .74rem; opacity: .85; }
 .status { text-align: center; font-weight: 600; min-height: 2.9em; display: grid; place-content: center; line-height: 1.35; }
 .status.last { color: var(--accent); }
-.actions { display: flex; gap: 12px; min-height: 50px; }
-.actions .btn { flex: 1; min-height: 50px; padding: 4px 12px; line-height: 1.2; }
+.actions { display: flex; gap: 12px; min-height: 44px; width: 100%; max-width: 20rem; align-self: center; }
+.actions .btn { flex: 1; min-height: 44px; padding: 2px 10px; line-height: 1.2; font-size: .94rem; gap: 8px; }
+.actions .btn svg { width: 20px; height: 20px; }
 .piles { display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; align-items: end; }
 .pile { padding: 0; position: relative; text-align: center; color: var(--ink); font-size: .78rem; }
 .pile .tile { box-shadow: 0 3px 0 #d9c9a6, 0 6px 0 #9c8a66, 0 9px 0 #d9c9a6, 0 14px 14px rgb(0 0 0 / .4); margin-bottom: 14px; }
 [data-theme="castle"] .pile .tile { box-shadow: none; filter: drop-shadow(0 5px 0 #57503f) drop-shadow(0 6px 6px rgb(0 0 0 / .5)); }
 .pile.can { cursor: pointer; } .pile .tile.can { cursor: inherit; }
 .held { min-height: calc(var(--t) * 1.08); --t0: 1; text-align: center; font-size: .78rem; }
-.held .tile { margin-bottom: 14px; transform: scale(1.1); }
+.held .tile { margin-bottom: 14px; }
 .held.in-draw .tile { animation: from-draw .36s ease-out; } .held.in-take .tile { animation: from-take .36s ease-out; }
 @keyframes from-draw { from { transform: translateX(-110%) rotateY(90deg); } } @keyframes from-take { from { transform: translateX(110%); } }
 .opp { display: none; }
-@media (min-width: 900px) {
-  .game { max-width: 60rem; display: grid; grid-template: "score score" auto "bar bar" auto "status status" auto "board opp" 1fr "actions opp" auto "piles opp" auto / 1fr 17rem; column-gap: 40px; align-items: center; }
-  .score { grid-area: score; } .bar { grid-area: bar; } .status { grid-area: status; } .board { grid-area: board; } .actions { grid-area: actions; } .piles { grid-area: piles; }
-  .opp { display: block; grid-area: opp; --t: 52px; --gap: 6px; }
-}
-
 /* ---------- Dialogs ---------- */
 dialog { border: 0; padding: 0; background: none; color: var(--panel-ink); max-width: min(30rem, calc(100vw - 24px)); width: 100%; max-height: calc(100dvh - 24px); }
 dialog::backdrop { background: rgb(4 10 22 / .68); }
@@ -186,8 +183,13 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 :root:not([data-theme="snow"]) .pile { text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 :root:not([data-theme="snow"]) .pile .tile { text-shadow: none; }
 @media (max-width: 359px) { .tracker { font-size: .75rem; padding: 0 11px; gap: 5px; } .segs i { width: 4px; } .actions .btn { padding: 4px 8px; } }
+
+/* ---------- Wide screens: board in the middle, the other player's tiles to its right ---------- */
 @media (min-width: 900px) {
-  .game { --t: min(calc((100dvh - 320px) / 4.4), 120px); padding: 16px 14px; }
-  .score, .bar { width: 100%; max-width: 38rem; justify-self: center; }
-  .opp { align-self: center; }
+  .game { max-width: 76rem; padding: 14px; display: grid; justify-content: stretch; align-content: space-evenly; align-items: center; column-gap: 24px; row-gap: 8px;
+    --t: min(calc((100dvh - 372px) / 4.35), calc((100vw - 500px) / 4.3), 120px);
+    grid-template: ". score ." auto ". bar ." auto ". tally ." auto ". status ." auto ". board opp" auto ". actions ." auto ". piles ." auto / minmax(0, 1fr) minmax(24rem, auto) minmax(0, 1fr); }
+  .score { grid-area: score; } .bar { grid-area: bar; } .tally { grid-area: tally; } .status { grid-area: status; min-height: 1.5em; } .board { grid-area: board; } .piles { grid-area: piles; }
+  .actions { grid-area: actions; justify-self: center; }
+  .opp { display: block; grid-area: opp; justify-self: start; --t: clamp(34px, 3.6vw, 52px); --gap: 6px; }
 }

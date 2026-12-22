@@ -35,6 +35,10 @@ export function saveMatch(record, store = localStorage) {
   return true;
 }
 
+export function removeMatch(id, store = localStorage) {
+  store.setItem(KEY, JSON.stringify(loadHistory(store).filter(m => m.id !== id)));
+}
+
 export function clearHistory(store = localStorage) { store.removeItem(KEY); }
 
 /* ---------- Per-player statistics ---------- */

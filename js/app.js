@@ -1,5 +1,5 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
-import { recordFrom, saveMatch, loadHistory, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
+import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
 import { THEMES, scene, backArt, motif, emblem } from './themes.js';
 import { lineChart, wireCharts } from './charts.js';
@@ -8,12 +8,12 @@ import { esc, num, wait, readJSON, writeJSON } from './util.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const app = $('#app');
-const GAME_KEY = 'twelve-game-v1', ROOM_KEY = 'twelve-room-v1', PREFS_KEY = 'twelve-prefs-v1', NAMES_KEY = 'twelve-names-v1';
+const GAME_KEY = 'twelve-game-v1', ROOM_KEY = 'twelve-room-v1', PREFS_KEY = 'twelve-prefs-v1', NAMES_KEY = 'twelve-names-v1', SKIP_KEY = 'twelve-unsaved-v1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const prefs = { theme: 'refined', sound: true, calm: reduced.matches, pass: true, ...readJSON(PREFS_KEY) };
 if (!THEMES.some(t => t.id === prefs.theme)) prefs.theme = 'refined';
 const names = () => ({ a: '', b: '', me: '', ...readJSON(NAMES_KEY) });
-const play$ = name => sound(name, prefs.sound);
+const play$ = name => sound(name, prefs.sound, prefs.theme);
 
 /* ---------- Icons ---------- */
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -157,6 +157,7 @@ function drawGame(v) {
   show('game', `<section class="game" aria-label="Game table">
     <header class="score">${chip(v, order[0])}<div class="logo">${emblem(prefs.theme)}TWELVE<small data-round></small></div>${chip(v, order[1])}</header>
     <div class="bar"><button class="tracker" data-act="peek" style="--who:var(--p${them + 1})"></button><button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button></div>
+    <div class="tally"></div>
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
     <div class="actions"></div>
@@ -212,6 +213,16 @@ function trackerHTML(v, p) {
   return `<span class="who">${esc(v.players[p].name)}<span class="segs" aria-hidden="true">${'<i class="f"></i>'.repeat(up)}${'<i></i>'.repeat(hid)}${'<i class="x"></i>'.repeat(gone)}</span></span><span>${up} / ${up + hid} revealed</span><span>${hid} hidden</span>`;
 }
 
+// How the round is going, one turn behind, so it guides rather than decides a move.
+function tallyHTML(v) {
+  const over = v.phase === 'roundEnd' || v.phase === 'gameEnd', t = over ? v.rounds.at(-1).raw : v.tally;
+  const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
+  const side = p => `<b class="num" style="color:var(--p${p + 1})">${t ? num(t[p]) : '–'}</b>`;
+  const gap = t ? Math.abs(t[0] - t[1]) : 0;
+  const text = !t ? 'Round score' : gap ? `${esc(v.players[t[0] < t[1] ? 0 : 1].name)} ${over ? 'had the lower tiles' : 'leads'} by ${gap}` : 'Level';
+  return `${side(order[0])}<span>${text}<small>${over ? 'All tiles, before any doubling' : t ? 'Face-up tiles, one turn behind' : 'Starts once tiles are turned over'}</small></span>${side(order[1])}`;
+}
+
 // Brings the table up to date with a view. Only tiles that changed are touched, so they can animate.
 function paint(v, grid = v.grids[game.persp]) {
   const me = game.persp, them = 1 - me;
@@ -223,6 +234,7 @@ function paint(v, grid = v.grids[game.persp]) {
   $('[data-round]').textContent = `Round ${v.round}`;
   const tr = $('.tracker'); tr.innerHTML = trackerHTML(v, them); tr.classList.toggle('near', faceDown(v.grids[them]) <= 2);
   tr.setAttribute('aria-label', `See ${v.players[them].name}’s tiles. ${faceUp(v.grids[them])} revealed, ${faceDown(v.grids[them])} hidden.`);
+  $('.tally').innerHTML = tallyHTML(v);
   const st = $('.status'), text = statusText(v);
   if (st.dataset.t !== text) { st.innerHTML = `<span>${text}</span>`; st.dataset.t = text; }
   st.classList.toggle('last', v.ender !== null && v.phase !== 'roundEnd' && v.phase !== 'gameEnd');
@@ -310,8 +322,20 @@ async function present(g, v, inOrder) {
   if (cleared.length) toast(cleared.map(x => `${v.players[x.p].name} cleared three ${num(x.v)}s`).join('. '));
 }
 
+/* Matches the player chose not to save, e.g. test games. The choice is per device. */
+const skipped = () => { const l = readJSON(SKIP_KEY); return Array.isArray(l) ? l : []; };
+const isSkipped = id => skipped().includes(id);
+async function dontSave(id) {
+  if (!await ask('Don’t save this match?', 'It won’t count towards statistics, streaks or match history on this device.', 'Don’t save')) return false;
+  if (!await ask('Are you sure?', 'Once the match is over, this can’t be undone.', 'Yes, don’t save it')) return false;
+  writeJSON(SKIP_KEY, [...skipped().filter(x => x !== id), id].slice(-50));
+  removeMatch(id);
+  toast('This match won’t be saved.');
+  return true;
+}
+
 function finished(g) {
-  if (g.state.phase !== 'gameEnd') return;
+  if (g.state.phase !== 'gameEnd' || isSkipped(g.state.id)) return;
   try { saveMatch(recordFrom(g.state, g.mode)); } catch { toast('This result couldn’t be saved. The browser’s storage may be full.'); }
 }
 
@@ -392,8 +416,10 @@ function showResults(v) {
   const rec = loadHistory().find(m => m.id === v.id) || recordFrom(game.state, game.mode);
   play$('win');
   const d = dialog(`${bigScore(v.players, v.totals, v.winner)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
-    ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div>`, { locked: true, title: v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!` });
+    ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div><button class="btn" data-skip ${isSkipped(v.id) ? 'disabled' : ''}>${isSkipped(v.id) ? 'This match isn’t saved' : 'Don’t save this match'}</button>`, { locked: true, title: v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!` });
   $('[data-again]', d).onclick = () => { d.close(); rematch(v); };
+  const skip = $('[data-skip]', d);
+  skip.onclick = async () => { if (await dontSave(v.id)) { skip.disabled = true; skip.textContent = 'This match isn’t saved'; } };
   if (v.winner >= 0) confetti(d);
   if (game.mode === 'shared') localStorage.removeItem(GAME_KEY);
 }
@@ -529,7 +555,12 @@ const ACTIONS = {
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
   settings: () => dialog(settingsHTML(), { title: 'Themes and settings' }),
-  menu: () => dialog('<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="home"><span>Leave the table<small>Your game is saved</small></span></button></div>', { title: 'Menu' }),
+  menu: () => dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' }),
+  skip: async el => {
+    const id = game.state.id;
+    el.closest('dialog').close();
+    if (isSkipped(id)) { writeJSON(SKIP_KEY, skipped().filter(x => x !== id)); toast('This match will be saved when it finishes.'); } else await dontSave(id);
+  },
   peek: () => { const v = viewNow(), p = 1 - game.persp; dialog(`<div class="peek">${smallBoard(v.grids[p])}</div>`, { title: `${v.players[p].name}’s tiles` }); },
   resume: () => { const s = readJSON(GAME_KEY); if (s) startShared(s); else home(); },
   rejoin: el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' }),

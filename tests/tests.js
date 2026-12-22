@@ -1,6 +1,6 @@
 // Runs in a browser (tests/index.html) and in Node (tests/run.mjs, used by GitHub Actions).
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
-import { recordFrom, saveMatch, loadHistory, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
+import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 
 const tests = [];
@@ -163,6 +163,17 @@ test('the screen never receives a hidden value', () => {
   same(viewFor(play(G(), 0, { type: 'take' }), 1).held.v, 0, 'a taken discard is public');
 });
 
+test('the score tracker stays one turn behind each player', () => {
+  same(viewFor(start(), 0).tally, null, 'before play');
+  let s = G(); same(viewFor(s, 0).tally, [23, 3]);              // 12+11 against 1+2
+  s = run(s, [[0, 'draw'], [0, 'place', 0]]);                   // 12 becomes 7
+  same(viewFor(s, 0).tally, [23, 3], 'player 0’s move doesn’t show yet');
+  s = run(s, [[1, 'draw'], [1, 'place', 1]]);                   // 2 becomes 5
+  same(viewFor(s, 0).tally, [23, 3]);
+  s = run(s, [[0, 'draw'], [0, 'place', 1]]);
+  same(viewFor(s, 0).tally, [18, 3], 'now their previous move shows');
+});
+
 /* ---------- Columns ---------- */
 
 test('three the same in a column are removed', () => {
@@ -296,6 +307,11 @@ test('history is saved once per match, survives reloading, and can be reset', ()
   ok(saveMatch(rec, store)); ok(!saveMatch(rec, store), 'saved twice');
   same(loadHistory(store), [rec]);
   clearHistory(store); same(loadHistory(store), []);
+});
+test('one match can be left out of the history', () => {
+  const store = memory(), a = match('1', '2026-01-01', [[10, 100]]), b = match('2', '2026-01-02', [[100, 10]]);
+  saveMatch(a, store); saveMatch(b, store); removeMatch('1', store);
+  same(loadHistory(store), [b]);
 });
 test('damaged history doesn’t break the app', () => {
   const store = memory();
