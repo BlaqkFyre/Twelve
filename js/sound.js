@@ -137,9 +137,26 @@ const crowCall = () => { caw(0); caw(.3); caw(.6, 560, .34); crowd(.7, .6, .2); 
 const stompClap = () => { [0, .18, .72, .9].forEach(at => thud(at, .4)); [.36, 1.08].forEach(at => { clap(at); clap(at + .012); }); crowd(1.0, .4, .24); };
 const lightsOn = () => { [0, .16, .32].forEach((at, i) => { thud(at, .3); tone(110 * 2 ** (i / 2), at, .5, { type: 'triangle', gain: .07 }); }); [349, 523].forEach(f => horn(f, .5, .5, .08)); crowd(.6, .7, .28); };
 
+// Matilda: the start of the Waltzing Matilda chorus (traditional) on a squeezebox, a kookaburra laughing, and a magpie at dawn.
+const reed = (f, at, length) => { horn(f, at, length, .07); horn(f * 1.006, at, length, .05); };
+const waltzing = () => {
+  const beat = .088; let at = 0;
+  for (const [n, beats] of [['g', 2], ['g', 1], ['g', 1], ['g', 2], ['e', 2], ['C', 2], ['C', 1], ['C', 1], ['b', 2], ['a', 3]]) { reed(N[n], at, beats * beat * .94); at += beats * beat; }
+  [[131, 0], [196, 4], [175, 8], [220, 12]].forEach(([f, b]) => pluck(f * 2, b * beat, .13));
+};
+const kookaburra = () => {
+  const ha = (f, at, length, gain) => { tone(f, at, length, { type: 'sawtooth', gain, to: f * 1.5 }); tone(f * 2, at, length, { type: 'triangle', gain: gain * 1.5, to: f * 2.8 }); };
+  [0, .13, .25, .36].forEach((at, i) => ha(330 + i * 25, at, .1, .06 + i * .02)); // a low chuckle building up
+  [0, 1, 2, 3, 4, 5].forEach(i => ha(560 + i % 2 * 90, .47 + i * .095, .085, .16));          // then the full laugh
+  [.0, .12, .25].forEach((at, i) => ha(500 - i * 70, 1.06 + at, .1, .12 - i * .03)); // and it trails off
+};
+const magpie = () => [[988, 0, .16, 1319], [1319, .15, .1, 1047], [1175, .27, .2, 1568], [1397, .48, .09, 988], [1047, .58, .1, 1480], [1480, .7, .32, 1109]]
+  .forEach(([f, at, length, to]) => { tone(f, at, length, { gain: .15, to }); tone(f * .75, at + .015, length, { type: 'triangle', gain: .07, to: to * .8 }); }); // two notes at once, as magpies sing
+
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
+  matilda: [waltzing, kookaburra, magpie],
   footy: [siren, ballUp, throughTheSticks],
   footynight: [crowCall, stompClap, lightsOn],
   contemporary: [neonDrive, neonDrop, neonArcade],

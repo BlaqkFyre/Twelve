@@ -1,7 +1,7 @@
 /* Each theme only sets colours. Layout is shared and lives in styles.css.
    Tile groups: neg (-2, -1), zero, low (1-4), mid (5-8), high (9-12). */
 /* Start each theme card fresh, so the theme in use doesn't lend it these colours */
-[data-theme] { --fi-neg: initial; --fi-high: initial; --edge-face: rgb(255 255 255 / .75); }
+[data-theme] { --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --edge-face: rgb(255 255 255 / .75); }
 :root, [data-theme="refined"] {
   color-scheme: dark;
   --ink: #f6f1e6; --muted: #b9c3d1; --veil: rgb(9 19 34 / .38); --line: rgb(230 183 92 / .38);
@@ -72,6 +72,16 @@
   --f-ink: #13234b;
   --f-neg: linear-gradient(135deg, #3a57a6, #15264f); --fi-neg: #fff; --f-zero: linear-gradient(135deg, #fff, #d3dcea);
   --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
+}
+[data-theme="matilda"] {
+  --veil: rgb(52 18 38 / .24); --line: rgb(255 214 190 / .42); --muted: #f6dfd6;
+  --panel: #47203a; --panel2: #602a4b; --panel-muted: #ecd0d6; --chip: rgb(52 20 40 / .9); --chart: #381830;
+  --p1: #a5ecc8; --p2: #ffc98f; --accent: #ffd27a; --accent-ink: #2b1406;
+  --btn-a: linear-gradient(#45806a, #2a594a); --btn-a-ink: #fff; --btn-b: linear-gradient(#ec5a78, #be2f56); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #3f7a66, #1f4a40); --back-ink: #f3dcb4; --edge: #e7c79a;
+  --f-ink: #45203a;
+  --f-neg: linear-gradient(135deg, #ffeaf0, #f7a3bd); --f-zero: linear-gradient(135deg, #fffdf8, #e8dccb);
+  --f-low: linear-gradient(135deg, #eef7ea, #a8cfae); --f-mid: linear-gradient(135deg, #fff3dc, #f0c587); --f-high: linear-gradient(135deg, #ffe3d3, #e88f68);
 }
 [data-theme="forest"] {
   --veil: rgb(9 24 14 / .38); --line: rgb(168 205 116 / .4); --muted: #c5d6b6;
