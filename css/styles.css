@@ -88,30 +88,34 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .grid12 { display: grid; grid-template-columns: repeat(4, var(--t)); gap: var(--gap); justify-content: center; }
 
 /* ---------- Game ---------- */
-.game { --gap: clamp(6px, 2vw, 10px); --t: min(calc((100vw - 28px - 3 * var(--gap)) / 4), calc((100dvh - 316px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4.3), 116px);
-  height: 100dvh; min-height: 460px; max-width: 34rem; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
-.score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
-.chip { background: var(--chip); color: #fff; border-radius: 14px; padding: 4px 10px 5px; text-align: center; min-width: 0; box-shadow: inset 0 0 0 1px var(--line); }
-.chip span { display: block; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chip b { font-size: 1.7rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.chip.c0 b { color: var(--p1); } .chip.c1 b { color: var(--p2); }
-.chip.on.c0 { box-shadow: inset 0 0 0 2.5px var(--p1); } .chip.on.c1 { box-shadow: inset 0 0 0 2.5px var(--p2); }
-.game .logo { font-size: 1.15rem; font-weight: 400; }
-.game .logo small { display: block; font-size: .78rem; letter-spacing: .04em; text-indent: 0; margin-top: 3px; }
-.game .emblem { width: 62px; }
-.bar { display: flex; gap: 8px; align-items: center; }
-.bar .round-btn { width: 40px; height: 40px; }
-.tracker { flex: 1; min-width: 0; background: var(--chip); color: #fff; border-radius: 16px; padding: 6px 14px 7px; display: grid; gap: 6px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s; }
-.tracker.near { box-shadow: 0 0 0 2.5px var(--who), 0 0 14px var(--who); }
-.near .hid { color: var(--who); font-weight: 700; }
-.tally { display: grid; grid-template-columns: 2.6rem 1fr 2.6rem; align-items: center; font-weight: 600; font-size: .95rem; line-height: 1.2; }
-.tally b { font-size: 1.45rem; line-height: 1; } .tally small { display: block; font-size: .74rem; font-weight: 400; opacity: .8; }
-.reveal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .82rem; line-height: 1.2; white-space: nowrap; border-top: 1px solid rgb(255 255 255 / .14); padding-top: 6px; }
-.segs { display: flex; gap: 2.5px; flex: none; }
-.segs i { width: 6px; height: 9px; border-radius: 3px; background: rgb(255 255 255 / .28); }
-.segs i.f { background: var(--who); } .segs i.x { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
-.status { text-align: center; font-weight: 600; min-height: 2.9em; display: grid; place-content: center; line-height: 1.35; }
-.status.last { color: var(--accent); }
+.game { --gap: clamp(6px, 2vw, 10px); --t: max(44px, min(calc((100vw - 28px - 3 * var(--gap)) / 4), calc((100dvh - var(--rest) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4.3), 116px));
+  --rest: 416px; /* everything but the tiles */
+  min-height: 100dvh; max-width: 34rem; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
+.score { display: grid; gap: 6px; }
+.game .logo { font-size: 1.2rem; font-weight: 500; line-height: 1; }
+.game .logo span { display: block; margin-top: 3px; }
+.game .emblem { width: 68px; }
+.names { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.name { --who: var(--p1); background: var(--chip); color: var(--who); border-radius: 14px; padding: 0 12px; min-width: 0; display: grid; place-content: center; font-weight: 600; font-size: 1.05rem; box-shadow: inset 0 0 0 1px var(--line); }
+.name.c1 { --who: var(--p2); } .name.on { box-shadow: inset 0 0 0 3px var(--who); }
+.name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sums { display: block; width: 100%; padding: 0; border-radius: 16px; overflow: hidden; color: #fff; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .3s; }
+.sums.near { box-shadow: 0 0 0 2.5px var(--who), 0 0 14px var(--who); }
+.sums > span { display: grid; grid-template-columns: 1fr 10rem 1fr; align-items: center; text-align: center; padding: 3px 10px; font-size: .9rem; line-height: 1.1; }
+.sums small { display: block; font-size: .74rem; opacity: .9; }
+.sums b { font-size: 1.4rem; line-height: 1; font-variant-numeric: tabular-nums; } .sums b:first-child { color: var(--l); } .sums b:last-child { color: var(--r); }
+.sums .total { background: var(--panel2); font-weight: 600; font-size: .95rem; padding: 6px 10px 4px; } [data-theme="snow"] .sums .total { background: var(--chip); } .sums .total b { font-size: 1.85rem; }
+.sums .hid b { font-size: 1.05rem; }
+/* See-through backgrounds, so the match total stands out from the rest */
+.sums > :not(.total), .status { position: relative; isolation: isolate; }
+.sums > :not(.total)::before, .status::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--chip); opacity: .6; border-radius: inherit; }
+[data-theme="snow"] .sums > :not(.total)::before, [data-theme="snow"] .status::before { opacity: .74; } /* light scene: white text needs more behind it */
+.sums .hid { border-top: 1px solid rgb(255 255 255 / .16); }
+.status { color: #fff; border-radius: 14px; padding: 4px 12px; text-align: center; font-weight: 600; font-size: 1.02rem; min-height: calc(2.6em + 8px); display: grid; place-content: center; line-height: 1.3; margin: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.status.last { color: var(--accent-ink); } .status.last::before { background: var(--accent); opacity: 1; }
+@media (max-height: 740px) {
+  .game { --rest: 404px; } .game .logo { font-size: 1.05rem; } .game .emblem { width: 50px; } .game .logo span { margin-top: 2px; }
+}
 .actions { display: flex; gap: 12px; min-height: 44px; width: 100%; max-width: 20rem; align-self: center; }
 .actions .btn { flex: 1; min-height: 44px; padding: 2px 10px; line-height: 1.2; font-size: .94rem; gap: 8px; }
 .actions .btn svg { width: 20px; height: 20px; }
@@ -183,14 +187,14 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 [data-theme="castle"] .tile.can { filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 5px var(--accent)); }
 :root:not([data-theme="snow"]) .pile { text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 :root:not([data-theme="snow"]) .pile .tile { text-shadow: none; }
-@media (max-width: 359px) { .tracker { padding: 5px 10px 6px; } .reveal { font-size: .76rem; gap: 5px; } .segs i { width: 3px; } .actions .btn { padding: 4px 8px; } }
+@media (max-width: 359px) { .sums > span { grid-template-columns: 1fr 9rem 1fr; } .actions .btn { padding: 4px 8px; } }
 
 /* ---------- Wide screens: board in the middle, the other player's tiles to its right ---------- */
 @media (min-width: 900px) {
   .game { max-width: 76rem; padding: 14px; display: grid; justify-content: stretch; align-content: space-evenly; align-items: center; column-gap: 24px; row-gap: 8px;
-    --t: min(calc((100dvh - 356px) / 4.35), calc((100vw - 500px) / 4.3), 120px);
-    grid-template: ". score ." auto ". bar ." auto ". status ." auto ". board opp" auto ". actions ." auto ". piles ." auto / minmax(0, 1fr) minmax(24rem, auto) minmax(0, 1fr); }
-  .score { grid-area: score; } .bar { grid-area: bar; } .status { grid-area: status; min-height: 1.5em; } .board { grid-area: board; } .piles { grid-area: piles; }
+    --t: max(44px, min(calc((100dvh - var(--rest)) / 4.35), calc((100vw - 500px) / 4.3), 120px));
+    grid-template: ". score ." auto ". status opp" auto ". board opp" auto ". actions opp" auto ". piles ." auto / minmax(0, 1fr) minmax(24rem, auto) minmax(0, 1fr); }
+  .score { grid-area: score; } .status { grid-area: status; } .board { grid-area: board; } .piles { grid-area: piles; }
   .actions { grid-area: actions; justify-self: center; }
   .opp { display: block; grid-area: opp; justify-self: start; --t: clamp(34px, 3.6vw, 52px); --gap: 6px; }
 }
