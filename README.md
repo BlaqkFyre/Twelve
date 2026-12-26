@@ -32,7 +32,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
 | `js/stats.js` | Match history, statistics, highlights, export |
 | `js/app.js` | Screens, taps and animation |
-| `js/themes.js`, `css/themes.css` | The seven looks |
+| `js/themes.js`, `css/themes.css` | The nine looks |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 
 ## Fairness

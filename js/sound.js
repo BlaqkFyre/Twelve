@@ -79,9 +79,49 @@ const castleCall = () => { horn(392, 0, .12); horn(392, .14, .1); horn(392, .25,
 const castleRise = () => { horn(262, 0, .13); horn(330, .13, .13); horn(392, .26, .13); chord([523, 392, 330], .4, .5); drum(0); drum(.26, .2); drum(.4); };
 const castleMarch = () => { drum(0); drum(.13, .18); drum(.22, .2); chord([392, 294], .32, .14); chord([392, 294], .48, .1); chord([440, 349, 262], .6, .42); drum(.32); drum(.6); };
 
+
+// Electronic voices for the neon, space and sea tunes: a filtered synth note, and an echo that fades away.
+function synth(f, at, length, { type = 'sawtooth', gain = .08, open = 6, to, slide = length } = {}) {
+  const t = ctx.currentTime + at, low = ctx.createBiquadFilter(), g = ctx.createGain();
+  low.type = 'lowpass'; low.Q.value = 5;
+  low.frequency.setValueAtTime(f * open, t); low.frequency.exponentialRampToValueAtTime(f * 1.2, t + length);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+  low.connect(g).connect(ctx.destination);
+  for (const detune of [-7, 7]) { // two slightly different copies sound wider than one
+    const o = ctx.createOscillator();
+    o.type = type; o.detune.value = detune; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + slide);
+    o.connect(low); o.start(t); o.stop(t + length + .02);
+  }
+}
+const echo = (play, gap, times = 3) => { for (let i = 0; i < times; i++) play(i * gap, .45 ** i); };
+
+// Neon: late-night synths. A running arpeggio, a bass drop into a chord, and an arcade "level up".
+const kick = (at, gain = .3) => tone(150, at, .16, { gain, to: 45 });
+const neonDrive = () => { [220, 330, 440, 523, 659, 880].forEach((f, i) => synth(f, i * .085, .2, { open: 5 + i })); kick(0); kick(.34); [440, 523, 659].forEach(f => synth(f, .51, .55, { gain: .05 })); };
+const neonDrop = () => { synth(440, 0, .42, { gain: .1, to: 55, slide: .34 }); kick(.42, .36); [174, 349, 440, 523].forEach(f => synth(f, .42, .2, { gain: .05, open: 8 })); [196, 392, 494, 587].forEach(f => synth(f, .66, .5, { gain: .05, open: 8 })); kick(.66, .3); };
+const neonArcade = () => { [659, 784, 988, 784, 1175].forEach((f, i) => synth(f, i * .07, .09, { type: 'square', gain: .06, open: 4 })); echo((at, v) => synth(1319, .38 + at, .2, { type: 'square', gain: .05 * v, open: 4 }), .13, 4); synth(165, .38, .5, { gain: .09 }); };
+
+// Space: a countdown and lift-off, a radio call from orbit, and a slow drift among the stars.
+const blip = (f, at, length = .09, gain = .2) => tone(f, at, length, { type: 'triangle', gain });
+const liftOff = () => { [0, .17, .34].forEach(at => blip(660, at)); brush(.46, .75, 220, 2600, .5); synth(110, .46, .75, { gain: .14, to: 660 }); echo((at, v) => tone(1320, 1.1 + at, .3, { gain: .16 * v }), .12); };
+const radioCall = () => { brush(0, .07, 2200, 2600, .25); [[988, .06], [1319, .15], [1175, .24], [1568, .33]].forEach(([f, at]) => blip(f, at, .08)); brush(.44, .06, 2400, 2000, .22); tone(1760, .56, .22, { gain: .15 }); tone(1397, .8, .3, { gain: .15 }); };
+const stardust = () => { [294, 440, 659, 831, 1109].forEach((f, i) => echo((at, v) => tone(f, i * .12 + at, .45, { gain: .12 * v }), .19)); tone(147, 0, 1, { gain: .09, to: 220 }); };
+
+// Sea: a harp sweep in the palace, a whale saying hello, and bubbles dancing on a coral marimba.
+const bubble = (f, at, gain = .09) => tone(f, at, .075, { gain, to: f * 2.1 });
+const pluck = (f, at, gain = .1) => { tone(f, at, .6, { type: 'triangle', gain }); tone(f * 3, at, .12, { gain: gain * .15 }); };
+const marimba = (f, at) => { tone(f, at, .26, { gain: .17 }); tone(f * 4, at, .06, { gain: .04 }); };
+const pearlHarp = () => { [349, 392, 466, 523, 587, 698, 784, 932, 1047].forEach((f, i) => pluck(f, i * .055, .08)); pluck(1397, .56, .09); pluck(698, .56, .07); [900, 1150].forEach((f, i) => bubble(f, .72 + i * .09, .05)); };
+const whaleHello = () => { flute(196, 0, .5, .15); tone(196, .38, .42, { gain: .13, to: 415 }); tone(415, .76, .5, { gain: .12, to: 277 }); [620, 840, 1100].forEach((f, i) => bubble(f, .95 + i * .08, .06)); };
+const bubbleDance = () => { [[392, 0], [523, .13], [440, .26], [587, .39], [523, .58], [784, .71]].forEach(n => marimba(...n)); [700, 950, 800, 1200].forEach((f, i) => bubble(f, .07 + i * .2, .06)); };
+
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
-const TURN = {
+export const TURN = {
+  contemporary: [neonDrive, neonDrop, neonArcade],
+  space: [liftOff, radioCall, stardust],
+  sea: [pearlHarp, whaleHello, bubbleDance],
   christmas: [jingleBells, weWishYou, joyToTheWorld],
   snow: [deckTheHalls, goodKing, christmasTree],
   forest: [elfFlourish, elfSkip, elfCall],

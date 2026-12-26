@@ -1,13 +1,16 @@
-// The seven looks. Colours live in css/themes.css; this file draws the scenery, tile backs and small motifs.
+// The nine looks. Colours live in css/themes.css; this file draws the scenery, tile backs and small motifs.
 
+// The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
-  { id: 'refined', name: 'Refined', note: 'Navy and warm gold', bar: '#0b1626' },
-  { id: 'hybrid', name: 'Premium Hybrid', note: 'Bold and colourful', bar: '#101436' },
-  { id: 'contemporary', name: 'Contemporary', note: 'Dark with neon light', bar: '#0a0820' },
-  { id: 'forest', name: 'Forest', note: 'Enchanted woodland', bar: '#0d1f14' },
-  { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
-  { id: 'snow', name: 'Snow Field', note: 'Bright winter day', bar: '#8cc4ee' },
-  { id: 'christmas', name: 'Christmas', note: 'Midnight and fairy lights', bar: '#0a1530' },
+  { id: 'refined', name: 'Black Tie', note: 'Navy and warm gold', bar: '#0b1626' },
+  { id: 'hybrid', name: 'Colour Riot', note: 'Bold and bright', bar: '#101436' },
+  { id: 'contemporary', name: 'Neon Nights', note: 'Dark with city glow', bar: '#0a0820' },
+  { id: 'space', name: 'Space Cadet', note: 'Rockets and moons', bar: '#0d0b2a' },
+  { id: 'sea', name: 'Seas the Day', note: 'Underwater kingdom', bar: '#0a4a63' },
+  { id: 'forest', name: 'Elf and Safety', note: 'Enchanted woodland', bar: '#0d1f14' },
+  { id: 'castle', name: 'Knight Shift', note: 'Stone, steel and banners', bar: '#1a1c2c' },
+  { id: 'snow', name: 'Snow Way!', note: 'Bright winter day', bar: '#8cc4ee' },
+  { id: 'christmas', name: 'Sleigh All Day', note: 'Midnight and fairy lights', bar: '#0a1530' },
 ];
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -20,6 +23,8 @@ const flake = (cx, cy, r, w) => `<g fill="none" stroke="currentColor" stroke-wid
 const twelve = (y, size) => `<text x="50" y="${y}" text-anchor="middle" font-size="${size}" fill="currentColor" class="num">12</text>`;
 const crown = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="currentColor" d="M-20 12 -24-12-11-2 0-19 11-2 24-12 20 12ZM-20 15H20V20H-20Z"/>`;
 
+const ROCKET = '<path fill="#ff9d3c" d="M14 28H26L20 39Z"/><path fill="#ffe27a" d="M17 28H23L20 34Z"/><path fill="#e2443f" d="M12 17 4 29 13 28ZM28 17 36 29 27 28Z"/><path fill="#f3f5ff" stroke="#5c6594" stroke-width="1" d="M20 2Q31 12 28 28H12Q9 12 20 2Z"/><path fill="#e2443f" d="M20 2Q25 6.5 27 11H13Q15 6.5 20 2Z"/><circle cx="20" cy="18" r="4.3" fill="#46b4ea" stroke="#5c6594" stroke-width="1.5"/>';
+
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
   refined: corners + spin(36, 50, 54, '<path d="M50 24v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>') + '<circle cx="50" cy="54" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/>' + twelve(62, 23),
@@ -28,18 +33,28 @@ const BACKS = {
   castle: `<path d="M7 7H93V83L50 101 7 83Z" fill="none" stroke="currentColor" stroke-width="2"/>${crown(50, 48, 1.05)}`,
   snow: corners + flake(50, 54, 31, 3),
 };
+BACKS.space = `<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".45"/><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(-28 50 54)"/><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(38 50 54)" stroke-dasharray="3 4"/></g><g fill="#ffe27a"><circle cx="20" cy="22" r="1.8"/><circle cx="80" cy="26" r="1.3"/><circle cx="24" cy="88" r="1.3"/><circle cx="77" cy="89" r="1.9"/><circle cx="50" cy="17" r="1.2"/></g><g transform="rotate(32 50 54) translate(24 27) scale(1.3)">${ROCKET}</g>`;
+BACKS.sea = corners + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 78H57L60 71Q82 58 78 41 73 37 68 39 65 27 57 29 50 20 43 29 35 27 32 39 27 37 22 41 18 58 40 71Z"/><path d="M50 70V31M45.5 70 33 41M54.5 70 67 41M41.5 69 24 47M58.5 69 76 47"/><path d="M26 89q6-5 12 0t12 0 12 0 12 0" opacity=".7"/></g>';
 BACKS.hybrid = BACKS.refined;
 BACKS.christmas = BACKS.snow;
 export const backArt = id => `<svg viewBox="0 0 100 108" preserveAspectRatio="none" aria-hidden="true">${BACKS[id]}</svg>`;
-
-/* ---------- Little pictures in the corner of a tile ---------- */
 
 const PINE = '<path fill="#2f6b57" d="M20 3 29 15H25L33 26H7L15 15H11Z"/><path fill="#6b4a2c" d="M18 26h4v6h-4z"/>';
 const HOLLY = '<path fill="#2c6e3f" d="M19 22Q14 10 4 12q2 5 0 9 8 5 15 1M21 22Q26 10 36 12q-2 5 0 9-8 5-15 1"/><g fill="#c9252d"><circle cx="16.5" cy="24" r="4.2"/><circle cx="24" cy="24" r="4.2"/><circle cx="20" cy="30" r="4.2"/></g>';
 const STAR = '<path fill="#d99a1c" d="M20 3 25 14 37 15 28 23 31 35 20 28 9 35 12 23 3 15 15 14Z"/>';
 const GIFT = '<path fill="#b9232b" d="M6 15H34V34H6Z"/><path fill="#e8bb55" d="M18 15h4v19h-4zM4 11H36v5H4zM20 11Q10 0 9 7q1 4 11 4 10 0 11-4Q30 0 20 11"/>';
 const LEAF = '<path fill="#5f8f3a" d="M5 34Q3 10 34 5 34 34 9 31Z"/><path d="M5 35Q14 21 28 11" stroke="#38591f" stroke-width="1.5" fill="none"/>';
+const PLANET = '<circle cx="20" cy="20" r="10.5" fill="#e58a4e"/><path d="M11 16Q20 20 29.5 15M10 22Q20 26 30 21" stroke="#b85f2e" stroke-width="2" fill="none"/><path d="M11 23.5Q1 30 4 31.5 12 33 27 24.5 39 16 36 11.5 33 9 27.5 12.5" fill="none" stroke="#6a55c8" stroke-width="2.6" stroke-linecap="round"/>';
+const MOON = '<circle cx="20" cy="20" r="13" fill="#aeb6cf"/><g fill="#8790b0"><circle cx="15" cy="15" r="3.5"/><circle cx="25" cy="22" r="4.5"/><circle cx="15" cy="26" r="2.2"/><circle cx="25" cy="12" r="1.8"/></g>';
+const UFO = '<path fill="#7fd6f2" d="M11 19Q12 8 20 8T29 19Z"/><ellipse cx="20" cy="22" rx="17" ry="6.5" fill="#59608f"/><g fill="#ffe27a"><circle cx="9" cy="22" r="1.8"/><circle cx="16.5" cy="24.5" r="1.8"/><circle cx="24" cy="24.5" r="1.8"/><circle cx="31" cy="22" r="1.8"/></g>';
+const SHELL = '<path fill="#f29bb0" stroke="#b8506c" stroke-width="1.5" stroke-linejoin="round" d="M16 34H24L26 30Q37 23 35 14 32 12 30 13 28 7 24 8 20 3 16 8 12 7 10 13 8 12 5 14 3 23 14 30Z"/><path d="M20 30V9M17.5 30 11 14M22.5 30 29 14" stroke="#b8506c" stroke-width="1.5" stroke-linecap="round"/>';
+const PEARL = '<circle cx="20" cy="20" r="12" fill="#fdf6ff" stroke="#9fb4cc" stroke-width="1.5"/><path d="M12.5 21Q12.5 13 19 12.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M27.5 20Q27 27 20.5 28" stroke="#cdb4e2" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+const FISH = '<path fill="#f08a2c" d="M4 20Q13 8 27 18L36 11Q33 20 36 29L27 22Q13 32 4 20Z"/><path d="M15 13.5Q18 20 15 26.5M21.5 15Q24 20 21.5 25" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="10" cy="18.5" r="1.7" fill="#17303c"/>';
+const STARFISH = '<path fill="#f0a93a" stroke="#f0a93a" stroke-width="5" stroke-linejoin="round" d="M20 6 23.5 16 34 16.5 25.5 22.5 29 33 20 26.5 11 33 14.5 22.5 6 16.5 16.5 16Z"/><g fill="#c4761a"><circle cx="20" cy="21" r="1.5"/><circle cx="20" cy="13" r="1.2"/><circle cx="27" cy="18.5" r="1.2"/><circle cx="13" cy="18.5" r="1.2"/><circle cx="16" cy="27" r="1.2"/><circle cx="24" cy="27" r="1.2"/></g>';
+const CRAB = '<path d="M10 24 4 29M11 28 7 34M30 24 36 29M29 28 33 34M12 19 8 13M28 19 32 13M16 17V12M24 17V12" stroke="#c23a35" stroke-width="2.4" stroke-linecap="round"/><path fill="#c23a35" d="M8 14Q1 12 4 4L8 8 11 4Q14 11 8 14ZM32 14Q39 12 36 4L32 8 29 4Q26 11 32 14Z"/><ellipse cx="20" cy="24" rx="12" ry="8.5" fill="#e2564c"/><g fill="#fff"><circle cx="16" cy="11.5" r="2.4"/><circle cx="24" cy="11.5" r="2.4"/></g><g fill="#17303c"><circle cx="16" cy="11.5" r="1.1"/><circle cx="24" cy="11.5" r="1.1"/></g>';
 const MOTIFS = {
+  space: { neg: ROCKET, zero: MOON, low: PLANET, mid: STAR, high: UFO },
+  sea: { neg: PEARL, zero: SHELL, low: FISH, mid: STARFISH, high: CRAB },
   christmas: { neg: STAR, zero: GIFT, low: PINE, mid: HOLLY, high: HOLLY },
   snow: { neg: flake(20, 20, 15, 2.4), zero: flake(20, 20, 15, 2.4), low: PINE, mid: PINE, high: HOLLY },
   forest: { neg: LEAF, zero: LEAF, low: LEAF, mid: LEAF, high: LEAF },
@@ -53,6 +68,8 @@ export function emblem(id) {
     forest: `<g transform="translate(40 4) scale(1)">${LEAF}</g><g transform="translate(80 4) scale(-1 1)">${LEAF}</g>`,
     castle: crown(60, 24, .8),
     snow: flake(60, 22, 17, 2.4),
+    space: `<g transform="rotate(40 60 21) translate(40 1)">${ROCKET}</g>`,
+    sea: `<g transform="translate(40 2)">${SHELL}</g>`,
     christmas: `<g transform="translate(40 2)">${STAR}</g>`,
     contemporary: '<path d="M22 38Q60-8 98 38" fill="none" stroke="var(--p1)" stroke-width="3" stroke-linecap="round"/><path d="M60 15Q82 17 98 38" fill="none" stroke="var(--p2)" stroke-width="3" stroke-linecap="round"/>',
   }[id] || range(13).map(i => `<path d="M60 4v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" transform="rotate(${(i - 6) * 12} 60 56)"/>`).join('');
@@ -74,7 +91,42 @@ const fill = id => `<rect width="1600" height="900" fill="url(#${id})"/>`;
 const cabin = (x, y, s, wall, roof, light) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${wall}" d="M-60 0V-55L0-105 60-55V0Z"/><path fill="${roof}" d="M-76-46 0-116 76-46 66-38 0-98-66-38Z"/><path fill="${roof}" d="M28-118h16v26l-16-14z"/><g fill="${light}"><path d="M-42-40h24v24h-24zM18-40h24v24H18zM-10-34H10V0H-10zM-10-74H10v18H-10z"/></g></g>`;
 const snowfall = n => range(n).map(i => `<circle class="fall" cx="${spot(i, 7, 1600)}" cy="${spot(i, 11, 900)}" r="${1.5 + i % 3}" fill="#fff" opacity="${.35 + i % 4 * .13}" style="animation-delay:${-i * 1.7}s;animation-duration:${14 + i % 5 * 4}s"/>`).join('');
 
+// Bubbles drift up; the same slow loop as falling snow, run backwards
+const bubbles = n => range(n).map(i => `<circle class="fall rise" cx="${spot(i, 7, 1600)}" cy="${spot(i, 11, 900)}" r="${3 + i % 4 * 2}" fill="#fff" fill-opacity=".12" stroke="#dffaff" stroke-width="1.5" opacity="${.4 + i % 3 * .15}" style="animation-delay:${-i * 1.9}s;animation-duration:${16 + i % 5 * 4}s"/>`).join('');
+// Waving from the moon, in the gap between the two piles
+const astronaut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="62" rx="34" ry="6" fill="#000" opacity=".25"/><rect x="-25" y="-14" width="50" height="46" rx="10" fill="#8d97bd"/>
+  <g stroke="#e8ecfb" stroke-width="15" stroke-linecap="round" fill="none"><path d="M-9 32V52M9 32V52M-18-2-33 16M18-2 36-24"/></g><path d="M-17 58H-3M3 58H17" stroke="#8d97bd" stroke-width="9" stroke-linecap="round"/><rect x="-20" y="-14" width="40" height="50" rx="14" fill="#f6f8ff"/>
+  <rect x="-10" y="6" width="20" height="13" rx="3" fill="#59608f"/><circle cx="-4" cy="12.5" r="2.5" fill="#ff7a4d"/><circle cx="4" cy="12.5" r="2.5" fill="#6fe39a"/><circle cx="0" cy="-34" r="27" fill="#f6f8ff"/><rect x="-19" y="-49" width="38" height="29" rx="14" fill="#1d2a5c"/><path d="M-12-37Q-10-44-2-44" stroke="#9fd8ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36-24V-32" stroke="#e8ecfb" stroke-width="13" stroke-linecap="round"/></g>`;
+
 const SCENES = {
+  space: () => {
+    const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#5f6590"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#7d84ae"/>`;
+    return `<defs>${grad('a', [[0, '#0b0a26'], [.5, '#1b1450'], [1, '#33206b']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#a7aed0'], [1, '#565c88']])}${glow('g', '#7a3fd6')}${glow('h', '#1f7fd0')}</defs>${fill('a')}
+      <circle cx="560" cy="300" r="430" fill="url(#g)" opacity=".5"/><circle cx="1120" cy="560" r="460" fill="url(#h)" opacity=".38"/><circle cx="180" cy="640" r="340" fill="url(#h)" opacity=".3"/>
+      ${range(150).map(i => `<circle ${i % 6 ? '' : `class="firefly" style="animation-delay:${-i * .37}s"`} cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 760)}" r="${.9 + i % 4 * .6}" fill="${i % 7 ? '#fff' : '#ffe08a'}" opacity="${.45 + i % 3 * .25}"/>`).join('')}
+      <g transform="translate(985 82) scale(.72) translate(-985 -92)"><circle cx="985" cy="92" r="62" fill="url(#p)"/><path d="M930 72Q985 92 1040 66M925 104Q985 126 1045 100" stroke="#a83f35" stroke-width="7" opacity=".5" fill="none"/><path d="M933 118Q868 158 884 166 930 176 1010 130 1098 80 1086 58 1070 50 1034 66" fill="none" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" opacity=".85"/></g>
+      <circle cx="1390" cy="250" r="105" fill="#2f8fd8"/><path fill="#5fc487" d="M1330 180q40-24 60 4 6 30-26 34 4 34-24 26-34-20-10-64M1410 260q46-20 70 6-2 44-34 70-34-6-24-36-26-16-12-40"/><circle cx="1390" cy="250" r="105" fill="none" stroke="#bfe6ff" stroke-width="5" opacity=".4"/>
+      <g transform="translate(330 330) rotate(38) scale(5.2) translate(-20 -20)">${ROCKET}</g><path d="M175 520Q90 640 40 790" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".12" fill="none"/><g transform="translate(596 96) rotate(35) scale(1.5) translate(-20 -20)">${ROCKET}</g>
+      <path fill="#474c78" d="M0 760Q220 690 460 745T900 735 1300 720 1600 760V900H0Z"/><path fill="url(#m)" d="M0 830Q400 760 800 790T1600 815V900H0Z"/>${[[130, 860, 60], [420, 838, 44], [660, 872, 34], [935, 850, 30], [1010, 884, 36], [1180, 850, 58], [1460, 870, 48]].map(c => crater(...c)).join('')}
+      ${astronaut(800, 790, .82)}`;
+  },
+  sea: () => {
+    const spire = (x, y, w, h, c, lit = true) => `<path fill="${c}" d="M${x - w} ${y}V${y - h}Q${x - w} ${y - h - w * 1.1} ${x} ${y - h - w * 1.9} ${x + w} ${y - h - w * 1.1} ${x + w} ${y - h}V${y}Z"/>${lit ? `<circle cx="${x}" cy="${y - h - w * 2.05}" r="${w * .17}" fill="#ffe3a1"/><path fill="#ffe3a1" opacity=".8" d="M${x - w * .24} ${y - h + w * .9}v${-w * .5}q${w * .24} ${-w * .4} ${w * .48} 0v${w * .5}z"/>` : ''}`;
+    const weed = (x, y, h, c) => `<path d="M${x} ${y}q${-h * .16} ${-h * .25} 0 ${-h * .5}t0 ${-h * .5}" stroke="${c}" stroke-width="${h * .08}" stroke-linecap="round" fill="none"/>`;
+    const coral = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-width="13" stroke-linecap="round" fill="none"><path d="M0 0V-78M0-24Q-30-30-32-62M0-36Q30-42 32-76M-28-46Q-48-50-50-70M29-56Q48-58 52-78"/></g>`;
+    const swim = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${FISH}</g>`;
+    return `<defs>${grad('a', [[0, '#2fa9c4'], [.35, '#12708f'], [.75, '#0b4462'], [1, '#08304a']])}${grad('ray', [[0, '#d6fbff', .34], [1, '#d6fbff', 0]])}${glow('g', '#7ff0e0')}</defs>${fill('a')}
+      <path fill="url(#ray)" d="M560 0H650L520 760H330ZM760 0H830L880 700H730ZM980 0H1060L1290 760H1110ZM240 0H300L120 640H0ZM1330 0H1390L1600 560V700Z"/>
+      <circle cx="800" cy="520" r="420" fill="url(#g)" opacity=".28"/>
+      <path fill="#0f5c78" d="M0 640Q300 560 620 620T1200 600 1600 640V900H0Z"/>
+      ${[[250, 690, 34, 170], [340, 690, 46, 250], [430, 690, 32, 150], [600, 690, 30, 330, false], [672, 690, 38, 420, false], [928, 690, 38, 440, false], [1002, 690, 30, 320, false], [1170, 690, 34, 180], [1262, 690, 48, 270], [1350, 690, 32, 160]].map(([x, y, w, h, lit]) => spire(x, y, w, h, '#17809a', lit)).join('')}<path fill="#136f89" d="M205 900V620${'q20-34 40 0'.repeat(30)}V900Z"/>${[[740, 700, 28, 120], [860, 700, 28, 120], [800, 700, 44, 160]].map(t => spire(...t, '#1c93ab', false)).join('')}
+      ${[[520, 180, 1.3], [470, 230, .9], [590, 250, .8], [180, 300, 1.7], [90, 380, 1.1]].map(f => swim(...f, true)).join('')}${[[1000, 215, 1.1], [1075, 170, .8], [1330, 260, 1.8], [1460, 340, 1.2]].map(f => swim(...f, false)).join('')}
+      <path fill="#a8895a" d="M0 800Q300 750 640 790T1240 780 1600 800V900H0Z"/><path fill="#8a6d45" d="M0 850Q500 810 900 856T1600 846V900H0Z"/>
+      ${[[40, 840, 260], [90, 850, 180], [505, 830, 210], [556, 850, 150], [574, 860, 230], [1030, 850, 240], [1062, 860, 160], [1110, 840, 200], [1530, 850, 270], [1580, 850, 190]].map(([x, y, h], i) => weed(x, y, h, i % 2 ? '#2fa37a' : '#1f8468')).join('')}
+      ${coral(200, 850, 1.3, '#f0647e')}${coral(400, 850, .9, '#f59a4a')}${coral(610, 872, .7, '#f0647e')}${coral(990, 874, .75, '#b06be0')}${coral(1200, 850, 1.2, '#f59a4a')}${coral(1400, 860, 1.4, '#f0647e')}
+      <g transform="translate(800 822)"><path fill="#c9567a" d="M-50 6Q-46 40 0 42 46 40 50 6Z"/><path fill="#f29bb0" d="M-52 4Q-62-34-34-46-24-62-10-56 0-68 10-56 24-62 34-46 62-34 52 4Z"/><path d="M0 0V-54M-20 0-26-48M20 0 26-48M-38 0-48-28M38 0 48-28" stroke="#c9567a" stroke-width="3" stroke-linecap="round"/><path fill="#7a2f4c" d="M-50 4Q0-14 50 4 0 22-50 4Z"/><circle cx="0" cy="-3" r="13" fill="#fdf6ff"/><circle cx="-4" cy="-7" r="4" fill="#fff"/></g>
+      ${bubbles(34)}`;
+  },
   refined: () => `<defs>${grad('a', [[0, '#13263e'], [.5, '#0b1728'], [1, '#0a1422']])}${grad('b', [[0, '#e6b75c', .85], [.6, '#8f6a2c', .5], [1, '#8f6a2c', 0]])}${grad('c', [[0, '#2d6f7d', .75], [1, '#17364d', 0]])}</defs>${fill('a')}
     <path fill="url(#c)" d="M0 0H760Q610 170 640 420 460 560 0 520Z"/><path fill="url(#c)" opacity=".6" d="M1600 900H820Q1010 760 1000 520 1240 420 1600 470Z"/>
     <path fill="url(#b)" d="M700 0Q590 190 628 430 560 210 655 0ZM900 0Q1010 130 1002 330 1060 120 960 0Z"/>

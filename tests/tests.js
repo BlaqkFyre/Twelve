@@ -2,6 +2,8 @@
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
+import { THEMES, scene, backArt, motif, emblem } from '../js/themes.js';
+import { TURN } from '../js/sound.js';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -292,6 +294,21 @@ test('40 random matches play to the end with no card lost, and totals add up', (
     ok(Math.max(...s.totals) >= 100);
     ok(s.rounds.slice(0, -1).every(r => Math.max(...r.totals) < 100), 'should have stopped earlier');
   }
+});
+
+/* ---------- Themes ---------- */
+
+test('every theme has its own title and can draw its scene, tile back and pictures', () => {
+  same(new Set(THEMES.map(t => t.id)).size, THEMES.length, 'ids'); same(new Set(THEMES.map(t => t.name)).size, THEMES.length, 'titles');
+  for (const { id } of THEMES) for (const art of [scene(id), backArt(id), emblem(id), ...['neg', 'zero', 'low', 'mid', 'high'].map(g => motif(id, g))]) ok(!/undefined|NaN/.test(art), `${id} has a gap in its drawing`);
+});
+test('theme ids never change, so saved choices keep working', () => {
+  const ids = THEMES.map(t => t.id);
+  ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea'].forEach(id => ok(ids.includes(id), `${id} is missing`));
+});
+test('themes with their own turn tunes have three, shared with no other theme', () => {
+  ['contemporary', 'space', 'sea', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
+  const all = Object.values(TURN).flat(); same(new Set(all).size, all.length, 'repeated tune');
 });
 
 /* ---------- Statistics ---------- */
