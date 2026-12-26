@@ -2,15 +2,15 @@
 
 // The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
-  { id: 'refined', name: 'Black Tie', note: 'Navy and warm gold', bar: '#0b1626' },
-  { id: 'hybrid', name: 'Colour Riot', note: 'Bold and bright', bar: '#101436' },
-  { id: 'contemporary', name: 'Neon Nights', note: 'Dark with city glow', bar: '#0a0820' },
-  { id: 'space', name: 'Space Cadet', note: 'Rockets and moons', bar: '#041226' },
-  { id: 'sea', name: 'Seas the Day', note: 'Underwater kingdom', bar: '#0a4a63' },
-  { id: 'forest', name: 'Elf and Safety', note: 'Enchanted woodland', bar: '#0d1f14' },
-  { id: 'castle', name: 'Knight Shift', note: 'Stone, steel and banners', bar: '#1a1c2c' },
-  { id: 'snow', name: 'Snow Way!', note: 'Bright winter day', bar: '#8cc4ee' },
-  { id: 'christmas', name: 'Sleigh All Day', note: 'Midnight and fairy lights', bar: '#0a1530' },
+  { id: 'refined', name: 'Swanky', note: 'Navy and warm gold', bar: '#0b1626' },
+  { id: 'hybrid', name: 'Kaboom', note: 'Bold and bright', bar: '#101436' },
+  { id: 'contemporary', name: 'Afterglow', note: 'Dark with city glow', bar: '#0a0820' },
+  { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
+  { id: 'sea', name: 'Mermazing', note: 'Underwater kingdom', bar: '#0a4a63' },
+  { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
+  { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
+  { id: 'snow', name: 'Brrrilliant', note: 'Bright winter day', bar: '#8cc4ee' },
+  { id: 'christmas', name: 'Jingletastic', note: 'Midnight and fairy lights', bar: '#0a1530' },
 ];
 
 const range = n => Array.from({ length: n }, (_, i) => i);
