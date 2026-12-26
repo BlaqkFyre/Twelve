@@ -302,6 +302,14 @@ test('every theme has its own title and can draw its scene, tile back and pictur
   same(new Set(THEMES.map(t => t.id)).size, THEMES.length, 'ids'); same(new Set(THEMES.map(t => t.name)).size, THEMES.length, 'titles');
   for (const { id } of THEMES) for (const art of [scene(id), backArt(id), emblem(id), ...['neg', 'zero', 'low', 'mid', 'high'].map(g => motif(id, g))]) ok(!/undefined|NaN/.test(art), `${id} has a gap in its drawing`);
 });
+test('scenery and tile backs are complete pictures the browser can load', () => {
+  for (const { id } of THEMES) for (const svg of [scene(id), backArt(id)]) { // as pictures they have to be tidy: every shape closed, and nothing borrowed from the page
+    const open = [];
+    for (const [, close, name, rest] of svg.matchAll(/<(\/?)([a-zA-Z]+)((?:\s+[\w:-]+="[^"<]*")*\s*\/?)>/g)) { if (close) same(open.pop(), name, `${id} closes`); else if (!rest.endsWith('/')) open.push(name); }
+    same(open.length, 0, `${id} has an open shape`); same(svg.split('<').length, svg.match(/<\/?[a-zA-Z]+(?:\s+[\w:-]+="[^"<]*")*\s*\/?>/g).length + 1, `${id} has a mistake in a shape`);
+    ok(!/var\(|class=|&(?!amp;|lt;|#)/.test(svg), `${id} relies on the page`);
+  }
+});
 test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
   ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda'].forEach(id => ok(ids.includes(id), `${id} is missing`));

@@ -23,7 +23,7 @@ const spin = (n, cx, cy, shape) => range(n).map(i => `<g transform="rotate(${360
 
 const flake = (cx, cy, r, w) => `<g fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${spin(6, cx, cy,
   `<path d="M${cx} ${cy}V${cy - r}M${cx - r * .24} ${cy - r * .92}L${cx} ${cy - r * .68}L${cx + r * .24} ${cy - r * .92}M${cx - r * .26} ${cy - r * .62}L${cx} ${cy - r * .38}L${cx + r * .26} ${cy - r * .62}"/>`)}</g>`;
-const twelve = (y, size) => `<text x="50" y="${y}" text-anchor="middle" font-size="${size}" fill="currentColor" class="num">12</text>`;
+const twelve = (y, size) => `<text x="50" y="${y}" text-anchor="middle" font-size="${size}" fill="currentColor" font-family="Palatino Linotype, Palatino, Book Antiqua, Noto Serif, serif" font-weight="700">12</text>`;
 const crown = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="currentColor" d="M-20 12 -24-12-11-2 0-19 11-2 24-12 20 12ZM-20 15H20V20H-20Z"/>`;
 
 const ROCKET = '<path fill="#ff9d3c" d="M14 28H26L20 39Z"/><path fill="#ffe27a" d="M17 28H23L20 34Z"/><path fill="#e2443f" d="M12 17 4 29 13 28ZM28 17 36 29 27 28Z"/><path fill="#f3f5ff" stroke="#5c6594" stroke-width="1" d="M20 2Q31 12 28 28H12Q9 12 20 2Z"/><path fill="#e2443f" d="M20 2Q25 6.5 27 11H13Q15 6.5 20 2Z"/><circle cx="20" cy="18" r="4.3" fill="#46b4ea" stroke="#5c6594" stroke-width="1.5"/>';
@@ -46,7 +46,7 @@ const HELMET = '<path fill="#ff7a1f" d="M3 23Q1 5 18 4 34 4 35.5 18L35 20.5H25Q2
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
   refined: corners + spin(36, 50, 54, '<path d="M50 24v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>') + '<circle cx="50" cy="54" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/>' + twelve(62, 23),
-  contemporary: '<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".4"/><circle cx="50" cy="54" r="29" fill="none" stroke="var(--p2)" stroke-width="2.4" stroke-dasharray="120 63" transform="rotate(20 50 54)"/><circle cx="50" cy="54" r="24" fill="none" stroke="var(--p1)" stroke-width="1.6" stroke-dasharray="90 61" transform="rotate(190 50 54)"/>' + twelve(62, 23),
+  contemporary: '<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".4"/><circle cx="50" cy="54" r="29" fill="none" stroke="#d987ff" stroke-width="2.4" stroke-dasharray="120 63" transform="rotate(20 50 54)"/><circle cx="50" cy="54" r="24" fill="none" stroke="#3fd4ff" stroke-width="1.6" stroke-dasharray="90 61" transform="rotate(190 50 54)"/>' + twelve(62, 23),
   forest: `<path d="M8 26H92M8 54H30M70 54H92M8 82H92" stroke="#000" opacity=".25" stroke-width="1.5"/>${spin(16, 50, 54, '<path d="M50 27q6-8 2-14-8 5-2 14" fill="#9cc56a"/>')}<circle cx="50" cy="54" r="26" fill="none" stroke="#7fa653" stroke-width="1.5"/>${twelve(62, 23)}`,
   castle: `<path d="M7 7H93V83L50 101 7 83Z" fill="none" stroke="currentColor" stroke-width="2"/>${crown(50, 48, 1.05)}`,
   snow: corners + flake(50, 54, 31, 3),
@@ -128,10 +128,13 @@ const grad = (id, stops, vertical = true) => `<linearGradient id="${id}" x2="${v
 const glow = (id, c) => `<radialGradient id="${id}"><stop stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
 const fill = id => `<rect width="1600" height="900" fill="url(#${id})"/>`;
 const cabin = (x, y, s, wall, roof, light) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${wall}" d="M-60 0V-55L0-105 60-55V0Z"/><path fill="${roof}" d="M-76-46 0-116 76-46 66-38 0-98-66-38Z"/><path fill="${roof}" d="M28-118h16v26l-16-14z"/><g fill="${light}"><path d="M-42-40h24v24h-24zM18-40h24v24H18zM-10-34H10V0H-10zM-10-74H10v18H-10z"/></g></g>`;
-const snowfall = n => range(n).map(i => `<circle class="fall" cx="${spot(i, 7, 1600)}" cy="${spot(i, 11, 900)}" r="${1.5 + i % 3}" fill="#fff" opacity="${.35 + i % 4 * .13}" style="animation-delay:${-i * 1.7}s;animation-duration:${14 + i % 5 * 4}s"/>`).join('');
+// Moving bits sit on top of the scenery as small dots of their own, so the browser never has to redraw the picture.
+// Positions are in the scene's 1600x900 space. Dots beyond the sides of an upright screen are left out there.
+const dot = (kind, x, y, r, look, delay, time) => `<i class="${kind}${Math.abs(x - 800) > 340 ? ' edge' : ''}" style="--y:${+(y / 9).toFixed(1)};left:${+(x / 16).toFixed(2)}%;width:${r / 8}%;${look};animation-delay:${-delay.toFixed(1)}s${time ? `;animation-duration:${time}s` : ''}"></i>`;
+const snowfall = n => range(n).map(i => dot('fall', spot(i, 7, 1600), spot(i, 11, 900), 1.5 + i % 3, `background:#fff;opacity:${(.35 + i % 4 * .13).toFixed(2)}`, i * 1.7, 12 + i % 5 * 3)).join('');
 
 // Bubbles drift up; the same slow loop as falling snow, run backwards
-const bubbles = n => range(n).map(i => `<circle class="fall rise" cx="${spot(i, 7, 1600)}" cy="${spot(i, 11, 900)}" r="${3 + i % 4 * 2}" fill="#fff" fill-opacity=".12" stroke="#dffaff" stroke-width="1.5" opacity="${.4 + i % 3 * .15}" style="animation-delay:${-i * 1.9}s;animation-duration:${16 + i % 5 * 4}s"/>`).join('');
+const bubbles = n => range(n).map(i => dot('fall rise', spot(i, 7, 1600), spot(i, 11, 900), 3 + i % 4 * 2, `background:rgb(255 255 255 / .12);border:1px solid #dffaff;opacity:${(.4 + i % 3 * .15).toFixed(2)}`, i * 1.9, 13 + i % 5 * 3)).join('');
 // Waving from the moon, in the gap between the two piles
 const astronaut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="62" rx="34" ry="6" fill="#000" opacity=".25"/><rect x="-25" y="-14" width="50" height="46" rx="10" fill="#8d97bd"/>
   <g stroke="#e8ecfb" stroke-width="15" stroke-linecap="round" fill="none"><path d="M-9 32V52M9 32V52M-18-2-33 16M18-2 36-24"/></g><path d="M-17 58H-3M3 58H17" stroke="#8d97bd" stroke-width="9" stroke-linecap="round"/><rect x="-20" y="-14" width="40" height="50" rx="14" fill="#f6f8ff"/>
@@ -267,8 +270,7 @@ const bush = () => {
     <g transform="translate(1440 822)"><path fill="#6f7f5c" d="M-60-24Q-72 0-60 24H52V-24Z"/><path fill="#000" opacity=".15" d="M-65 4H52V24H-60Q-64 14-65 4Z"/><ellipse cx="52" cy="0" rx="13" ry="24" fill="#8f9f78"/><path d="M52-14Q60-8 60 0T52 12Q46 8 47 0T52-6" stroke="#55633f" stroke-width="3" fill="none"/><path d="M-32-25V25M18-25V25" stroke="#7a4a2a" stroke-width="7"/><path d="M-32-24Q-8-52 18-24" stroke="#7a4a2a" stroke-width="5" fill="none"/></g>
     ${spray(600, -14, .6, false)}${spray(1000, -14, .6, true)}${spray(20, -10, 1.25, false)}${spray(1590, -10, 1.25, true)}
     <ellipse cx="800" cy="872" rx="58" ry="9" fill="#000" opacity=".28"/><path fill="#8a6246" d="M764 812H836L842 868Q800 880 758 868Z"/><path fill="#000" opacity=".16" d="M814 812H836L842 868Q832 872 818 873Z"/><ellipse cx="800" cy="812" rx="36" ry="9" fill="#d9b48c"/><ellipse cx="800" cy="812" rx="22" ry="5" fill="none" stroke="#a87c56" stroke-width="2"/><path d="M778 830V856M792 836V864" stroke="#6b4630" stroke-width="3" stroke-linecap="round"/>
-    <g transform="translate(753 730) scale(.92)">${KOOKABURRA}</g>
-    ${range(14).map(i => `<circle class="firefly" cx="${1240 + spot(i, 29, 130)}" cy="${600 + spot(i, 31, 180)}" r="2.5" fill="#ffc25a" style="animation-delay:${-i * .6}s"/>`).join('')}`;
+    <g transform="translate(753 730) scale(.92)">${KOOKABURRA}</g>`;
 };
 
 const SCENES = {
@@ -279,7 +281,7 @@ const SCENES = {
     const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#4c6483"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#6d86a5"/>`;
     return `<defs>${grad('a', [[0, '#020b1c'], [.5, '#052244'], [1, '#0a3a66']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#9db2cc'], [1, '#48607f']])}${glow('g', '#0f5fae')}${glow('h', '#0b7fb0')}</defs>${fill('a')}
       <circle cx="560" cy="300" r="430" fill="url(#g)" opacity=".5"/><circle cx="1120" cy="560" r="460" fill="url(#h)" opacity=".38"/><circle cx="180" cy="640" r="340" fill="url(#h)" opacity=".3"/>
-      ${range(150).map(i => `<circle ${i % 6 ? '' : `class="firefly" style="animation-delay:${-i * .37}s"`} cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 760)}" r="${.9 + i % 4 * .6}" fill="${i % 7 ? '#fff' : '#ffe08a'}" opacity="${.45 + i % 3 * .25}"/>`).join('')}
+      ${range(150).filter(i => i % 6).map(i => `<circle cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 760)}" r="${.9 + i % 4 * .6}" fill="${i % 7 ? '#fff' : '#ffe08a'}" opacity="${.45 + i % 3 * .25}"/>`).join('')}
       <g transform="translate(985 82) scale(.72) translate(-985 -92)"><circle cx="985" cy="92" r="62" fill="url(#p)"/><path d="M930 72Q985 92 1040 66M925 104Q985 126 1045 100" stroke="#a83f35" stroke-width="7" opacity=".5" fill="none"/><path d="M933 118Q868 158 884 166 930 176 1010 130 1098 80 1086 58 1070 50 1034 66" fill="none" stroke="#c4dcf5" stroke-width="10" stroke-linecap="round" opacity=".85"/></g>
       <circle cx="1390" cy="250" r="105" fill="#2f8fd8"/><path fill="#5fc487" d="M1330 180q40-24 60 4 6 30-26 34 4 34-24 26-34-20-10-64M1410 260q46-20 70 6-2 44-34 70-34-6-24-36-26-16-12-40"/><circle cx="1390" cy="250" r="105" fill="none" stroke="#bfe6ff" stroke-width="5" opacity=".4"/>
       <g transform="translate(330 330) rotate(38) scale(5.2) translate(-20 -20)">${ROCKET}</g><path d="M175 520Q90 640 40 790" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".12" fill="none"/><g transform="translate(596 96) rotate(35) scale(1.5) translate(-20 -20)">${ROCKET}</g>
@@ -301,7 +303,7 @@ const SCENES = {
       ${[[40, 840, 260], [90, 850, 180], [505, 830, 210], [556, 850, 150], [574, 860, 230], [1030, 850, 240], [1062, 860, 160], [1110, 840, 200], [1530, 850, 270], [1580, 850, 190]].map(([x, y, h], i) => weed(x, y, h, i % 2 ? '#2fa37a' : '#1f8468')).join('')}
       ${coral(200, 850, 1.3, '#f0647e')}${coral(400, 850, .9, '#f59a4a')}${coral(610, 872, .7, '#f0647e')}${coral(990, 874, .75, '#b06be0')}${coral(1200, 850, 1.2, '#f59a4a')}${coral(1400, 860, 1.4, '#f0647e')}
       <g transform="translate(800 822)"><path fill="#c9567a" d="M-50 6Q-46 40 0 42 46 40 50 6Z"/><path fill="#f29bb0" d="M-52 4Q-62-34-34-46-24-62-10-56 0-68 10-56 24-62 34-46 62-34 52 4Z"/><path d="M0 0V-54M-20 0-26-48M20 0 26-48M-38 0-48-28M38 0 48-28" stroke="#c9567a" stroke-width="3" stroke-linecap="round"/><path fill="#7a2f4c" d="M-50 4Q0-14 50 4 0 22-50 4Z"/><circle cx="0" cy="-3" r="13" fill="#fdf6ff"/><circle cx="-4" cy="-7" r="4" fill="#fff"/></g>
-      ${bubbles(34)}`;
+      `;
   },
   refined: () => `<defs>${grad('a', [[0, '#13263e'], [.5, '#0b1728'], [1, '#0a1422']])}${grad('b', [[0, '#e6b75c', .85], [.6, '#8f6a2c', .5], [1, '#8f6a2c', 0]])}${grad('c', [[0, '#2d6f7d', .75], [1, '#17364d', 0]])}</defs>${fill('a')}
     <path fill="url(#c)" d="M0 0H760Q610 170 640 420 460 560 0 520Z"/><path fill="url(#c)" opacity=".6" d="M1600 900H820Q1010 760 1000 520 1240 420 1600 470Z"/>
@@ -326,8 +328,7 @@ const SCENES = {
       <circle cx="800" cy="60" r="420" fill="url(#g)" opacity=".4"/>${[120, 330, 470, 660, 930, 1130, 1290, 1480].map((x, i) => trunk(x, 16 + i % 3 * 8, '#17321f')).join('')}
       <path fill="url(#ray)" d="M720 0H800L640 900H420ZM860 0H910L1120 900H960Z"/>${trunk(590, 34, '#241c12')}${trunk(1015, 38, '#241c12')}${trunk(240, 48, '#1d170f')}${trunk(1400, 52, '#1d170f')}
       ${leaves(120, 13, -20, 130, '#2f6a2f', 34)}${leaves(90, 17, -30, 90, '#5b9a3c', 26)}
-      <path fill="#12281a" d="M0 800Q400 740 800 810T1600 780V900H0Z"/>${leaves(120, 19, 800, 110, '#2c5f2c', 30)}${leaves(60, 23, 830, 80, '#6aa544', 20)}
-      ${range(26).map(i => `<circle class="firefly" cx="${spot(i, 29, 1600)}" cy="${150 + spot(i, 31, 650)}" r="3" fill="#f1ffab" style="animation-delay:${-i * .7}s"/>`).join('')}`;
+      <path fill="#12281a" d="M0 800Q400 740 800 810T1600 780V900H0Z"/>${leaves(120, 19, 800, 110, '#2c5f2c', 30)}${leaves(60, 23, 830, 80, '#6aa544', 20)}`;
   },
   castle: () => {
     const tower = (x, y, w, h, c) => `<path fill="${c}" d="M${x} ${y + h}V${y}h${w / 5}v10h${w / 5}V${y}h${w / 5}v10h${w / 5}V${y}h${w / 5}V${y + h}Z"/><path fill="#f6b04c" opacity=".85" d="M${x + w * .42} ${y + 34}h${w * .16}v18h-${w * .16}z"/>`;
@@ -345,7 +346,7 @@ const SCENES = {
     <path fill="url(#m)" d="M0 460 180 260 330 390 520 200 690 380 830 250 990 400 1160 180 1340 370 1480 270 1600 380V700H0Z"/><path fill="#7fabd0" opacity=".45" d="M520 200 600 285 560 330 620 420 690 380ZM1160 180 1250 275 1200 330 1270 400 1340 370ZM830 250 905 322 870 360 990 400Z"/>
     <path fill="#e4f1fb" d="M0 560Q400 470 800 540T1600 510V900H0Z"/>${[40, 150, 420, 520, 1090, 1240, 1500].map((x, i) => pine(x, 640 + i % 3 * 20, 210 + i % 3 * 50, '#3d7480', '#fff')).join('')}${pine(612, 640, 190, '#3d7480', '#fff')}${pine(1000, 620, 170, '#3d7480', '#fff')}
     <circle cx="1380" cy="600" r="130" fill="url(#g)" opacity=".5"/>${cabin(1380, 660, 1.3, '#8a5a34', '#fff', '#ffd27a')}
-    <path fill="#f6fbff" d="M0 690Q300 620 700 700T1600 660V900H0Z"/><path fill="#fff" d="M0 800Q500 730 900 800T1600 780V900H0Z"/>${snowfall(40)}`,
+    <path fill="#f6fbff" d="M0 690Q300 620 700 700T1600 660V900H0Z"/><path fill="#fff" d="M0 800Q500 730 900 800T1600 780V900H0Z"/>`,
   christmas: () => {
     const lights = range(33).map(i => { const x = i * 50, y = 868 + Math.sin(i * 1.1) * 10; return `<circle cx="${x}" cy="${y}" r="22" fill="url(#g)" opacity=".75"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffe7a8"/>`; }).join('');
     return `<defs>${grad('a', [[0, '#0b1738'], [.55, '#17305e'], [1, '#0c1a38']])}${glow('g', '#ffbe55')}</defs>${fill('a')}
@@ -355,7 +356,15 @@ const SCENES = {
       ${[60, 420, 520, 1110, 1200, 1530].map((x, i) => pine(x, 730, 230 + i % 3 * 50, '#17443d', '#c9dcf0')).join('')}${pine(800, 660, 130, '#17443d', '#c9dcf0')}
       <path fill="#cfe0f3" d="M0 700Q400 640 800 690T1600 680V900H0Z" opacity=".9"/><path fill="#9db9dc" d="M0 770Q500 710 900 770T1600 740V900H0Z" opacity=".6"/>
       ${range(110).map(i => { const x = spot(i, 37, 1600); return `<path stroke="${i % 2 ? '#1f5a3c' : '#2f7a4c'}" stroke-width="6" stroke-linecap="round" d="M${x} ${880 + i % 4 * 6}l${i % 2 ? 26 : -26} ${-26 - i % 5 * 5}"/>`; }).join('')}
-      ${range(26).map(i => `<circle cx="${spot(i, 41, 1600)}" cy="${862 + i % 4 * 9}" r="6" fill="#c3262f"/>`).join('')}${lights}${snowfall(34)}`;
+      ${range(26).map(i => `<circle cx="${spot(i, 41, 1600)}" cy="${862 + i % 4 * 9}" r="6" fill="#c3262f"/>`).join('')}${lights}`;
   },
 };
-export const scene = id => `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${SCENES[id]()}</svg>`;
+export const scene = id => `<svg viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">${SCENES[id]()}</svg>`;
+const glint = (n, place, r, fill, gap) => range(n).map(i => dot('firefly', ...place(i), r, `background:${fill}`, i * gap)).join('');
+const BITS = {
+  snow: () => snowfall(40), christmas: () => snowfall(34), sea: () => bubbles(34),
+  matilda: () => glint(14, i => [1240 + spot(i, 29, 130), 600 + spot(i, 31, 180)], 2.5, '#ffc25a', .6),
+  space: () => glint(25, i => [spot(i * 6, 5, 1600), spot(i * 6, 9, 760)], 2, '#fff', 2.2),
+  forest: () => glint(26, i => [spot(i, 29, 1600), 150 + spot(i, 31, 650)], 3, '#f1ffab', .7),
+};
+export const bits = id => BITS[id]?.() || '';

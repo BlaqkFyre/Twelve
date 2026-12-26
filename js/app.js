@@ -1,7 +1,7 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
-import { THEMES, scene, backArt, motif, emblem } from './themes.js';
+import { THEMES, scene, bits, backArt, motif, emblem } from './themes.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
 import { esc, num, wait, readJSON, writeJSON } from './util.js';
@@ -59,10 +59,35 @@ function ask(title, text, yes) {
 }
 
 /* ---------- Theme ---------- */
+// Scenery and tile backs are handed over as finished pictures. Drawn as part of the page, they add
+// hundreds of pieces to every screen, and the backs were rebuilt for every tile on every move.
+const pictures = {};
+function picture(kind, draw) {
+  const ink = getComputedStyle(document.documentElement).getPropertyValue(kind === 'back' ? '--back-ink' : '--ink').trim();
+  return pictures[kind + prefs.theme] ??= URL.createObjectURL(new Blob([draw(prefs.theme).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" color="${ink}" `)], { type: 'image/svg+xml' }));
+}
+// The back is on up to 24 tiles at once, so it's flattened to one small image that is quick to repeat.
+const flat = {};
+async function useBack(id) {
+  const show = url => { if (prefs.theme === id) document.documentElement.style.setProperty('--art', `url(${url})`); };
+  const drawing = picture('back', backArt);
+  show(flat[id] || drawing);
+  if (flat[id]) return;
+  try {
+    const img = new Image(300, 324), c = document.createElement('canvas'); c.width = 300; c.height = 324;
+    img.src = drawing; await img.decode(); c.getContext('2d').drawImage(img, 0, 0, 300, 324);
+    const blob = await new Promise(done => c.toBlob(done)), url = blob && URL.createObjectURL(blob);
+    if (url) { const ready = new Image(); ready.src = url; await ready.decode(); show(flat[id] = url); }
+  } catch { /* the drawing itself still shows */ }
+}
+const backdrop = () => `<img src="${picture('scene', scene)}" alt="">`;
 function applyPrefs() {
   document.documentElement.dataset.theme = prefs.theme;
   document.documentElement.toggleAttribute('data-calm', prefs.calm);
-  if ($('#scene').dataset.id !== prefs.theme) { $('#scene').innerHTML = scene(prefs.theme); $('#scene').dataset.id = prefs.theme; }
+  if ($('#scene').dataset.id !== prefs.theme) {
+    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div>`; $('#scene').dataset.id = prefs.theme;
+    useBack(prefs.theme);
+  }
   $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
 }
 const savePrefs = () => { writeJSON(PREFS_KEY, prefs); applyPrefs(); };
@@ -71,7 +96,7 @@ const savePrefs = () => { writeJSON(PREFS_KEY, prefs); applyPrefs(); };
 const groupOf = v => (v < 0 ? 'neg' : v === 0 ? 'zero' : v <= 4 ? 'low' : v <= 8 ? 'mid' : 'high');
 const faceHTML = v => `<span class="face g-${groupOf(v)}"><b class="num">${num(v)}</b>${motif(prefs.theme, groupOf(v))}</span>`;
 // A face-down tile has no number anywhere in the page, only its back.
-const insides = cell => `<span class="flipper"><span class="back">${cell?.up ? '' : backArt(prefs.theme)}</span>${cell?.up ? faceHTML(cell.v) : ''}</span>`;
+const insides = cell => `<span class="flipper"><span class="back"></span>${cell?.up ? faceHTML(cell.v) : ''}</span>`;
 const tile = (cell, cls = '', attrs = '') => `<span class="tile ${cell ? (cell.up ? 'up' : '') : 'gone'} ${cls}" ${attrs}>${cell ? insides(cell) : ''}</span>`;
 const say = cell => (!cell ? 'cleared' : cell.up ? num(cell.v).replace('−', 'minus ') : 'face down');
 
@@ -401,7 +426,7 @@ function handover(v, next) {
   const text = v.last.start ? startLine(v) : v.phase === 'setup' ? `${n} turns over two tiles next.` : lastMove(v);
   play$('turn');
   return new Promise(done => {
-    const d = dialog(`<div class="scenic" aria-hidden="true">${scene(prefs.theme)}</div><div class="handover">${tile({ up: false })}<h2>Pass to ${n}</h2><p>${text}</p>${v.ender !== null ? `<p><b>${esc(v.players[v.ender].name)} has revealed every tile. This is your last turn.</b></p>` : ''}<button class="btn main" data-act="close" autofocus>I’m ${n}</button></div>`, { cls: 'full', locked: true, title: `Pass to ${v.players[next].name}` });
+    const d = dialog(`<div class="scenic" aria-hidden="true">${backdrop()}</div><div class="handover">${tile({ up: false })}<h2>Pass to ${n}</h2><p>${text}</p>${v.ender !== null ? `<p><b>${esc(v.players[v.ender].name)} has revealed every tile. This is your last turn.</b></p>` : ''}<button class="btn main" data-act="close" autofocus>I’m ${n}</button></div>`, { cls: 'full', locked: true, title: `Pass to ${v.players[next].name}` });
     d.closed.then(done);
   });
 }
