@@ -160,8 +160,8 @@ function drawGame(v) {
       <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1});--who:var(--p${them + 1})"></button></header>
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
-    <div class="actions"></div>
-    <div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
+    <div class="deck"><div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
+      <div class="actions"></div></div>
     <aside class="opp panel"><h2></h2><div data-opp></div></aside></section>`);
   paint(v);
 }
@@ -251,18 +251,23 @@ function paint(v, grid = v.grids[game.persp]) {
   });
 
   const mine = v.turn === me, turn = myTurn(v), top = v.discardTop;
-  let a = '';
-  if (v.phase === 'turn') a = `<button class="btn alt" data-act="draw" ${turn ? '' : 'disabled'}>${I.draw}Draw a tile</button><button class="btn main" data-act="take" ${turn ? '' : 'disabled'}>${I.take}Take the ${num(top)}</button>`;
-  if (v.phase === 'held' && mine) a = v.held.from === 'draw' ? `<button class="btn main" data-act="discardHeld">${I.drop}Discard the ${num(v.held.v)}</button>` : `<button class="btn alt" data-act="putBack">${I.undo}Put it back</button>`;
-  $('.actions').innerHTML = a;
+  // Under each pile: its button while it's your move, otherwise its label
+  const mv = (act, cls, ico, text, small = '', on = true) => `<button class="btn ${cls}" data-act="${act}" ${on ? '' : 'disabled'}>${ico}<span>${text}${small && `<small>${small}</small>`}</span></button>`;
+  const label = (text, small = '') => `<span class="label">${text}${small && `<small>${small}</small>`}</span>`;
+  const choose = mine && v.phase === 'turn', holding = mine && v.phase === 'held', left = `${v.drawCount} left`;
+  $('.actions').innerHTML = (choose ? mv('draw', 'alt', I.draw, 'Draw', left, turn) : label('Draw pile', left))
+    + (v.held ? label(mine ? 'In your hand' : 'In hand') : '<span></span>')
+    + (choose ? mv('take', 'main', I.take, `Take ${num(top)}`, 'Discard pile', turn)
+      : holding && v.held.from === 'draw' ? mv('discardHeld', 'main', I.drop, `Discard ${num(v.held.v)}`)
+      : holding ? mv('putBack', 'alt', I.undo, 'Put it back') : label('Discard pile'));
   const [dp, xp] = app.querySelectorAll('.pile');
-  dp.innerHTML = `${tile({ up: false }, turn ? 'can' : '')}Draw pile: ${v.drawCount}`; xp.innerHTML = `${tile(top === null ? null : { up: true, v: top }, turn ? 'can' : '')}Discard pile`;
+  dp.innerHTML = `${tile({ up: false }, turn ? 'can' : '')}`; dp.setAttribute('aria-label', `Draw pile, ${v.drawCount} left`); xp.innerHTML = `${tile(top === null ? null : { up: true, v: top }, turn ? 'can' : '')}`;
   [dp, xp].forEach(p => { p.classList.toggle('can', turn); p.setAttribute('aria-disabled', !turn); });
   xp.setAttribute('aria-label', top === null ? 'Discard pile, empty' : `Discard pile, showing ${say({ up: true, v: top })}`);
   const h = $('.held'), hk = v.held ? `${v.held.from}${v.held.v}` : '';
   if (h.dataset.k !== hk) {
     h.dataset.k = hk; h.className = `held ${v.held ? `in-${v.held.from}` : ''}`;
-    h.innerHTML = v.held ? `${tile(v.held.v === null ? { up: false } : { up: true, v: v.held.v })}${mine ? 'In your hand' : 'In hand'}` : '';
+    h.innerHTML = v.held ? `${tile(v.held.v === null ? { up: false } : { up: true, v: v.held.v })}` : '';
   }
   $('.opp h2').textContent = `${v.players[them].name}’s tiles`;
   $('[data-opp]').innerHTML = smallBoard(v.grids[them]);
