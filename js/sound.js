@@ -1,4 +1,4 @@
-// Small sounds made on the spot, so there are no audio files to load.
+// Small sounds made on the spot, so there is only one audio file to load: the touchdown call.
 import { randomInt } from './engine.js';
 
 let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
@@ -229,12 +229,18 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
   level.gain.linearRampToValueAtTime(0, t + .05);
   [voice, wob].forEach(o => { o.start(start); o.stop(start + total + .06); });
 }
-// "TOUCH-DOOOWN!" from the commentary box, with the crowd going up behind it
-const touchdown = () => inStadium(() => {
-  speak(0, [[.035, [600, 1500, 2600], 230, 0, 1.1, 4500], [.13, [680, 1250, 2500], 270, 1], [.035, [500, 1700, 2600], 270, 0], [.11, [400, 1900, 2700], 270, 0, 1.2, 3000],
-    [.045, [280, 1700, 2600], 270, .15], [.3, [820, 1350, 2550], 345, 1], [.2, [720, 1150, 2500], 350, 1], [.18, [480, 900, 2400], 320, 1], [.2, [270, 1500, 2400], 270, .5]], { gain: .42 });
-  roar(.45, 1.5, .5); brass([523, 392, 311], 1.2, .11); brass([698, 587, 466], 1.34, .5); boom(1.34, .4);
-});
+// "TOUCHDOWN!" from the commentary box: the one recorded sound. It loads with the first sound played in that
+// theme, and the band and crowd fill in if it hasn't arrived.
+let call = null;
+async function loadCall() {
+  if (call) return;
+  call = 'loading';
+  try { call = await ctx.decodeAudioData(await (await fetch(new URL('./sounds/touchdown.mp3', import.meta.url))).arrayBuffer()); } catch { call = null; }
+}
+const touchdown = () => {
+  if (call?.duration) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = call; g.gain.value = .6; src.connect(g).connect(ctx.destination); src.start(); return; }
+  inStadium(() => { roar(0, 1.7, .8); brass([523, 392, 311], .1, .11); brass([698, 587, 466], .24, .6); boom(.24, .4); });
+};
 // The final siren: one long blast, and the winners' crowd going up
 const finalSiren = () => inStadium(() => { hooter(0, 1.5, .24); roar(.55, 1.25, .8); });
 // "Coo-EEE!" across the valley, answered by its own echo
@@ -324,7 +330,7 @@ const SOUNDS = {
   flip: () => tone(520, 0, .09, { type: 'triangle', to: 880 }),
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
-  column: theme => { quietUntil = performance.now() + 1900; (CLEAR[theme] || cheers)(); },
+  column: theme => { quietUntil = performance.now() + (theme === 'gridiron' ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
   turn: turnTune,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
   win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
@@ -333,5 +339,5 @@ export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); if (theme === 'gridiron') loadCall(); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
