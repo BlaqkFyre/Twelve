@@ -5,7 +5,7 @@ export const THEMES = [
   { id: 'refined', name: 'Black Tie', note: 'Navy and warm gold', bar: '#0b1626' },
   { id: 'hybrid', name: 'Colour Riot', note: 'Bold and bright', bar: '#101436' },
   { id: 'contemporary', name: 'Neon Nights', note: 'Dark with city glow', bar: '#0a0820' },
-  { id: 'space', name: 'Space Cadet', note: 'Rockets and moons', bar: '#0d0b2a' },
+  { id: 'space', name: 'Space Cadet', note: 'Rockets and moons', bar: '#041226' },
   { id: 'sea', name: 'Seas the Day', note: 'Underwater kingdom', bar: '#0a4a63' },
   { id: 'forest', name: 'Elf and Safety', note: 'Enchanted woodland', bar: '#0d1f14' },
   { id: 'castle', name: 'Knight Shift', note: 'Stone, steel and banners', bar: '#1a1c2c' },
@@ -100,14 +100,14 @@ const astronaut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
 
 const SCENES = {
   space: () => {
-    const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#5f6590"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#7d84ae"/>`;
-    return `<defs>${grad('a', [[0, '#0b0a26'], [.5, '#1b1450'], [1, '#33206b']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#a7aed0'], [1, '#565c88']])}${glow('g', '#7a3fd6')}${glow('h', '#1f7fd0')}</defs>${fill('a')}
+    const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#4c6483"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#6d86a5"/>`;
+    return `<defs>${grad('a', [[0, '#020b1c'], [.5, '#052244'], [1, '#0a3a66']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#9db2cc'], [1, '#48607f']])}${glow('g', '#0f5fae')}${glow('h', '#0b7fb0')}</defs>${fill('a')}
       <circle cx="560" cy="300" r="430" fill="url(#g)" opacity=".5"/><circle cx="1120" cy="560" r="460" fill="url(#h)" opacity=".38"/><circle cx="180" cy="640" r="340" fill="url(#h)" opacity=".3"/>
       ${range(150).map(i => `<circle ${i % 6 ? '' : `class="firefly" style="animation-delay:${-i * .37}s"`} cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 760)}" r="${.9 + i % 4 * .6}" fill="${i % 7 ? '#fff' : '#ffe08a'}" opacity="${.45 + i % 3 * .25}"/>`).join('')}
-      <g transform="translate(985 82) scale(.72) translate(-985 -92)"><circle cx="985" cy="92" r="62" fill="url(#p)"/><path d="M930 72Q985 92 1040 66M925 104Q985 126 1045 100" stroke="#a83f35" stroke-width="7" opacity=".5" fill="none"/><path d="M933 118Q868 158 884 166 930 176 1010 130 1098 80 1086 58 1070 50 1034 66" fill="none" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" opacity=".85"/></g>
+      <g transform="translate(985 82) scale(.72) translate(-985 -92)"><circle cx="985" cy="92" r="62" fill="url(#p)"/><path d="M930 72Q985 92 1040 66M925 104Q985 126 1045 100" stroke="#a83f35" stroke-width="7" opacity=".5" fill="none"/><path d="M933 118Q868 158 884 166 930 176 1010 130 1098 80 1086 58 1070 50 1034 66" fill="none" stroke="#c4dcf5" stroke-width="10" stroke-linecap="round" opacity=".85"/></g>
       <circle cx="1390" cy="250" r="105" fill="#2f8fd8"/><path fill="#5fc487" d="M1330 180q40-24 60 4 6 30-26 34 4 34-24 26-34-20-10-64M1410 260q46-20 70 6-2 44-34 70-34-6-24-36-26-16-12-40"/><circle cx="1390" cy="250" r="105" fill="none" stroke="#bfe6ff" stroke-width="5" opacity=".4"/>
       <g transform="translate(330 330) rotate(38) scale(5.2) translate(-20 -20)">${ROCKET}</g><path d="M175 520Q90 640 40 790" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".12" fill="none"/><g transform="translate(596 96) rotate(35) scale(1.5) translate(-20 -20)">${ROCKET}</g>
-      <path fill="#474c78" d="M0 760Q220 690 460 745T900 735 1300 720 1600 760V900H0Z"/><path fill="url(#m)" d="M0 830Q400 760 800 790T1600 815V900H0Z"/>${[[130, 860, 60], [420, 838, 44], [660, 872, 34], [935, 850, 30], [1010, 884, 36], [1180, 850, 58], [1460, 870, 48]].map(c => crater(...c)).join('')}
+      <path fill="#2c4668" d="M0 760Q220 690 460 745T900 735 1300 720 1600 760V900H0Z"/><path fill="url(#m)" d="M0 830Q400 760 800 790T1600 815V900H0Z"/>${[[130, 860, 60], [420, 838, 44], [660, 872, 34], [935, 850, 30], [1010, 884, 36], [1180, 850, 58], [1460, 870, 48]].map(c => crater(...c)).join('')}
       ${astronaut(800, 790, .82)}`;
   },
   sea: () => {

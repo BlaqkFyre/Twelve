@@ -30,12 +30,12 @@
   --f-low: linear-gradient(135deg, #c5fff0, #35c9b5); --f-mid: linear-gradient(135deg, #ffe9d2, #f3a566); --f-high: linear-gradient(135deg, #8d48e0, #4a1b94); --fi-high: #fff;
 }
 [data-theme="space"] {
-  --veil: rgb(10 8 36 / .22); --line: rgb(178 170 255 / .4); --muted: #cbc8ee;
-  --panel: #1b1746; --panel2: #2c2569; --panel-muted: #cbc8ee; --chip: rgb(15 12 44 / .86); --chart: #141034;
+  --veil: rgb(2 12 30 / .22); --line: rgb(130 185 240 / .4); --muted: #bfd3ea;
+  --panel: #0a2342; --panel2: #123a68; --panel-muted: #bfd3ea; --chip: rgb(4 18 38 / .86); --chart: #071a33;
   --p1: #74e4ff; --p2: #ffb45c; --accent: #ffd45e; --accent-ink: #211603;
-  --btn-a: linear-gradient(#5a55d6, #37309a); --btn-a-ink: #fff; --btn-b: linear-gradient(#ff9a4a, #e0602a); --btn-b-ink: #230c02;
-  --back: linear-gradient(145deg, #2a2470, #110e36); --back-ink: #c3c8ff; --edge: #8a86e6;
-  --f-ink: #1a1846;
+  --btn-a: linear-gradient(#2272c8, #124684); --btn-a-ink: #fff; --btn-b: linear-gradient(#ff9a4a, #e0602a); --btn-b-ink: #230c02;
+  --back: linear-gradient(145deg, #10406f, #061a36); --back-ink: #bfe0ff; --edge: #5f9fdc;
+  --f-ink: #0c2342;
   --f-neg: linear-gradient(135deg, #eee4ff, #b196f2); --f-zero: linear-gradient(135deg, #fbfcff, #c6cce0);
   --f-low: linear-gradient(135deg, #e2fbff, #86cfe8); --f-mid: linear-gradient(135deg, #fff7d6, #f5cf66); --f-high: linear-gradient(135deg, #ffe6d8, #f58a62);
 }
