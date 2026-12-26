@@ -62,16 +62,15 @@
   --f-neg: linear-gradient(135deg, #3a57a6, #15264f); --fi-neg: #fff; --f-zero: linear-gradient(135deg, #fff, #d3dcea);
   --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
 }
-[data-theme="footynight"] {
-  --veil: rgb(3 10 28 / .24); --line: rgb(190 210 255 / .38); --muted: #c9d4ea;
-  --btn-a: linear-gradient(#33549f, #1a2f66); --btn-a-ink: #fff;
-  --panel: #14234a; --panel2: #1c3166; --panel-muted: #c9d4ea; --chip: rgb(9 18 42 / .9); --chart: #0e1a38;
-  --p1: #8ed8ff; --p2: #ffc83a; --accent: #ffc83a; --accent-ink: #221a02;
-  --btn-b: linear-gradient(#dc3346, #a81a2c); --btn-b-ink: #fff;
-  --back: linear-gradient(145deg, #1c3166, #0e1a3a); --back-ink: #ffc83a; --edge: #ffc83a;
-  --f-ink: #13234b;
-  --f-neg: linear-gradient(135deg, #3a57a6, #15264f); --fi-neg: #fff; --f-zero: linear-gradient(135deg, #fff, #d3dcea);
-  --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
+[data-theme="gridiron"] {
+  --veil: rgb(8 9 14 / .22); --line: rgb(255 205 165 / .38); --muted: #d6dae2;
+  --panel: #23262e; --panel2: #343945; --panel-muted: #ccd1da; --chip: rgb(16 18 23 / .9); --chart: #1a1c22;
+  --p1: #9fe0ff; --p2: #ff9d57; --accent: #ff9340; --accent-ink: #231003;
+  --btn-a: linear-gradient(#566074, #363d4b); --btn-a-ink: #fff; --btn-b: linear-gradient(#ff8b35, #e0610c); --btn-b-ink: #241002;
+  --back: linear-gradient(145deg, #3d4350, #1e2128); --back-ink: #fff; --edge: #ff8b35;
+  --f-ink: #20232b;
+  --f-neg: linear-gradient(135deg, #cfe6f7, #86b6dc); --f-zero: linear-gradient(135deg, #fff, #d5d9e0);
+  --f-low: linear-gradient(135deg, #e9f7e8, #98cf9f); --f-mid: linear-gradient(135deg, #f1f3f7, #aeb7c6); --f-high: linear-gradient(135deg, #ffe6d0, #ff9a55);
 }
 [data-theme="matilda"] {
   --veil: rgb(52 18 38 / .24); --line: rgb(255 214 190 / .42); --muted: #f6dfd6;

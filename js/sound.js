@@ -1,13 +1,14 @@
 // Small sounds made on the spot, so there are no audio files to load.
 import { randomInt } from './engine.js';
 
-let ctx = null;
+let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
+const speaker = () => out || ctx.destination;
 function tone(freq, at, length, { type = 'sine', gain = .12, to } = {}) {
   const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (to) o.frequency.exponentialRampToValueAtTime(to, t + length);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + length);
-  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + length + .02);
+  o.connect(g).connect(speaker()); o.start(t); o.stop(t + length + .02);
 }
 // A card sliding off the pile: a short brush of filtered noise, then a light snap.
 function brush(at, length, from, to, gain) {
@@ -17,7 +18,7 @@ function brush(at, length, from, to, gain) {
   src.buffer = buf; f.type = 'bandpass'; f.Q.value = .9;
   f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length);
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(gain, t + length * .35); g.gain.exponentialRampToValueAtTime(.0001, t + length);
-  src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+  src.connect(f).connect(g).connect(speaker()); src.start(t);
 }
 const card = () => { brush(0, .15, 1400, 4200, .34); brush(.13, .035, 3200, 1800, .5); };
 // Festive touches: a soft sleigh-bell shake, and one clean bell note.
@@ -55,7 +56,7 @@ function flute(f, at, length, gain = .12) {
   wob.frequency.value = 6; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(f * .008, t + length);
   wob.connect(depth).connect(o.frequency);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .025); g.gain.setValueAtTime(gain, t + length * .6); g.gain.linearRampToValueAtTime(0, t + length);
-  o.connect(g).connect(ctx.destination); o.start(t); wob.start(t); o.stop(t + length); wob.stop(t + length);
+  o.connect(g).connect(speaker()); o.start(t); wob.start(t); o.stop(t + length); wob.stop(t + length);
   brush(at, Math.min(length, .08), f * 2, f * 2.5, .03); // a little breath
 }
 const elf = (notes, light) => {
@@ -71,7 +72,7 @@ function horn(f, at, length, gain = .1) {
   o.type = 'sawtooth'; o.frequency.value = f;
   low.type = 'lowpass'; low.frequency.setValueAtTime(f * 1.5, t); low.frequency.linearRampToValueAtTime(f * 4, t + .05);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .03); g.gain.setValueAtTime(gain, t + length * .65); g.gain.linearRampToValueAtTime(0, t + length);
-  o.connect(low).connect(g).connect(ctx.destination); o.start(t); o.stop(t + length);
+  o.connect(low).connect(g).connect(speaker()); o.start(t); o.stop(t + length);
 }
 const drum = (at, gain = .3) => { tone(130, at, .2, { gain, to: 55 }); brush(at, .03, 500, 300, gain * .5); };
 const chord = (notes, at, length) => notes.forEach((f, i) => horn(f, at, length, i ? .06 : .1));
@@ -86,7 +87,7 @@ function synth(f, at, length, { type = 'sawtooth', gain = .08, open = 6, to, sli
   low.type = 'lowpass'; low.Q.value = 5;
   low.frequency.setValueAtTime(f * open, t); low.frequency.exponentialRampToValueAtTime(f * 1.2, t + length);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + length);
-  low.connect(g).connect(ctx.destination);
+  low.connect(g).connect(speaker());
   for (const detune of [-7, 7]) { // two slightly different copies sound wider than one
     const o = ctx.createOscillator();
     o.type = type; o.detune.value = detune; o.frequency.setValueAtTime(f, t);
@@ -116,26 +117,71 @@ const pearlHarp = () => { [349, 392, 466, 523, 587, 698, 784, 932, 1047].forEach
 const whaleHello = () => { flute(196, 0, .5, .15); tone(196, .38, .42, { gain: .13, to: 415 }); tone(415, .76, .5, { gain: .12, to: 277 }); [620, 840, 1100].forEach((f, i) => bubble(f, .95 + i * .08, .06)); };
 const bubbleDance = () => { [[392, 0], [523, .13], [440, .26], [587, .39], [523, .58], [784, .71]].forEach(n => marimba(...n)); [700, 950, 800, 1200].forEach((f, i) => bubble(f, .07 + i * .2, .06)); };
 
-// Footy: the siren, the umpire's whistle and a kick for goal, each with the crowd behind it.
-const crowd = (at, length, gain = .3) => { brush(at, length, 500, 1100, gain); brush(at + .05, length, 1000, 1900, gain * .6); [220, 277, 330].forEach(f => synth(f, at + .05, length, { gain: gain * .06, to: f * 1.12 })); };
-function whistle(at, length, gain = .1) { // the pea inside makes it warble
-  const t = ctx.currentTime + at, o = ctx.createOscillator(), pea = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain();
-  o.frequency.value = 2350; pea.frequency.value = 38; depth.gain.value = 170;
-  pea.connect(depth).connect(o.frequency);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .015); g.gain.setValueAtTime(gain, t + length - .03); g.gain.linearRampToValueAtTime(0, t + length);
-  o.connect(g).connect(ctx.destination); o.start(t); pea.start(t); o.stop(t + length); pea.stop(t + length);
-  brush(at, length, 2300, 2500, gain * .5);
+// Stadium sounds. Played through a big echoey space, with a crowd made of many voices rather than plain noise.
+let room = null;
+function inStadium(play) {
+  if (!room) {
+    const n = Math.ceil(ctx.sampleRate * 1.1), buf = ctx.createBuffer(2, n, ctx.sampleRate), hall = ctx.createConvolver(), wet = ctx.createGain();
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
+    room = ctx.createGain(); hall.buffer = buf; wet.gain.value = .45;
+    room.connect(ctx.destination); room.connect(hall).connect(wet).connect(ctx.destination);
+  }
+  out = room;
+  try { play(); } finally { out = null; }
 }
+// A crowd calling out one vowel together. The two formants shape the vowel; rise is how quickly it swells.
+function voices(at, length, formants, { gain = .3, rise = .06, low = 120, high = 340, glide = 1.08, people = 16 } = {}) {
+  const t = ctx.currentTime + at, g = ctx.createGain(), mix = ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + rise); g.gain.setValueAtTime(gain, t + Math.max(rise, length * .55)); g.gain.linearRampToValueAtTime(0, t + length);
+  formants.forEach((f, i) => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 3.5; const v = ctx.createGain(); v.gain.value = 1 / (i + 1); mix.connect(b).connect(v).connect(g); });
+  g.connect(speaker());
+  for (let i = 0; i < people; i++) { // everyone at their own pitch, starting a hair apart
+    const o = ctx.createOscillator(), v = ctx.createGain(), f = low * (high / low) ** ((i * 7 % people) / people), late = (i * 5 % 9) * .006;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .94, t); o.frequency.linearRampToValueAtTime(f * glide, t + length * .5); o.frequency.linearRampToValueAtTime(f * .96, t + length);
+    v.gain.value = 1.6 / people; o.connect(v).connect(mix); o.start(t + late); o.stop(t + length + .02);
+  }
+}
+const roar = (at, length, gain = .5) => { voices(at, length, [720, 1180], { gain, rise: length * .3, glide: 1.22, people: 20 }); brush(at, length, 650, 1300, gain * .55); brush(at + .04, length, 1700, 2600, gain * .22); };
 const thud = (at, gain = .35) => { tone(170, at, .13, { gain, to: 60 }); brush(at, .04, 900, 400, gain); };
-const clap = at => brush(at, .05, 1500, 1100, .45);
-const siren = () => { [311, 466].forEach(f => horn(f, 0, .75, .09)); crowd(.5, .85); };
-const ballUp = () => { whistle(0, .13); whistle(.2, .34); thud(.62); thud(.82, .2); crowd(.85, .5, .2); };
-const throughTheSticks = () => { [0, .13, .26].forEach(at => thud(at, .14)); thud(.4, .42); brush(.44, .32, 700, 2400, .22); crowd(.68, .75, .34); [.8, .95, 1.1].forEach(clap); };
+const boom = (at, gain = .5) => { tone(105, at, .26, { gain, to: 42 }); tone(210, at, .08, { gain: gain * .4, to: 90 }); brush(at, .03, 700, 300, gain * .5); };
+const claps = (at, gain = .5) => [0, .009, .021, .034].forEach((late, i) => brush(at + late, .045, 1300 + i * 260, 1000 + i * 120, gain * (1 - i * .17))); // a crowd never claps quite together
+function whistle(at, length, gain = .12) { // the pea inside makes it warble
+  const t = ctx.currentTime + at, pea = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain();
+  pea.frequency.value = 42; depth.gain.value = 130; pea.connect(depth);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .015); g.gain.setValueAtTime(gain, t + length - .03); g.gain.linearRampToValueAtTime(0, t + length);
+  g.connect(speaker()); pea.start(t); pea.stop(t + length);
+  for (const f of [2280, 2710]) { const o = ctx.createOscillator(), v = ctx.createGain(); v.gain.value = .55; o.frequency.value = f; depth.connect(o.frequency); o.connect(v).connect(g); o.start(t); o.stop(t + length); }
+  brush(at, length, 2300, 2600, gain * .7);
+}
 
-const caw = (at, f = 620, length = .24) => { horn(f, at, length, .13); horn(f * 1.06, at + .01, length, .08); brush(at, length, 1500, 900, .35); }; // two notes rubbing together make it rasp
-const crowCall = () => { caw(0); caw(.3); caw(.6, 560, .34); crowd(.7, .6, .2); };
-const stompClap = () => { [0, .18, .72, .9].forEach(at => thud(at, .4)); [.36, 1.08].forEach(at => { clap(at); clap(at + .012); }); crowd(1.0, .4, .24); };
-const lightsOn = () => { [0, .16, .32].forEach((at, i) => { thud(at, .3); tone(110 * 2 ** (i / 2), at, .5, { type: 'triangle', gain: .07 }); }); [349, 523].forEach(f => horn(f, .5, .5, .08)); crowd(.6, .7, .28); };
+// Footy: a goal, the siren, and the crows with their cheer squad.
+function hooter(at, length, gain = .16) { // the ground's siren: a few sour notes at once, flat out
+  const t = ctx.currentTime + at, low = ctx.createBiquadFilter(), g = ctx.createGain();
+  low.type = 'lowpass'; low.frequency.value = 1900; low.Q.value = 2;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .05); g.gain.setValueAtTime(gain, t + length - .09); g.gain.linearRampToValueAtTime(0, t + length);
+  low.connect(g).connect(speaker());
+  for (const f of [277, 279.5, 349, 415]) { const o = ctx.createOscillator(), v = ctx.createGain(); v.gain.value = .4; o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .8, t); o.frequency.exponentialRampToValueAtTime(f, t + .09); o.frequency.setValueAtTime(f, t + length - .1); o.frequency.exponentialRampToValueAtTime(f * .86, t + length); o.connect(v).connect(low); o.start(t); o.stop(t + length); }
+}
+function caw(at, f = 540, length = .27, gain = .5) { // a falling, rattling croak
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), rattle = ctx.createOscillator(), depth = ctx.createGain(), am = ctx.createGain(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .85, t); o.frequency.linearRampToValueAtTime(f * 1.08, t + length * .2); o.frequency.linearRampToValueAtTime(f * .74, t + length);
+  rattle.type = 'square'; rattle.frequency.value = 72; depth.gain.value = .4; am.gain.value = .6; rattle.connect(depth).connect(am.gain);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .025); g.gain.setValueAtTime(gain, t + length * .6); g.gain.linearRampToValueAtTime(0, t + length);
+  o.connect(am);
+  for (const [freq, q] of [[1150, 4], [1900, 5]]) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = freq; b.Q.value = q; am.connect(b).connect(g); }
+  g.connect(speaker()); [o, rattle].forEach(x => { x.start(t); x.stop(t + length); });
+  brush(at, length, 1700, 1100, gain * .25);
+}
+const goal = () => inStadium(() => { boom(0, .38); brush(0, .05, 1600, 700, .4); [.1, .19, .28, .37].forEach((at, i) => brush(at, .06, 900, 1500, .2 - i * .035)); roar(.36, 1.15, .95); [.8, .98, 1.16].forEach(at => claps(at, .35)); });
+const finalSiren = () => inStadium(() => { hooter(0, .85); roar(.45, 1, .75); });
+const cheerSquad = () => inStadium(() => { caw(0); caw(.3, 500, .3); [.68, .86, 1.04, 1.13, 1.22].forEach(at => { claps(at, .5); thud(at, .16); }); voices(1.36, .26, [560, 980], { gain: .55 }); });
+
+// Gridiron: a marching band, the snap, and the crowd chanting for its defence.
+const snare = (at, gain = .3) => { brush(at, .075, 2600, 1900, gain); tone(210, at, .05, { type: 'triangle', gain: gain * .4, to: 160 }); };
+const brass = (notes, at, length) => { notes.forEach((f, i) => { horn(f, at, length, i ? .06 : .09); horn(f * 1.004, at + .008, length, .04); }); };
+const marchingBand = () => inStadium(() => { [0, .1, .15, .2, .3].forEach((at, i) => snare(at, i % 2 ? .18 : .32)); boom(0, .4); boom(.4, .45); brass([466, 349, 294], .4, .12); brass([523, 392, 311], .58, .12); boom(.76, .38); brass([698, 587, 466, 233], .76, .55); [.76, .94, 1.03, 1.12].forEach(at => snare(at, .24)); roar(.85, .6, .25); });
+const snap = () => inStadium(() => { [0, .24].forEach(at => voices(at, .12, [620, 1080], { gain: .75, rise: .012, low: 105, high: 150, glide: .92, people: 4 })); brush(.44, .1, 600, 1600, .2); boom(.55, .5); [.55, .59, .66].forEach((at, i) => { brush(at, .05, 2100 - i * 300, 900, .5); tone(330 - i * 60, at, .06, { type: 'square', gain: .05, to: 140 }); }); roar(.62, .85, .75); whistle(1.05, .22, .09); });
+const defence = () => inStadium(() => { voices(0, .24, [330, 2250], { gain: .8, rise: .03 }); boom(0, .35); voices(.29, .32, [580, 1750], { gain: .7, rise: .03, glide: .98 }); boom(.29, .35); [.72, .9].forEach(at => { claps(at, .6); boom(at, .3); }); roar(.92, .5, .28); });
 
 // Matilda: the start of the Waltzing Matilda chorus (traditional) on a squeezebox, a kookaburra laughing, and a magpie at dawn.
 const reed = (f, at, length) => { horn(f, at, length, .07); horn(f * 1.006, at, length, .05); };
@@ -157,8 +203,8 @@ const magpie = () => [[988, 0, .16, 1319], [1319, .15, .1, 1047], [1175, .27, .2
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
   matilda: [waltzing, kookaburra, magpie],
-  footy: [siren, ballUp, throughTheSticks],
-  footynight: [crowCall, stompClap, lightsOn],
+  footy: [goal, finalSiren, cheerSquad],
+  gridiron: [marchingBand, snap, defence],
   contemporary: [neonDrive, neonDrop, neonArcade],
   space: [liftOff, radioCall, stardust],
   sea: [pearlHarp, whaleHello, bubbleDance],

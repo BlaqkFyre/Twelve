@@ -8,7 +8,7 @@ export const THEMES = [
   { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
   { id: 'sea', name: 'Mermazing', note: 'Underwater kingdom', bar: '#0a4a63' },
   { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
-  { id: 'footynight', name: 'Siren', note: 'Footy under lights', bar: '#071426' },
+  { id: 'gridiron', name: 'Touchdown', note: 'Gridiron under lights', bar: '#0a0c13' },
   { id: 'matilda', name: 'Matilda', note: 'Gum blossom bush', bar: '#2f5b7c' },
   { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
   { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
@@ -38,7 +38,10 @@ const blossom = (outer, inner) => {
 };
 const PINK_BLOOM = blossom('#d92f6b', '#ff86ac'), CORAL_BLOOM = blossom('#f0573f', '#ffa58c');
 
-const RED_BALL = footy('#cf2f33', '#6e1519', '#ff9a8f'), YELLOW_BALL = footy('#ffd83d', '#9a7209', '#fff6c4', '#2d2408');
+const RED_BALL = footy('#cf2f33', '#6e1519', '#ff9a8f');
+// American football: pointed ends, two white bands and laces along the middle
+const PIGSKIN = '<g transform="rotate(-32 20 20)"><path fill="#9a4f26" d="M1.5 20Q10 7.5 20 7.5T38.5 20Q30 32.5 20 32.5T1.5 20Z"/><path fill="#000" opacity=".17" d="M1.5 20Q10 25 20 25T38.5 20Q30 32.5 20 32.5T1.5 20Z"/><path d="M9.5 13Q12.5 20 9.5 27M30.5 13Q27.5 20 30.5 27" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M14 17.5H26M16 15.2V19.8M18.7 15.2V19.8M21.3 15.2V19.8M24 15.2V19.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M1.5 20Q10 7.5 20 7.5T38.5 20Q30 32.5 20 32.5T1.5 20Z" fill="none" stroke="#54270f" stroke-width="1.3"/></g>';
+const HELMET = '<path fill="#ff7a1f" d="M3 23Q1 5 18 4 34 4 35.5 18L35 20.5H25Q22.5 24 23.5 29L20 34Q14 36 9 33 4 30 3 23Z"/><path fill="#000" opacity=".15" d="M3 23Q4 30 9 33 14 36 20 34L23.5 29Q22.5 24 25 20.5 20 27 12 27 5 27 3 23Z"/><path d="M4 15Q9 5.5 20 5.2 29 5.5 33 11" stroke="#fff" stroke-width="3.2" fill="none"/><path d="M7 18Q8 13 11 11" stroke="#ffc79a" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16.5" cy="22.5" r="2.6" fill="#2b2f39"/><path d="M24.5 24H38M24.5 29.5H37M31 24V34.5M35 20.5Q39.5 27 36 34.5H29L23.5 30" stroke="#dfe4ec" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
 
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
@@ -50,8 +53,9 @@ const BACKS = {
 };
 // A crow's head on a round badge. Our own drawing, not the club's.
 const BADGE = '<circle cx="20" cy="20" r="18.5" fill="#d42a3c" stroke="#ffc83a" stroke-width="2.4"/><path fill="#121c38" d="M8.5 34Q5 22 11 14 16 7 24 9 29.5 10.5 30 17 29.5 22 25 24 24.5 29 28 36L23.5 33.5 21 37.5 17.5 34 14 37 12.5 33Z"/><path fill="#3b4767" d="M27.5 11.5Q35 12 38 20 32.5 17.5 29.5 19.5Z"/><path fill="#26304c" d="M29.5 20.5Q33 19 35.5 21.5 31.5 24 27 23.3Z"/><path d="M12.5 18Q16 11.5 22 11.5M11.5 25Q12 22 13.5 20M16 29Q16 25.5 18 23" stroke="#5470b8" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="23.5" cy="15.5" r="2.3" fill="#ffc83a"/><circle cx="24" cy="15.5" r="1.1" fill="#0b1020"/>';
-BACKS.footy = BACKS.footynight = `<path fill="#d42a3c" d="M0 39H100V47H0ZM0 61H100V69H0Z"/><path fill="#ffc83a" d="M0 47H100V51.5H0ZM0 56.5H100V61H0Z"/><rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"/><circle cx="50" cy="54" r="34" fill="#13234b"/><g transform="translate(18 22) scale(1.6)">${BADGE}</g>`;
-// A gum blossom on its leaves
+BACKS.footy = `<path fill="#d42a3c" d="M0 39H100V47H0ZM0 61H100V69H0Z"/><path fill="#ffc83a" d="M0 47H100V51.5H0ZM0 56.5H100V61H0Z"/><rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"/><circle cx="50" cy="54" r="34" fill="#13234b"/><g transform="translate(18 22) scale(1.6)">${BADGE}</g>`;
+// A helmet between the yard lines, then a gum blossom on its leaves
+BACKS.gridiron = `<g stroke="currentColor"><rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke-width="1.4" opacity=".7"/><path d="M6 30H94M6 78H94" stroke-width="1.6" opacity=".5"/><path d="${range(9).map(i => `M${14 + i * 9} 13v7M${14 + i * 9} 88v7`).join('')}" stroke-width="2" opacity=".5"/></g><circle cx="50" cy="54" r="33" fill="#15171d" stroke="#ff7a1f" stroke-width="2.4"/><g transform="translate(22 27) scale(1.38)">${HELMET}</g>`;
 BACKS.matilda = corners + `<g>${[1, -1].map(s => `<g transform="translate(50 54) scale(${s * .84} .84) rotate(-14)"><path fill="#8fc0a0" d="M4 4Q16-8 28-4 40 2 44 18 30 12 20 14 10 14 4 4Z"/></g>`).join('')}<path fill="#b7d9bf" d="M46 66Q40 82 50 98 60 82 54 66Z"/><path fill="#8fc0a0" d="M36 60Q22 66 16 84 32 82 42 70ZM64 60Q78 66 84 84 68 82 58 70Z"/></g><g transform="translate(16 13) scale(1.7)">${PINK_BLOOM}</g>`;
 BACKS.space = `<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".45"/><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(-28 50 54)"/><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(38 50 54)" stroke-dasharray="3 4"/></g><g fill="#ffe27a"><circle cx="20" cy="22" r="1.8"/><circle cx="80" cy="26" r="1.3"/><circle cx="24" cy="88" r="1.3"/><circle cx="77" cy="89" r="1.9"/><circle cx="50" cy="17" r="1.2"/></g><g transform="rotate(32 50 54) translate(24 27) scale(1.3)">${ROCKET}</g>`;
 BACKS.sea = corners + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 78H57L60 71Q82 58 78 41 73 37 68 39 65 27 57 29 50 20 43 29 35 27 32 39 27 37 22 41 18 58 40 71Z"/><path d="M50 70V31M45.5 70 33 41M54.5 70 67 41M41.5 69 24 47M58.5 69 76 47"/><path d="M26 89q6-5 12 0t12 0 12 0 12 0" opacity=".7"/></g>';
@@ -76,14 +80,16 @@ const CUP = '<path d="M12 8Q3 7 5 14 7 20 14 20M28 8Q37 7 35 14 33 20 26 20" fil
 const WHISTLE = '<path d="M31 14Q37 8 33 3" stroke="#d42a3c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path fill="#b4c0cf" stroke="#5a677a" stroke-width="1.5" stroke-linejoin="round" d="M3 13H24A11 11 0 1 1 13.5 21.5H3Z"/><path fill="#5a677a" d="M12 13H18L16.5 17H12Z"/><circle cx="24" cy="24" r="5.5" fill="#5a677a"/><circle cx="25" cy="25.5" r="3" fill="#ffc83a"/><path d="M6 15.5H10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
 const BOOT = '<path d="M9 31V35M16 31V35M26 31V35M33 31V35" stroke="#66718a" stroke-width="3.2" stroke-linecap="round"/><path fill="#13234b" d="M5 9Q9 13 14 9L21 17Q24 20 30 20.5 38 22 37 29H6Q3 20 5 9Z"/><path fill="#fff" d="M5.5 27.5H37V31Q37 32 35 32H7Q5.5 32 5.5 30Z"/><path d="M11 26 15.5 17M16 26.5 20 19.5" stroke="#d42a3c" stroke-width="2.4"/><path d="M21 26.5 24 21.5" stroke="#ffc83a" stroke-width="2.4"/><path d="M15.5 14.5 19 12.5M18.5 17.5 22 15.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>';
 const FLAGS = '<path d="M10 37 27 8M30 37 13 8" stroke="#7a5a35" stroke-width="2.2" stroke-linecap="round"/><path fill="#fff" stroke="#74819a" stroke-width="1.3" stroke-linejoin="round" d="M27 7Q31 5 33 9T39 11L34 21Q31 22 29 18.5T22 17ZM13 7Q9 5 7 9T1 11L6 21Q9 22 11 18.5T18 17Z"/>';
-const footyTiles = ball => ({ neg: CUP, zero: WHISTLE, low: ball, mid: BOOT, high: FLAGS });
+const GOALPOST = '<path d="M20 37V24M7 24H33M7 24V4M33 24V4" stroke="#b98a0c" stroke-width="5.4" stroke-linecap="round" fill="none"/><path d="M20 37V24M7 24H33M7 24V4M33 24V4" stroke="#ffd23c" stroke-width="3.4" stroke-linecap="round" fill="none"/><rect x="16" y="29" width="8" height="9" rx="2.5" fill="#ff7a1f"/>';
+const PENALTY = '<path fill="#ffd23c" stroke="#a97c06" stroke-width="1.4" stroke-linejoin="round" d="M5 13Q13 5 20 10T36 8Q32 17 35 27 27 33 20 28T6 32Q10 22 5 13Z"/><path d="M13 13Q15 20 13 26M22 14Q24 20 22 25" stroke="#a97c06" stroke-width="1.8" opacity=".6" fill="none" stroke-linecap="round"/><circle cx="6.5" cy="12.5" r="4" fill="#3a3f4c"/>';
 const GUMNUT = '<path d="M20 3V11" stroke="#7a5236" stroke-width="3.5" stroke-linecap="round"/><path fill="#a06d45" d="M9 31Q3 17 13 10H27Q37 17 31 31Z"/><path fill="#000" opacity=".14" d="M22 10H27Q37 17 31 31H25Q30 18 22 10Z"/><ellipse cx="20" cy="31" rx="12" ry="5" fill="#d9a671"/><ellipse cx="20" cy="31" rx="7" ry="2.7" fill="#5a3823"/>';
 const GUM_LEAVES = '<path fill="#4f8a68" d="M18 6Q34 8 36 34 22 30 18 20 16 12 18 6Z"/><path fill="#7fb491" d="M20 6Q4 10 5 35 18 30 21 20 22 12 20 6Z"/><path d="M19 8Q10 18 8 31M20 9Q29 18 33 30" stroke="#fff" stroke-width="1.2" opacity=".45" fill="none"/><path d="M19 9V3" stroke="#7a5236" stroke-width="2.4" stroke-linecap="round"/>';
 const KOALA_FACE = '<g fill="#9ca2ab"><circle cx="14" cy="22" r="17"/><circle cx="78" cy="22" r="17"/></g><g fill="#f0dfe0"><circle cx="14" cy="24" r="9.5"/><circle cx="78" cy="24" r="9.5"/></g><path fill="#a4aab3" d="M16 32Q16 8 46 8T76 32Q76 62 46 62T16 32Z"/><path fill="#cfd3d8" d="M30 48Q46 40 62 48 58 61 46 61T30 48Z"/><path fill="#33302f" d="M46 26Q55 26 54.5 38 53 48 46 48T37.5 38Q37 26 46 26Z"/><path d="M43 31Q46 29 48 31" stroke="#fff" stroke-width="2" opacity=".4" fill="none"/><circle cx="29" cy="32" r="4" fill="#1d1a1a"/><circle cx="63" cy="32" r="4" fill="#1d1a1a"/><circle cx="30.3" cy="30.6" r="1.3" fill="#fff"/><circle cx="64.3" cy="30.6" r="1.3" fill="#fff"/><path d="M41 53Q46 56 51 53" stroke="#33302f" stroke-width="2" fill="none" stroke-linecap="round"/>';
 const CAMPFIRE = '<path fill="#f0602a" d="M9 31Q4 20 13 13 14 19 17 20 15 8 23 2 23 11 29 15 30 12 29 10 37 21 31 31Z"/><path fill="#ffd25a" d="M14 31Q12 24 17 20 19 24 21 23 20 17 24 14 25 21 28 24 29 28 27 31Z"/><path d="M6 36 34 30M6 30 34 36" stroke="#6b4630" stroke-width="4.5" stroke-linecap="round"/>';
 const MOTIFS = {
   matilda: { neg: PINK_BLOOM, zero: GUMNUT, low: GUM_LEAVES, mid: `<g transform="translate(1 9) scale(.38)">${KOALA_FACE}</g>`, high: CAMPFIRE },
-  footy: footyTiles(RED_BALL), footynight: footyTiles(YELLOW_BALL),
+  footy: { neg: CUP, zero: WHISTLE, low: RED_BALL, mid: BOOT, high: FLAGS },
+  gridiron: { neg: HELMET, zero: WHISTLE, low: PIGSKIN, mid: GOALPOST, high: PENALTY },
   space: { neg: ROCKET, zero: MOON, low: PLANET, mid: STAR, high: UFO },
   sea: { neg: PEARL, zero: SHELL, low: FISH, mid: STARFISH, high: CRAB },
   christmas: { neg: STAR, zero: GIFT, low: PINE, mid: HOLLY, high: HOLLY },
@@ -99,7 +105,7 @@ export function emblem(id) {
     forest: `<g transform="translate(40 4) scale(1)">${LEAF}</g><g transform="translate(80 4) scale(-1 1)">${LEAF}</g>`,
     castle: crown(60, 24, .8),
     matilda: `<g transform="translate(40 1)">${PINK_BLOOM}</g>`,
-    footy: `<g transform="translate(40 1)">${BADGE}</g>`, footynight: `<g transform="translate(40 1)">${BADGE}</g>`,
+    footy: `<g transform="translate(40 1)">${BADGE}</g>`, gridiron: `<g transform="translate(40 1)">${HELMET}</g>`,
     snow: flake(60, 22, 17, 2.4),
     space: `<g transform="rotate(40 60 21) translate(40 1)">${ROCKET}</g>`,
     sea: `<g transform="translate(40 2)">${SHELL}</g>`,
@@ -131,7 +137,7 @@ const astronaut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
   <g stroke="#e8ecfb" stroke-width="15" stroke-linecap="round" fill="none"><path d="M-9 32V52M9 32V52M-18-2-33 16M18-2 36-24"/></g><path d="M-17 58H-3M3 58H17" stroke="#8d97bd" stroke-width="9" stroke-linecap="round"/><rect x="-20" y="-14" width="40" height="50" rx="14" fill="#f6f8ff"/>
   <rect x="-10" y="6" width="20" height="13" rx="3" fill="#59608f"/><circle cx="-4" cy="12.5" r="2.5" fill="#ff7a4d"/><circle cx="4" cy="12.5" r="2.5" fill="#6fe39a"/><circle cx="0" cy="-34" r="27" fill="#f6f8ff"/><rect x="-19" y="-49" width="38" height="29" rx="14" fill="#1d2a5c"/><path d="M-12-37Q-10-44-2-44" stroke="#9fd8ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36-24V-32" stroke="#e8ecfb" stroke-width="13" stroke-linecap="round"/></g>`;
 
-// A footy ground, by day or under lights, in navy, red and gold. No club logos or real jumpers' badges.
+// A footy ground on a sunny day, in navy, red and gold. No club logos or real jumpers' badges.
 const NAVY = '#13234b', RED = '#d42a3c', GOLD = '#ffc83a';
 const stroke = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 const limb = (d, c, w) => stroke(d, c, w) + stroke(d, '#000', w * .4, `opacity=".14" transform="translate(${w * .26} 0)"`); // shaded down one side
@@ -151,12 +157,10 @@ const CROW = `<path d="M50 66 48 87M59 65 61 87M40 89 48 86 56 89M53 89 61 86 69
   <path fill="#39435c" d="M82 16Q97 17 103 28 93 25 84 28Z"/><path fill="#262f45" d="M84 29Q92 27 97 30 91 34 82 33Z"/><circle cx="75" cy="22" r="4.6" fill="${GOLD}"/><circle cx="76" cy="22" r="2.3" fill="#0b1020"/>
   <path fill="${RED}" d="M45 35Q60 48 82 42L79 51Q58 56 41 43Z"/><path d="M44 39Q60 51 80 46" stroke="${GOLD}" stroke-width="3" fill="none"/><path fill="${RED}" d="M46 44 57 49 52 68 42 64Z"/><path d="M45 56 54 59" stroke="${GOLD}" stroke-width="4"/>`;
 
-const ground = night => {
-  const c = night ? { sky: [[0, '#040a1a'], [.55, '#0c1f47'], [1, '#1c3a6e']], stand: '#0d1830', tier: '#16264a', roof: '#1b2b4d', edge: '#3c5386', turf: ['#1f7040', '#196036'], line: '#e6f6ea', metal: '#3c4d6d', lamp: '#fffce6', dim: .72 }
-    : { sky: [[0, '#2577c4'], [.6, '#6db4ea'], [1, '#d2ebfa']], stand: '#33425f', tier: '#475878', roof: '#e9eff6', edge: '#b4c2d3', turf: ['#46a04a', '#3a9041'], line: '#fff', metal: '#8494a8', lamp: '#f4f8fc', dim: 1 };
-  const rise = x => ((x - 800) / 800) ** 2; // the stand curves up at both ends
-  // The crowd is drawn as a handful of shapes, one per colour, rather than hundreds of separate people
-  const heads = ['', '', ''], tops = {}, colours = [NAVY, RED, GOLD, NAVY, '#eef2f7', RED, '#27428a', GOLD];
+const rise = x => ((x - 800) / 800) ** 2; // the stands curve up at both ends
+// The crowd is drawn as a handful of shapes, one per colour, rather than hundreds of separate people
+const crowdOf = (colours, opacity = 1) => {
+  const heads = ['', '', ''], tops = {};
   range(6).forEach(r => range(74).forEach(i => {
     const n = r * 74 + i, x = Math.round(i * 22 + (r % 2) * 11 + spot(n, 3, 7)), y = Math.round(438 + r * 21 - rise(x) * 92 + spot(n, 5, 5));
     if (n % 13 === 5) return; // an empty seat
@@ -164,17 +168,19 @@ const ground = night => {
     const col = colours[(n * 5 + r * 3) % 8];
     tops[col] = (tops[col] || '') + `M${x - 9} ${y + 19}v-6q0-7 9-7t9 7v6z` + (n % 6 === 2 ? `M${x - 9} ${y + 13}l-4-20h4l5 18zM${x + 9} ${y + 13}l4-20h-4l-5 18z` : '');
   }));
-  const crowd = `<g opacity="${night ? .8 : 1}">${Object.entries(tops).map(([col, d]) => `<path fill="${col}" d="${d}"/>`).join('')}${['#f0c4a0', '#b97e56', '#7d4f33'].map((s, i) => `<path fill="${s}" d="${heads[i]}"/>`).join('')}</g>`;
+  return `<g opacity="${opacity}">${Object.entries(tops).map(([col, d]) => `<path fill="${col}" d="${d}"/>`).join('')}${['#f0c4a0', '#b97e56', '#7d4f33'].map((s, i) => `<path fill="${s}" d="${heads[i]}"/>`).join('')}</g>`;
+};
+const lightTower = (x, s, metal, lamp, lit) => `<g transform="translate(${x} 60) scale(${s})">${lit ? '<circle cx="0" cy="30" r="260" fill="url(#g)" opacity=".5"/>' : ''}<path d="M-9 420-5 60H5L9 420M-6 110 7 160-7 210 8 260-8 310 9 360" fill="none" stroke="${metal}" stroke-width="4"/><path fill="${metal}" d="M-66-6Q-66-12-60-12H60Q66-12 66-6L60 62H-60Z"/>${range(15).map(i => `<rect x="${-55 + i % 5 * 23}" y="${-5 + (i / 5 | 0) * 21}" width="18" height="16" rx="4" fill="${lamp}"/>`).join('')}</g>`;
+const ground = () => {
+  const c = { sky: [[0, '#2577c4'], [.6, '#6db4ea'], [1, '#d2ebfa']], stand: '#33425f', tier: '#475878', roof: '#e9eff6', edge: '#b4c2d3', turf: ['#46a04a', '#3a9041'], line: '#fff', metal: '#8494a8', lamp: '#f4f8fc' };
   const banner = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${f ? -s : s} ${s})"><path d="M0 44V-46" stroke="#d8dee8" stroke-width="4" stroke-linecap="round"/><path fill="${NAVY}" d="M2-46Q20-56 38-46T74-46V-32Q56-22 38-32T2-32Z"/><path fill="${RED}" d="M2-32Q20-42 38-32T74-32V-18Q56-8 38-18T2-18Z"/><path fill="${GOLD}" d="M2-18Q20-28 38-18T74-18V-4Q56 6 38-4T2-4Z"/></g>`;
-  const tower = (x, s = 1) => `<g transform="translate(${x} 60) scale(${s})">${night ? '<circle cx="0" cy="30" r="260" fill="url(#g)" opacity=".5"/>' : ''}<path d="M-9 420-5 60H5L9 420M-6 110 7 160-7 210 8 260-8 310 9 360" fill="none" stroke="${c.metal}" stroke-width="4"/><path fill="${c.metal}" d="M-66-6Q-66-12-60-12H60Q66-12 66-6L60 62H-60Z"/>${range(15).map(i => `<rect x="${-55 + i % 5 * 23}" y="${-5 + (i / 5 | 0) * 21}" width="18" height="16" rx="4" fill="${c.lamp}"/>`).join('')}</g>`;
   const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85" d="M-90 20Q-100-8-66-10-60-40-26-34-6-62 26-42 58-48 62-16 98-16 92 20Z"/>`;
   const post = (x, h, main) => `<path d="M${x} 646V${646 - h}" stroke="#fbfcfe" stroke-width="${main ? 11 : 9}" stroke-linecap="round"/><path d="M${x + 3} 646V${646 - h}" stroke="#93a2b6" stroke-width="3" stroke-linecap="round"/><rect x="${x - 11}" y="572" width="22" height="78" rx="7" fill="${main ? RED : NAVY}"/><path fill="${GOLD}" d="M${x - 11} 590h22v7h-22zM${x - 11} 625h22v7h-22z"/>`;
   const sign = (x, y, turn) => `<text x="${x}" y="${y}" transform="rotate(${turn} ${x} ${y})" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="25" letter-spacing="9" fill="${GOLD}">TWELVE</text>`;
-  const BALL = night ? YELLOW_BALL : RED_BALL;
-  return `<defs>${grad('a', c.sky)}${glow('g', '#e9f0ff')}${grad('t', [[0, '#000', .3], [.3, '#000', 0], [1, '#000', .18]])}</defs>${fill('a')}
-    ${night ? range(60).map(i => `<circle cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 270)}" r="${.8 + i % 3 * .5}" fill="#fff" opacity=".55"/>`).join('') : cloud(330, 130, 1.1) + cloud(1230, 170, 1.3) + cloud(520, 220, .6)}
-    ${tower(110, 1.1)}${tower(650, .8)}${tower(950, .8)}${tower(1490, 1.1)}
-    <path fill="${c.stand}" d="M0 318Q800 452 1600 318V620H0Z"/><path fill="${c.tier}" d="M0 344Q800 474 1600 344V600H0Z"/>${crowd}
+  return `<defs>${grad('a', c.sky)}${grad('t', [[0, '#000', .3], [.3, '#000', 0], [1, '#000', .18]])}</defs>${fill('a')}
+    ${cloud(330, 130, 1.1) + cloud(1230, 170, 1.3) + cloud(520, 220, .6)}
+    ${lightTower(110, 1.1, c.metal, c.lamp)}${lightTower(650, .8, c.metal, c.lamp)}${lightTower(950, .8, c.metal, c.lamp)}${lightTower(1490, 1.1, c.metal, c.lamp)}
+    <path fill="${c.stand}" d="M0 318Q800 452 1600 318V620H0Z"/><path fill="${c.tier}" d="M0 344Q800 474 1600 344V600H0Z"/>${crowdOf([NAVY, RED, GOLD, NAVY, '#eef2f7', RED, '#27428a', GOLD])}
     ${range(9).map(i => { const x = 40 + i * 190; return `<path d="M${x} ${330 + 66 * (1 - rise(x))}V${430 + 60 * (1 - rise(x))}" stroke="${c.edge}" stroke-width="5"/>`; }).join('')}
     <path fill="#000" opacity=".28" d="M0 330Q800 462 1600 330V352Q800 486 0 352Z"/><path fill="${c.roof}" d="M0 276Q800 410 1600 276V332Q800 464 0 332Z"/><path d="M0 330Q800 462 1600 330" fill="none" stroke="${RED}" stroke-width="7"/><path d="M0 321Q800 453 1600 321" fill="none" stroke="${GOLD}" stroke-width="5"/>
     ${banner(150, 470, 1)}${banner(480, 500, .85, true)}${banner(1120, 500, .85)}${banner(1500, 470, 1, true)}
@@ -185,13 +191,46 @@ const ground = night => {
     <ellipse cx="322" cy="852" rx="112" ry="14" fill="#000" opacity=".28"/>
     ${player({ x: 338, y: 690, id: 'j2', jumper: sash, shorts: '#1f3a4d', sock: '#1f9a8a', skin: '#d9a47c', hair: '#5a3a22', number: 7, arms: [['M-25-20-44 4-30 26', -28, 28], ['M25-20 47 0 38 28', 37, 30]], legs: [['M-12 60-24 96', 'M-24 96-20 142', -21, 150, 4], ['M12 60 27 94', 'M27 94 24 142', 25, 150, -4]] })}
     ${player({ x: 280, y: 520, id: 'j1', jumper: hoops, shorts: NAVY, sock: RED, skin: '#a8714b', hair: '#1c1512', number: 12, arms: [['M-24-22-36-62-19-104', -18, -108], ['M24-22 38-62 23-104', 22, -108]], legs: [['M-13 60-46 82', 'M-46 82-42 128', -42, 136, 14], ['M13 60 44 70', 'M44 70 42 108', 43, 116, -8]] })}
-    <g transform="translate(282 392) rotate(-35) scale(1.75) translate(-20 -20)">${BALL}</g><path d="M254 408Q258 398 264 396M310 408Q306 398 300 396" stroke="#a8714b" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g transform="translate(282 392) rotate(-35) scale(1.75) translate(-20 -20)">${RED_BALL}</g><path d="M254 408Q258 398 264 396M310 408Q306 398 300 396" stroke="#a8714b" stroke-width="9" stroke-linecap="round" fill="none"/>
     <g transform="translate(1330 728)"><ellipse cx="0" cy="124" rx="66" ry="11" fill="#000" opacity=".28"/>${limb('M-12 40V108M12 40V108', '#1d2740', 21)}<path fill="#11182a" d="M-26 116Q-24 104-12 104H-2V118H-26ZM26 116Q24 104 12 104H2V118H26Z"/>
       ${limb('M-24-20-54 4-92-22', '#f6f8fb', 17)}${limb('M24-20 54 4 92-22', '#f6f8fb', 17)}<path fill="#f6f8fb" d="M-29-22Q-22-34-9-35H9Q22-34 29-22L30 60H-30Z"/><path fill="#000" opacity=".1" d="M10-34Q22-33 29-22L30 60H14Z"/><path fill="${NAVY}" d="M-9-35 0-18 9-35Z"/><path fill="${RED}" d="M-3-27H3L4-6 0 0-4-6Z"/><path d="M0 2V58M-20 24H-9M9 24H20" stroke="#b9c4d2" stroke-width="3"/>
       <path fill="#d9a47c" d="M-7-44H7V-32H-7Z"/><ellipse cx="0" cy="-54" rx="15" ry="17" fill="#e6b38c"/><circle cx="-5.5" cy="-54" r="1.9" fill="#1c2233"/><circle cx="5.5" cy="-54" r="1.9" fill="#1c2233"/><path d="M-5-45Q0-41 5-45" stroke="#8a4a35" stroke-width="2.2" fill="none" stroke-linecap="round"/><path fill="#f6f8fb" d="M-31-60Q0-72 31-60 20-66 15-68 14-84 0-84T-15-68Q-20-66-31-60Z"/><path d="M-15-68Q0-73 15-68" stroke="${NAVY}" stroke-width="6" fill="none"/>
       ${[1, -1].map(s => `<g transform="scale(${s} 1)"><path d="M92-12 108-92" stroke="#8a6a45" stroke-width="5" stroke-linecap="round"/><path fill="#fff" stroke="#c0cad8" stroke-width="2" d="M108-92Q124-102 138-90T166-88L158-50Q144-44 130-54T100-54Z"/><circle cx="92" cy="-20" r="8" fill="#e6b38c"/></g>`).join('')}</g>
-    <ellipse cx="800" cy="866" rx="44" ry="8" fill="#000" opacity=".3"/><g transform="translate(800 834) rotate(55) scale(1.75) translate(-20 -20)">${BALL}</g><g transform="translate(748 722) scale(.96)">${CROW}</g>`;
+    <ellipse cx="800" cy="866" rx="44" ry="8" fill="#000" opacity=".3"/><g transform="translate(800 834) rotate(55) scale(1.75) translate(-20 -20)">${RED_BALL}</g><g transform="translate(748 722) scale(.96)">${CROW}</g>`;
 };
+// Gridiron under lights, in charcoal and orange. Made-up teams, with no league or club logos.
+const ORANGE = '#ff7a1f', COAL = '#23262e';
+const gridder = ({ x, y, id, shirt, trim, pants, helmet, skin, number, arms, legs }) => `<g transform="translate(${x} ${y})">
+  ${legs.map(([thigh, shin, bx, by, turn]) => limb(shin, trim, 18) + limb(thigh, pants, 26) + `<g transform="translate(${bx} ${by}) rotate(${turn})"><path fill="#f4f6f9" d="M-10-7H10L12 8Q0 14-12 8Z"/><path d="M-10 3H10" stroke="${trim}" stroke-width="3"/><path d="M-9 13V17M0 14V18M9 13V17" stroke="#aeb6c2" stroke-width="3"/></g>`).join('')}
+  <path fill="${pants}" d="M-24 32H24L27 62Q14 68 5 62L0 50-5 62Q-14 68-27 62Z"/><path fill="${trim}" d="M-24 33H24V39H-24Z"/>
+  ${arms.map(([sleeve, fore, hx, hy]) => limb(fore, skin, 14) + limb(sleeve, shirt, 21) + `<circle cx="${hx}" cy="${hy}" r="9.5" fill="${trim}"/>`).join('')}
+  <clipPath id="${id}"><path d="M-37-20Q-38-36-20-38H20Q38-36 37-20L25-6 23 36H-23L-25-6Z"/></clipPath><g clip-path="url(#${id})"><path fill="${shirt}" d="M-40-40H40V40H-40Z"/><path fill="${trim}" d="M-40-40H-29V-4H-40ZM29-40H40V-4H29Z"/><path fill="#000" opacity=".14" d="M10-40H40V40H13Q5 0 10-40Z"/></g>
+  <text x="0" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="35" fill="${trim}" stroke="${COAL}" stroke-width="4" paint-order="stroke">${number}</text>
+  <path fill="${helmet}" d="M-19-46Q-22-78 0-79 22-78 19-46 14-35 0-35-14-35-19-46Z"/><path fill="#000" opacity=".15" d="M7-78Q21-74 19-46 15-37 5-35 13-55 7-78Z"/><path fill="${trim}" d="M-4-79H4V-36H-4Z"/><path d="M-12-68Q-8-74-7-74" stroke="#fff" stroke-width="3.5" opacity=".5" stroke-linecap="round"/></g>`;
+const gridiron = () => {
+  const lines = [[652, 2.5], [676, 3], [708, 3.6], [750, 4.4], [806, 5.4], [880, 6.5]], side = (y, k) => 800 + k * (330 + (y - 620) * 1.95);
+  return `<defs>${grad('a', [[0, '#0a0c13'], [.5, '#1c2233'], [1, '#39415a']])}${grad('e', [[0, '#2a7a3c'], [1, '#1b5c2c']])}${glow('g', '#fff1d8')}</defs>${fill('a')}
+    ${range(40).map(i => `<circle cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 240)}" r="${.8 + i % 3 * .5}" fill="#fff" opacity=".5"/>`).join('')}
+    ${lightTower(110, 1.1, '#4a5162', '#fffbe8', true)}${lightTower(650, .8, '#4a5162', '#fffbe8', true)}${lightTower(950, .8, '#4a5162', '#fffbe8', true)}${lightTower(1490, 1.1, '#4a5162', '#fffbe8', true)}
+    <path d="M250 330V200M390 330V200" stroke="#4a5162" stroke-width="10"/><rect x="196" y="120" width="248" height="132" rx="10" fill="#4a5162"/><rect x="206" y="130" width="228" height="112" rx="5" fill="#0d0f14"/><g text-anchor="middle" font-family="Arial, sans-serif" font-weight="800"><text x="320" y="172" font-size="32" letter-spacing="7" fill="${ORANGE}">TWELVE</text><text x="320" y="222" font-size="38" fill="#fff4d6">1st &amp; 12</text></g>
+    <path fill="#171a22" d="M0 304Q800 440 1600 304V620H0Z"/><path fill="#272c39" d="M0 338Q800 468 1600 338V600H0Z"/>${crowdOf([ORANGE, COAL, '#f1f3f6', ORANGE, '#8d95a5', '#c9501a', '#f1f3f6', '#4b5264'], .88)}
+    <path fill="#0d0f14" d="M0 300Q800 436 1600 300V336Q800 468 0 336Z"/><path d="M0 337Q800 469 1600 337" fill="none" stroke="${ORANGE}" stroke-width="6"/><path d="M0 318Q800 452 1600 318" fill="none" stroke="#ffc78f" stroke-width="5" stroke-dasharray="5 13"/>
+    <path fill="url(#e)" d="M0 598H1600V900H0Z"/>${lines.slice(0, -1).map(([y], i) => (i % 2 ? '' : `<path fill="#fff" opacity=".05" d="M0 ${y}H1600V${lines[i + 1][0]}H0Z"/>`)).join('')}
+    <path fill="${ORANGE}" d="M${side(622, -1)} 622H${side(622, 1)}L${side(652, 1)} 652H${side(652, -1)}Z"/>
+    <g stroke="#f4faf5" opacity=".88">${lines.map(([y, w]) => `<path d="M${side(y, -1)} ${y}H${side(y, 1)}" stroke-width="${w}"/>`).join('')}${range(18).map(i => { const y = 660 + i * i * .78, s = .5 + (y - 620) / 260; return [-1, 1].map(k => `<path d="M${800 + k * (82 + (y - 620) * .6)} ${y}h${14 * s}" stroke-width="${2 + s * 2}"/>`).join(''); }).join('')}<path d="M${side(622, -1)} 622L${side(900, -1)} 900M${side(622, 1)} 622L${side(900, 1)} 900" stroke-width="9" fill="none"/></g>
+    <path fill="#14161c" d="M0 556Q800 606 1600 556V604Q800 640 0 604Z"/><path d="M0 557Q800 607 1600 557" fill="none" stroke="${ORANGE}" stroke-width="4"/>
+    <g stroke-linecap="round" fill="none"><path d="M800 640V500M690 500H910M690 500V318M910 500V318" stroke="#ffd23c" stroke-width="11"/><path d="M803 640V503M693 498V318M913 498V318" stroke="#c99612" stroke-width="3"/><path d="M690 318 712 326M910 318 932 326" stroke="${ORANGE}" stroke-width="6"/></g><rect x="787" y="574" width="26" height="70" rx="8" fill="${ORANGE}"/>
+    <ellipse cx="330" cy="852" rx="120" ry="14" fill="#000" opacity=".3"/>
+    ${gridder({ x: 372, y: 706, id: 'g2', shirt: '#f2f5f9', trim: '#2f7fc1', pants: '#2f7fc1', helmet: '#f2f5f9', skin: '#8a5a3c', number: 24, arms: [['M-28-24-50-38', 'M-50-38-62-74', -63, -80], ['M28-24 48-6', 'M48-6 60 24', 61, 30]], legs: [['M-12 54-34 82', 'M-34 82-40 126', -41, 134, 6], ['M12 54 28 84', 'M28 84 38 126', 40, 134, -8]] })}
+    ${gridder({ x: 268, y: 560, id: 'g1', shirt: ORANGE, trim: '#ffffff', pants: '#3a3f4c', helmet: ORANGE, skin: '#b97e56', number: 12, arms: [['M-28-24-40-60', 'M-40-60-22-100', -20, -106], ['M28-24 44-56', 'M44-56 24-100', 21, -106]], legs: [['M-12 54-46 78', 'M-46 78-72 114', -76, 121, 32], ['M12 54 34 88', 'M34 88 22 130', 21, 138, 4]] })}
+    <g transform="translate(270 436) rotate(-48) scale(1.7) translate(-20 -20)">${PIGSKIN}</g>
+    <g transform="translate(1330 742)"><ellipse cx="0" cy="112" rx="62" ry="11" fill="#000" opacity=".3"/>${limb('M-12 40V98M12 40V98', '#14161c', 21)}<path d="M-21 42V96M21 42V96" stroke="#f4f6f9" stroke-width="3"/><path fill="#0a0b0f" d="M-26 105Q-24 93-12 93H-2V107H-26ZM26 105Q24 93 12 93H2V107H26Z"/>
+      <clipPath id="ref"><path d="M-30-20Q-30-34-14-35H14Q30-34 30-20L25 44H-25Z"/></clipPath><g clip-path="url(#ref)"><path fill="#f6f8fb" d="M-40-40H40V50H-40Z"/>${range(6).map(i => `<path fill="#14161c" d="M${-33 + i * 12}-40h6V50h-6z"/>`).join('')}<path fill="#000" opacity=".1" d="M10-40H40V50H12Z"/></g><path fill="#14161c" d="M-25 40H25V47H-25Z"/>
+      ${[-1, 1].map(s => `<g transform="scale(${s} 1)">${stroke('M25-24 37-58', '#f6f8fb', 18)}<path d="M23-34 39-28M27-46 43-40" stroke="#14161c" stroke-width="5"/>${limb('M37-60 35-94', '#e6b38c', 12)}<path fill="#e6b38c" d="M28-94V-112Q35-120 42-112V-94Z"/></g>`).join('')}
+      <path fill="#d9a47c" d="M-7-44H7V-32H-7Z"/><ellipse cx="0" cy="-54" rx="15" ry="17" fill="#e6b38c"/><circle cx="-5.5" cy="-53" r="1.9" fill="#1c2233"/><circle cx="5.5" cy="-53" r="1.9" fill="#1c2233"/><ellipse cx="0" cy="-44" rx="4.5" ry="3.5" fill="#8a3a2c"/><path fill="#f6f8fb" d="M-16-60Q-17-77 0-77T16-60Q0-66-16-60Z"/><path fill="#d9dee6" d="M-16-60Q0-68 16-60 12-55 0-57-12-55-16-60Z"/></g>
+    <ellipse cx="800" cy="858" rx="62" ry="9" fill="#000" opacity=".32"/><g transform="translate(752 760) scale(2.3)">${HELMET}</g><g transform="translate(772 846) rotate(-6) scale(1.150) translate(-20 -20)">${PIGSKIN}</g>`;
+};
+
 
 // The bush at dusk: flowering gums, a kookaburra, a koala, and a swag and billy by the billabong.
 const gumLeaf = (x, y, turn, s, c = '#6f9a7c') => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path fill="${c}" d="M0 0Q16-13 42-6 64 1 78 24 54 13 34 14 12 14 0 0Z"/><path d="M3 1Q36-1 72 20" stroke="#fff" stroke-width="1.6" opacity=".28" fill="none"/></g>`;
@@ -234,8 +273,8 @@ const bush = () => {
 
 const SCENES = {
   matilda: bush,
-  footy: () => ground(false),
-  footynight: () => ground(true),
+  footy: ground,
+  gridiron,
   space: () => {
     const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#4c6483"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#6d86a5"/>`;
     return `<defs>${grad('a', [[0, '#020b1c'], [.5, '#052244'], [1, '#0a3a66']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#9db2cc'], [1, '#48607f']])}${glow('g', '#0f5fae')}${glow('h', '#0b7fb0')}</defs>${fill('a')}

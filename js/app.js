@@ -11,6 +11,7 @@ const app = $('#app');
 const GAME_KEY = 'twelve-game-v1', ROOM_KEY = 'twelve-room-v1', PREFS_KEY = 'twelve-prefs-v1', NAMES_KEY = 'twelve-names-v1', SKIP_KEY = 'twelve-unsaved-v1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const prefs = { theme: 'refined', sound: true, calm: reduced.matches, pass: true, ...readJSON(PREFS_KEY) };
+if (prefs.theme === 'footynight') prefs.theme = 'footy'; // the night footy theme was folded into this one
 if (!THEMES.some(t => t.id === prefs.theme)) prefs.theme = 'refined';
 const names = () => ({ a: '', b: '', me: '', ...readJSON(NAMES_KEY) });
 const play$ = name => sound(name, prefs.sound, prefs.theme);
