@@ -116,9 +116,32 @@ const pearlHarp = () => { [349, 392, 466, 523, 587, 698, 784, 932, 1047].forEach
 const whaleHello = () => { flute(196, 0, .5, .15); tone(196, .38, .42, { gain: .13, to: 415 }); tone(415, .76, .5, { gain: .12, to: 277 }); [620, 840, 1100].forEach((f, i) => bubble(f, .95 + i * .08, .06)); };
 const bubbleDance = () => { [[392, 0], [523, .13], [440, .26], [587, .39], [523, .58], [784, .71]].forEach(n => marimba(...n)); [700, 950, 800, 1200].forEach((f, i) => bubble(f, .07 + i * .2, .06)); };
 
+// Footy: the siren, the umpire's whistle and a kick for goal, each with the crowd behind it.
+const crowd = (at, length, gain = .3) => { brush(at, length, 500, 1100, gain); brush(at + .05, length, 1000, 1900, gain * .6); [220, 277, 330].forEach(f => synth(f, at + .05, length, { gain: gain * .06, to: f * 1.12 })); };
+function whistle(at, length, gain = .1) { // the pea inside makes it warble
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), pea = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain();
+  o.frequency.value = 2350; pea.frequency.value = 38; depth.gain.value = 170;
+  pea.connect(depth).connect(o.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .015); g.gain.setValueAtTime(gain, t + length - .03); g.gain.linearRampToValueAtTime(0, t + length);
+  o.connect(g).connect(ctx.destination); o.start(t); pea.start(t); o.stop(t + length); pea.stop(t + length);
+  brush(at, length, 2300, 2500, gain * .5);
+}
+const thud = (at, gain = .35) => { tone(170, at, .13, { gain, to: 60 }); brush(at, .04, 900, 400, gain); };
+const clap = at => brush(at, .05, 1500, 1100, .45);
+const siren = () => { [311, 466].forEach(f => horn(f, 0, .75, .09)); crowd(.5, .85); };
+const ballUp = () => { whistle(0, .13); whistle(.2, .34); thud(.62); thud(.82, .2); crowd(.85, .5, .2); };
+const throughTheSticks = () => { [0, .13, .26].forEach(at => thud(at, .14)); thud(.4, .42); brush(.44, .32, 700, 2400, .22); crowd(.68, .75, .34); [.8, .95, 1.1].forEach(clap); };
+
+const caw = (at, f = 620, length = .24) => { horn(f, at, length, .13); horn(f * 1.06, at + .01, length, .08); brush(at, length, 1500, 900, .35); }; // two notes rubbing together make it rasp
+const crowCall = () => { caw(0); caw(.3); caw(.6, 560, .34); crowd(.7, .6, .2); };
+const stompClap = () => { [0, .18, .72, .9].forEach(at => thud(at, .4)); [.36, 1.08].forEach(at => { clap(at); clap(at + .012); }); crowd(1.0, .4, .24); };
+const lightsOn = () => { [0, .16, .32].forEach((at, i) => { thud(at, .3); tone(110 * 2 ** (i / 2), at, .5, { type: 'triangle', gain: .07 }); }); [349, 523].forEach(f => horn(f, .5, .5, .08)); crowd(.6, .7, .28); };
+
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
+  footy: [siren, ballUp, throughTheSticks],
+  footynight: [crowCall, stompClap, lightsOn],
   contemporary: [neonDrive, neonDrop, neonArcade],
   space: [liftOff, radioCall, stardust],
   sea: [pearlHarp, whaleHello, bubbleDance],

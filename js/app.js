@@ -157,7 +157,7 @@ function drawGame(v) {
   show('game', `<section class="game" aria-label="Game table">
     <header class="score"><div class="logo">${emblem(prefs.theme)}<span>TWELVE</span></div>
       <div class="names">${nameTag(v, order[0])}<button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button>${nameTag(v, order[1])}</div>
-      <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1});--who:var(--p${them + 1})"></button></header>
+      <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1})"></button></header>
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
     <div class="deck"><div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
@@ -216,7 +216,7 @@ function sumsHTML(v) {
   const row = (cls, label, f) => `<span class="${cls}"><b class="num">${f(l)}</b><span>${label}</span><b class="num">${f(r)}</b></span>`;
   return row('total', 'Match total', p => num(v.totals[p]))
     + row('round', `Round ${v.round} score<small>${over ? 'before any doubling' : t ? 'one turn behind' : 'starts after the first tiles'}</small>`, p => (t ? num(t[p]) : '–'))
-    + row('hid', 'Tiles still hidden', p => faceDown(v.grids[p]));
+    + [l, r].map(p => { const n = faceDown(v.grids[p]); return `<span class="left${n <= 1 ? ' near' : ''}"><i></i><b class="num">${n}</b><small>hidden</small></span>`; }).join(''); // near: they could end the round next turn
 }
 
 // Brings the table up to date with a view. Only tiles that changed are touched, so they can animate.
@@ -227,7 +227,6 @@ function paint(v, grid = v.grids[game.persp]) {
     el.classList.toggle('on', v.turn === p || (v.phase === 'setup' && faceUp(v.grids[p]) < 2 && (game.mode === 'online' || p === me)));
   });
   const sums = $('.sums'); sums.innerHTML = sumsHTML(v);
-  sums.classList.toggle('near', faceDown(v.grids[them]) <= 1); // one hidden tile left: they could end the round next turn
   const read = p => `${v.players[p].name}: match total ${num(v.totals[p])}${v.tally ? `, round score ${num(v.tally[p])} one turn behind` : ''}, ${faceDown(v.grids[p])} hidden`;
   sums.setAttribute('aria-label', `Round ${v.round}. ${read(me)}. ${read(them)}. See ${v.players[them].name}’s tiles`);
   const st = $('.status'), text = statusText(v);

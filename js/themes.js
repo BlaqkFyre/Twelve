@@ -1,4 +1,4 @@
-// The nine looks. Colours live in css/themes.css; this file draws the scenery, tile backs and small motifs.
+// The eleven looks. Colours live in css/themes.css; this file draws the scenery, tile backs and small motifs.
 
 // The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
@@ -7,6 +7,8 @@ export const THEMES = [
   { id: 'contemporary', name: 'Afterglow', note: 'Dark with city glow', bar: '#0a0820' },
   { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
   { id: 'sea', name: 'Mermazing', note: 'Underwater kingdom', bar: '#0a4a63' },
+  { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
+  { id: 'footynight', name: 'Siren', note: 'Footy under lights', bar: '#071426' },
   { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
   { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
   { id: 'snow', name: 'Brrrilliant', note: 'Bright winter day', bar: '#8cc4ee' },
@@ -25,6 +27,9 @@ const crown = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" f
 
 const ROCKET = '<path fill="#ff9d3c" d="M14 28H26L20 39Z"/><path fill="#ffe27a" d="M17 28H23L20 34Z"/><path fill="#e2443f" d="M12 17 4 29 13 28ZM28 17 36 29 27 28Z"/><path fill="#f3f5ff" stroke="#5c6594" stroke-width="1" d="M20 2Q31 12 28 28H12Q9 12 20 2Z"/><path fill="#e2443f" d="M20 2Q25 6.5 27 11H13Q15 6.5 20 2Z"/><circle cx="20" cy="18" r="4.3" fill="#46b4ea" stroke="#5c6594" stroke-width="1.5"/>';
 
+const footy = (skin, dark, light, lace = '#fff') => `<g transform="rotate(35 20 20)"><ellipse cx="20" cy="20" rx="13" ry="17.5" fill="${skin}"/><path fill="#000" opacity=".16" d="M20 2.5Q33 5 33 20T20 37.5Q31 20 20 2.5Z"/><path d="M20 2.5V37.5M20 2.5Q7 20 20 37.5M20 2.5Q33 20 20 37.5" stroke="${dark}" stroke-width=".9" fill="none" opacity=".75"/><path d="M10.5 14Q12 8 15.5 5.5" stroke="${light}" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse cx="20" cy="20" rx="13" ry="17.5" fill="none" stroke="${dark}" stroke-width="1.4"/><path d="M17.8 9.5H22.2M17.8 12.2H22.2M17.8 14.9H22.2M17.8 17.6H22.2" stroke="${lace}" stroke-width="1.5" stroke-linecap="round"/></g>`; // Australian football: rounded, seams end to end, a short lace near the top
+const RED_BALL = footy('#cf2f33', '#6e1519', '#ff9a8f'), YELLOW_BALL = footy('#ffd83d', '#9a7209', '#fff6c4', '#2d2408');
+
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
   refined: corners + spin(36, 50, 54, '<path d="M50 24v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>') + '<circle cx="50" cy="54" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/>' + twelve(62, 23),
@@ -33,6 +38,9 @@ const BACKS = {
   castle: `<path d="M7 7H93V83L50 101 7 83Z" fill="none" stroke="currentColor" stroke-width="2"/>${crown(50, 48, 1.05)}`,
   snow: corners + flake(50, 54, 31, 3),
 };
+// A crow's head on a round badge. Our own drawing, not the club's.
+const BADGE = '<circle cx="20" cy="20" r="18.5" fill="#d42a3c" stroke="#ffc83a" stroke-width="2.4"/><path fill="#121c38" d="M8.5 34Q5 22 11 14 16 7 24 9 29.5 10.5 30 17 29.5 22 25 24 24.5 29 28 36L23.5 33.5 21 37.5 17.5 34 14 37 12.5 33Z"/><path fill="#3b4767" d="M27.5 11.5Q35 12 38 20 32.5 17.5 29.5 19.5Z"/><path fill="#26304c" d="M29.5 20.5Q33 19 35.5 21.5 31.5 24 27 23.3Z"/><path d="M12.5 18Q16 11.5 22 11.5M11.5 25Q12 22 13.5 20M16 29Q16 25.5 18 23" stroke="#5470b8" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="23.5" cy="15.5" r="2.3" fill="#ffc83a"/><circle cx="24" cy="15.5" r="1.1" fill="#0b1020"/>';
+BACKS.footy = BACKS.footynight = `<path fill="#d42a3c" d="M0 39H100V47H0ZM0 61H100V69H0Z"/><path fill="#ffc83a" d="M0 47H100V51.5H0ZM0 56.5H100V61H0Z"/><rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"/><circle cx="50" cy="54" r="34" fill="#13234b"/><g transform="translate(18 22) scale(1.6)">${BADGE}</g>`;
 BACKS.space = `<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".45"/><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(-28 50 54)"/><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(38 50 54)" stroke-dasharray="3 4"/></g><g fill="#ffe27a"><circle cx="20" cy="22" r="1.8"/><circle cx="80" cy="26" r="1.3"/><circle cx="24" cy="88" r="1.3"/><circle cx="77" cy="89" r="1.9"/><circle cx="50" cy="17" r="1.2"/></g><g transform="rotate(32 50 54) translate(24 27) scale(1.3)">${ROCKET}</g>`;
 BACKS.sea = corners + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 78H57L60 71Q82 58 78 41 73 37 68 39 65 27 57 29 50 20 43 29 35 27 32 39 27 37 22 41 18 58 40 71Z"/><path d="M50 70V31M45.5 70 33 41M54.5 70 67 41M41.5 69 24 47M58.5 69 76 47"/><path d="M26 89q6-5 12 0t12 0 12 0 12 0" opacity=".7"/></g>';
 BACKS.hybrid = BACKS.refined;
@@ -52,7 +60,13 @@ const PEARL = '<circle cx="20" cy="20" r="12" fill="#fdf6ff" stroke="#9fb4cc" st
 const FISH = '<path fill="#f08a2c" d="M4 20Q13 8 27 18L36 11Q33 20 36 29L27 22Q13 32 4 20Z"/><path d="M15 13.5Q18 20 15 26.5M21.5 15Q24 20 21.5 25" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="10" cy="18.5" r="1.7" fill="#17303c"/>';
 const STARFISH = '<path fill="#f0a93a" stroke="#f0a93a" stroke-width="5" stroke-linejoin="round" d="M20 6 23.5 16 34 16.5 25.5 22.5 29 33 20 26.5 11 33 14.5 22.5 6 16.5 16.5 16Z"/><g fill="#c4761a"><circle cx="20" cy="21" r="1.5"/><circle cx="20" cy="13" r="1.2"/><circle cx="27" cy="18.5" r="1.2"/><circle cx="13" cy="18.5" r="1.2"/><circle cx="16" cy="27" r="1.2"/><circle cx="24" cy="27" r="1.2"/></g>';
 const CRAB = '<path d="M10 24 4 29M11 28 7 34M30 24 36 29M29 28 33 34M12 19 8 13M28 19 32 13M16 17V12M24 17V12" stroke="#c23a35" stroke-width="2.4" stroke-linecap="round"/><path fill="#c23a35" d="M8 14Q1 12 4 4L8 8 11 4Q14 11 8 14ZM32 14Q39 12 36 4L32 8 29 4Q26 11 32 14Z"/><ellipse cx="20" cy="24" rx="12" ry="8.5" fill="#e2564c"/><g fill="#fff"><circle cx="16" cy="11.5" r="2.4"/><circle cx="24" cy="11.5" r="2.4"/></g><g fill="#17303c"><circle cx="16" cy="11.5" r="1.1"/><circle cx="24" cy="11.5" r="1.1"/></g>';
+const CUP = '<path d="M12 8Q3 7 5 14 7 20 14 20M28 8Q37 7 35 14 33 20 26 20" fill="none" stroke="#c98f12" stroke-width="2.4"/><path fill="#ffc83a" d="M10.5 4H29.5Q30.5 21 22 24.5V29H18V24.5Q9.5 21 10.5 4Z"/><path fill="#000" opacity=".14" d="M23 4H29.5Q30.5 21 22 24.5 25 15 23 4Z"/><path d="M14 8Q14 15 17 19" stroke="#fff6d2" stroke-width="2" fill="none" stroke-linecap="round"/><path fill="#9a6a12" d="M14 28.5H26V31H14Z"/><path fill="#d42a3c" d="M11 31H29V37H11Z"/>';
+const WHISTLE = '<path d="M31 14Q37 8 33 3" stroke="#d42a3c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path fill="#b4c0cf" stroke="#5a677a" stroke-width="1.5" stroke-linejoin="round" d="M3 13H24A11 11 0 1 1 13.5 21.5H3Z"/><path fill="#5a677a" d="M12 13H18L16.5 17H12Z"/><circle cx="24" cy="24" r="5.5" fill="#5a677a"/><circle cx="25" cy="25.5" r="3" fill="#ffc83a"/><path d="M6 15.5H10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+const BOOT = '<path d="M9 31V35M16 31V35M26 31V35M33 31V35" stroke="#66718a" stroke-width="3.2" stroke-linecap="round"/><path fill="#13234b" d="M5 9Q9 13 14 9L21 17Q24 20 30 20.5 38 22 37 29H6Q3 20 5 9Z"/><path fill="#fff" d="M5.5 27.5H37V31Q37 32 35 32H7Q5.5 32 5.5 30Z"/><path d="M11 26 15.5 17M16 26.5 20 19.5" stroke="#d42a3c" stroke-width="2.4"/><path d="M21 26.5 24 21.5" stroke="#ffc83a" stroke-width="2.4"/><path d="M15.5 14.5 19 12.5M18.5 17.5 22 15.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>';
+const FLAGS = '<path d="M10 37 27 8M30 37 13 8" stroke="#7a5a35" stroke-width="2.2" stroke-linecap="round"/><path fill="#fff" stroke="#74819a" stroke-width="1.3" stroke-linejoin="round" d="M27 7Q31 5 33 9T39 11L34 21Q31 22 29 18.5T22 17ZM13 7Q9 5 7 9T1 11L6 21Q9 22 11 18.5T18 17Z"/>';
+const footyTiles = ball => ({ neg: CUP, zero: WHISTLE, low: ball, mid: BOOT, high: FLAGS });
 const MOTIFS = {
+  footy: footyTiles(RED_BALL), footynight: footyTiles(YELLOW_BALL),
   space: { neg: ROCKET, zero: MOON, low: PLANET, mid: STAR, high: UFO },
   sea: { neg: PEARL, zero: SHELL, low: FISH, mid: STARFISH, high: CRAB },
   christmas: { neg: STAR, zero: GIFT, low: PINE, mid: HOLLY, high: HOLLY },
@@ -67,6 +81,7 @@ export function emblem(id) {
   const art = {
     forest: `<g transform="translate(40 4) scale(1)">${LEAF}</g><g transform="translate(80 4) scale(-1 1)">${LEAF}</g>`,
     castle: crown(60, 24, .8),
+    footy: `<g transform="translate(40 1)">${BADGE}</g>`, footynight: `<g transform="translate(40 1)">${BADGE}</g>`,
     snow: flake(60, 22, 17, 2.4),
     space: `<g transform="rotate(40 60 21) translate(40 1)">${ROCKET}</g>`,
     sea: `<g transform="translate(40 2)">${SHELL}</g>`,
@@ -98,7 +113,71 @@ const astronaut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
   <g stroke="#e8ecfb" stroke-width="15" stroke-linecap="round" fill="none"><path d="M-9 32V52M9 32V52M-18-2-33 16M18-2 36-24"/></g><path d="M-17 58H-3M3 58H17" stroke="#8d97bd" stroke-width="9" stroke-linecap="round"/><rect x="-20" y="-14" width="40" height="50" rx="14" fill="#f6f8ff"/>
   <rect x="-10" y="6" width="20" height="13" rx="3" fill="#59608f"/><circle cx="-4" cy="12.5" r="2.5" fill="#ff7a4d"/><circle cx="4" cy="12.5" r="2.5" fill="#6fe39a"/><circle cx="0" cy="-34" r="27" fill="#f6f8ff"/><rect x="-19" y="-49" width="38" height="29" rx="14" fill="#1d2a5c"/><path d="M-12-37Q-10-44-2-44" stroke="#9fd8ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36-24V-32" stroke="#e8ecfb" stroke-width="13" stroke-linecap="round"/></g>`;
 
+// A footy ground, by day or under lights, in navy, red and gold. No club logos or real jumpers' badges.
+const NAVY = '#13234b', RED = '#d42a3c', GOLD = '#ffc83a';
+const stroke = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const limb = (d, c, w) => stroke(d, c, w) + stroke(d, '#000', w * .4, `opacity=".14" transform="translate(${w * .26} 0)"`); // shaded down one side
+// Seen from behind, so there's a number on the back. legs: [thigh, shin, boot x, boot y, boot turn]
+const player = ({ x, y, id, jumper, shorts, sock, skin, hair, number, arms, legs }) => `<g transform="translate(${x} ${y})">
+  ${legs.map(([thigh, shin, bx, by, turn]) => limb(thigh, skin, 23) + limb(shin, skin, 17) + stroke(shin, sock, 18, 'stroke-dasharray="34 200" pathLength="60" stroke-dashoffset="-30"') + `<g transform="translate(${bx} ${by}) rotate(${turn})"><path fill="#1b2130" d="M-10-7H10L12 8Q0 14-12 8Z"/><path d="M-9 13V17M0 14V18M9 13V17" stroke="#cfd6e2" stroke-width="3"/><path d="M-9 1H9" stroke="${GOLD}" stroke-width="2.5"/></g>`).join('')}
+  <path fill="${shorts}" d="M-24 34H24L29 66Q16 71 5 67L0 52-5 67Q-16 71-29 66Z"/><path d="M0 38V54" stroke="#000" stroke-width="2" opacity=".25"/>
+  <path fill="${skin}" d="M-8-46H8V-30H-8Z"/>
+  <clipPath id="${id}"><path d="M-29-24Q-24-33-10-36 0-31 10-36 24-33 29-24L23-6 25 40H-25L-23-6Z"/></clipPath><g clip-path="url(#${id})">${jumper}<path fill="#000" opacity=".13" d="M8-40H40V44H12Q4 0 8-40Z"/></g>
+  <text x="0" y="17" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="31" fill="#fff" stroke="${NAVY}" stroke-width="5" paint-order="stroke">${number}</text>
+  ${arms.map(([d, hx, hy]) => limb(d, skin, 13) + `<circle cx="${hx}" cy="${hy}" r="8" fill="${skin}"/>`).join('')}
+  <circle cx="-15" cy="-57" r="4" fill="${skin}"/><circle cx="15" cy="-57" r="4" fill="${skin}"/><path fill="${hair}" d="M-15-58Q-17-78 0-79 17-78 15-58 14-44 6-42 0-46-6-42-14-44-15-58Z"/><path d="M-9-68Q-4-74 4-74" stroke="#fff" stroke-width="3" opacity=".18" fill="none" stroke-linecap="round"/></g>`;
+const hoops = `<path fill="${NAVY}" d="M-40-40H40V50H-40Z"/>${range(4).map(i => `<path fill="${RED}" d="M-40 ${-30 + i * 20}H40v6H-40z"/><path fill="${GOLD}" d="M-40 ${-24 + i * 20}H40v5H-40z"/>`).join('')}`;
+const sash = '<path fill="#f3f6fa" d="M-40-40H40V50H-40Z"/><path fill="#1f9a8a" d="M-40-30-22-44 40 26V50H30Z"/>';
+// A whole crow in a team scarf, about 104 x 92, standing on whatever is at (54, 88)
+const CROW = `<path d="M50 66 48 87M59 65 61 87M40 89 48 86 56 89M53 89 61 86 69 89" stroke="#59627a" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path fill="#18223c" d="M0 78 14 58Q26 42 46 34 50 13 67 11 83 11 86 25 87 38 77 48 71 66 50 71 34 73 24 70L10 80 11 74Z"/><path fill="#2b3a63" d="M12 68Q28 42 52 41 66 45 60 55 48 70 12 68Z"/><path d="M22 65Q34 52 50 50M32 66Q42 58 54 56" stroke="#4c62a0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M55 23Q59 15 68 15" stroke="#4c62a0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path fill="#39435c" d="M82 16Q97 17 103 28 93 25 84 28Z"/><path fill="#262f45" d="M84 29Q92 27 97 30 91 34 82 33Z"/><circle cx="75" cy="22" r="4.6" fill="${GOLD}"/><circle cx="76" cy="22" r="2.3" fill="#0b1020"/>
+  <path fill="${RED}" d="M45 35Q60 48 82 42L79 51Q58 56 41 43Z"/><path d="M44 39Q60 51 80 46" stroke="${GOLD}" stroke-width="3" fill="none"/><path fill="${RED}" d="M46 44 57 49 52 68 42 64Z"/><path d="M45 56 54 59" stroke="${GOLD}" stroke-width="4"/>`;
+
+const ground = night => {
+  const c = night ? { sky: [[0, '#040a1a'], [.55, '#0c1f47'], [1, '#1c3a6e']], stand: '#0d1830', tier: '#16264a', roof: '#1b2b4d', edge: '#3c5386', turf: ['#1f7040', '#196036'], line: '#e6f6ea', metal: '#3c4d6d', lamp: '#fffce6', dim: .72 }
+    : { sky: [[0, '#2577c4'], [.6, '#6db4ea'], [1, '#d2ebfa']], stand: '#33425f', tier: '#475878', roof: '#e9eff6', edge: '#b4c2d3', turf: ['#46a04a', '#3a9041'], line: '#fff', metal: '#8494a8', lamp: '#f4f8fc', dim: 1 };
+  const rise = x => ((x - 800) / 800) ** 2; // the stand curves up at both ends
+  // The crowd is drawn as a handful of shapes, one per colour, rather than hundreds of separate people
+  const heads = ['', '', ''], tops = {}, colours = [NAVY, RED, GOLD, NAVY, '#eef2f7', RED, '#27428a', GOLD];
+  range(6).forEach(r => range(74).forEach(i => {
+    const n = r * 74 + i, x = Math.round(i * 22 + (r % 2) * 11 + spot(n, 3, 7)), y = Math.round(438 + r * 21 - rise(x) * 92 + spot(n, 5, 5));
+    if (n % 13 === 5) return; // an empty seat
+    heads[n * 7 % 3] += `M${x - 5} ${y}a5 5.5 0 1 0 10 0 5 5.5 0 1 0-10 0`;
+    const col = colours[(n * 5 + r * 3) % 8];
+    tops[col] = (tops[col] || '') + `M${x - 9} ${y + 19}v-6q0-7 9-7t9 7v6z` + (n % 6 === 2 ? `M${x - 9} ${y + 13}l-4-20h4l5 18zM${x + 9} ${y + 13}l4-20h-4l-5 18z` : '');
+  }));
+  const crowd = `<g opacity="${night ? .8 : 1}">${Object.entries(tops).map(([col, d]) => `<path fill="${col}" d="${d}"/>`).join('')}${['#f0c4a0', '#b97e56', '#7d4f33'].map((s, i) => `<path fill="${s}" d="${heads[i]}"/>`).join('')}</g>`;
+  const banner = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${f ? -s : s} ${s})"><path d="M0 44V-46" stroke="#d8dee8" stroke-width="4" stroke-linecap="round"/><path fill="${NAVY}" d="M2-46Q20-56 38-46T74-46V-32Q56-22 38-32T2-32Z"/><path fill="${RED}" d="M2-32Q20-42 38-32T74-32V-18Q56-8 38-18T2-18Z"/><path fill="${GOLD}" d="M2-18Q20-28 38-18T74-18V-4Q56 6 38-4T2-4Z"/></g>`;
+  const tower = (x, s = 1) => `<g transform="translate(${x} 60) scale(${s})">${night ? '<circle cx="0" cy="30" r="260" fill="url(#g)" opacity=".5"/>' : ''}<path d="M-9 420-5 60H5L9 420M-6 110 7 160-7 210 8 260-8 310 9 360" fill="none" stroke="${c.metal}" stroke-width="4"/><path fill="${c.metal}" d="M-66-6Q-66-12-60-12H60Q66-12 66-6L60 62H-60Z"/>${range(15).map(i => `<rect x="${-55 + i % 5 * 23}" y="${-5 + (i / 5 | 0) * 21}" width="18" height="16" rx="4" fill="${c.lamp}"/>`).join('')}</g>`;
+  const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85" d="M-90 20Q-100-8-66-10-60-40-26-34-6-62 26-42 58-48 62-16 98-16 92 20Z"/>`;
+  const post = (x, h, main) => `<path d="M${x} 646V${646 - h}" stroke="#fbfcfe" stroke-width="${main ? 11 : 9}" stroke-linecap="round"/><path d="M${x + 3} 646V${646 - h}" stroke="#93a2b6" stroke-width="3" stroke-linecap="round"/><rect x="${x - 11}" y="572" width="22" height="78" rx="7" fill="${main ? RED : NAVY}"/><path fill="${GOLD}" d="M${x - 11} 590h22v7h-22zM${x - 11} 625h22v7h-22z"/>`;
+  const sign = (x, y, turn) => `<text x="${x}" y="${y}" transform="rotate(${turn} ${x} ${y})" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="25" letter-spacing="9" fill="${GOLD}">TWELVE</text>`;
+  const BALL = night ? YELLOW_BALL : RED_BALL;
+  return `<defs>${grad('a', c.sky)}${glow('g', '#e9f0ff')}${grad('t', [[0, '#000', .3], [.3, '#000', 0], [1, '#000', .18]])}</defs>${fill('a')}
+    ${night ? range(60).map(i => `<circle cx="${spot(i, 5, 1600)}" cy="${spot(i, 9, 270)}" r="${.8 + i % 3 * .5}" fill="#fff" opacity=".55"/>`).join('') : cloud(330, 130, 1.1) + cloud(1230, 170, 1.3) + cloud(520, 220, .6)}
+    ${tower(110, 1.1)}${tower(650, .8)}${tower(950, .8)}${tower(1490, 1.1)}
+    <path fill="${c.stand}" d="M0 318Q800 452 1600 318V620H0Z"/><path fill="${c.tier}" d="M0 344Q800 474 1600 344V600H0Z"/>${crowd}
+    ${range(9).map(i => { const x = 40 + i * 190; return `<path d="M${x} ${330 + 66 * (1 - rise(x))}V${430 + 60 * (1 - rise(x))}" stroke="${c.edge}" stroke-width="5"/>`; }).join('')}
+    <path fill="#000" opacity=".28" d="M0 330Q800 462 1600 330V352Q800 486 0 352Z"/><path fill="${c.roof}" d="M0 276Q800 410 1600 276V332Q800 464 0 332Z"/><path d="M0 330Q800 462 1600 330" fill="none" stroke="${RED}" stroke-width="7"/><path d="M0 321Q800 453 1600 321" fill="none" stroke="${GOLD}" stroke-width="5"/>
+    ${banner(150, 470, 1)}${banner(480, 500, .85, true)}${banner(1120, 500, .85)}${banner(1500, 470, 1, true)}
+    <path fill="${c.turf[0]}" d="M0 600Q800 644 1600 600V900H0Z"/>${range(10).map(i => { const a = i * 160, b = a + 80, f = x => (x - 800) * 1.7 + 800; return `<path fill="${c.turf[1]}" d="M${a} 600H${b}L${f(b)} 900H${f(a)}Z"/>`; }).join('')}<path fill="url(#t)" d="M0 600Q800 644 1600 600V900H0Z"/>
+    <path fill="${NAVY}" d="M0 548Q800 604 1600 548V602Q800 646 0 602Z"/><path d="M0 549Q800 605 1600 549" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>${sign(166, 594, 2.9)}${sign(1400, 595, -2.7)}
+    <path d="M0 634Q800 676 1600 634M728 655 700 716H900L872 655M330 900Q800 640 1270 900" fill="none" stroke="${c.line}" stroke-width="6" stroke-linejoin="round" opacity=".85"/>
+    ${post(596, 230)}${post(728, 430, true)}${post(872, 430, true)}${post(1004, 230)}
+    <ellipse cx="322" cy="852" rx="112" ry="14" fill="#000" opacity=".28"/>
+    ${player({ x: 338, y: 690, id: 'j2', jumper: sash, shorts: '#1f3a4d', sock: '#1f9a8a', skin: '#d9a47c', hair: '#5a3a22', number: 7, arms: [['M-25-20-44 4-30 26', -28, 28], ['M25-20 47 0 38 28', 37, 30]], legs: [['M-12 60-24 96', 'M-24 96-20 142', -21, 150, 4], ['M12 60 27 94', 'M27 94 24 142', 25, 150, -4]] })}
+    ${player({ x: 280, y: 520, id: 'j1', jumper: hoops, shorts: NAVY, sock: RED, skin: '#a8714b', hair: '#1c1512', number: 12, arms: [['M-24-22-36-62-19-104', -18, -108], ['M24-22 38-62 23-104', 22, -108]], legs: [['M-13 60-46 82', 'M-46 82-42 128', -42, 136, 14], ['M13 60 44 70', 'M44 70 42 108', 43, 116, -8]] })}
+    <g transform="translate(282 392) rotate(-35) scale(1.75) translate(-20 -20)">${BALL}</g><path d="M254 408Q258 398 264 396M310 408Q306 398 300 396" stroke="#a8714b" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g transform="translate(1330 728)"><ellipse cx="0" cy="124" rx="66" ry="11" fill="#000" opacity=".28"/>${limb('M-12 40V108M12 40V108', '#1d2740', 21)}<path fill="#11182a" d="M-26 116Q-24 104-12 104H-2V118H-26ZM26 116Q24 104 12 104H2V118H26Z"/>
+      ${limb('M-24-20-54 4-92-22', '#f6f8fb', 17)}${limb('M24-20 54 4 92-22', '#f6f8fb', 17)}<path fill="#f6f8fb" d="M-29-22Q-22-34-9-35H9Q22-34 29-22L30 60H-30Z"/><path fill="#000" opacity=".1" d="M10-34Q22-33 29-22L30 60H14Z"/><path fill="${NAVY}" d="M-9-35 0-18 9-35Z"/><path fill="${RED}" d="M-3-27H3L4-6 0 0-4-6Z"/><path d="M0 2V58M-20 24H-9M9 24H20" stroke="#b9c4d2" stroke-width="3"/>
+      <path fill="#d9a47c" d="M-7-44H7V-32H-7Z"/><ellipse cx="0" cy="-54" rx="15" ry="17" fill="#e6b38c"/><circle cx="-5.5" cy="-54" r="1.9" fill="#1c2233"/><circle cx="5.5" cy="-54" r="1.9" fill="#1c2233"/><path d="M-5-45Q0-41 5-45" stroke="#8a4a35" stroke-width="2.2" fill="none" stroke-linecap="round"/><path fill="#f6f8fb" d="M-31-60Q0-72 31-60 20-66 15-68 14-84 0-84T-15-68Q-20-66-31-60Z"/><path d="M-15-68Q0-73 15-68" stroke="${NAVY}" stroke-width="6" fill="none"/>
+      ${[1, -1].map(s => `<g transform="scale(${s} 1)"><path d="M92-12 108-92" stroke="#8a6a45" stroke-width="5" stroke-linecap="round"/><path fill="#fff" stroke="#c0cad8" stroke-width="2" d="M108-92Q124-102 138-90T166-88L158-50Q144-44 130-54T100-54Z"/><circle cx="92" cy="-20" r="8" fill="#e6b38c"/></g>`).join('')}</g>
+    <ellipse cx="800" cy="866" rx="44" ry="8" fill="#000" opacity=".3"/><g transform="translate(800 834) rotate(55) scale(1.75) translate(-20 -20)">${BALL}</g><g transform="translate(748 722) scale(.96)">${CROW}</g>`;
+};
+
 const SCENES = {
+  footy: () => ground(false),
+  footynight: () => ground(true),
   space: () => {
     const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#4c6483"/><ellipse cx="${x}" cy="${y + r * .07}" rx="${r * .84}" ry="${r * .23}" fill="#6d86a5"/>`;
     return `<defs>${grad('a', [[0, '#020b1c'], [.5, '#052244'], [1, '#0a3a66']])}${grad('p', [[0, '#ffc27a'], [1, '#c4503f']])}${grad('m', [[0, '#9db2cc'], [1, '#48607f']])}${glow('g', '#0f5fae')}${glow('h', '#0b7fb0')}</defs>${fill('a')}

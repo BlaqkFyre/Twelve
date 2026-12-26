@@ -90,37 +90,44 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 
 /* ---------- Game ---------- */
 .game { --gap: clamp(6px, 2vw, 10px); --t: max(44px, min(calc((100vw - 28px - 3 * var(--gap)) / 4), calc((100dvh - var(--rest) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4.3), 116px));
-  --rest: 378px; /* everything but the tiles */
+  --rest: 354px; /* everything but the tiles */
   min-height: 100dvh; max-width: 34rem; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
 /* The scoreboard is one card. Names and numbers share the same columns, so each number sits centred under its name. */
 .score { display: grid; }
 .game .logo { font-size: 1.2rem; font-weight: 500; line-height: 1; margin-bottom: 8px; }
 .game .logo span { display: block; margin-top: 3px; }
 .game .emblem { width: 68px; }
-.names, .sums > span { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; padding: 0 8px; }
+.names, .sums > :not(.left) { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; padding: 0 8px; }
 .names { background: var(--panel2); border-radius: 18px 18px 0 0; padding-top: 4px; }
 .name { --who: var(--p1); color: var(--who); display: flex; justify-content: center; min-width: 0; font-weight: 600; font-size: 1.1rem; } .name.c1 { --who: var(--p2); }
 .name > span { padding: 3px 14px; border-radius: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name.on > span { background: var(--who); color: #10192b; } /* whose turn it is */
 .names .round-btn { background: none; box-shadow: none; }
-.sums { display: block; width: 100%; padding: 0; border-radius: 0 0 18px 18px; overflow: hidden; color: #fff; }
+.sums { display: block; position: relative; width: 100%; padding: 0; border-radius: 0 0 18px 18px; overflow: hidden; color: #fff; }
 .sums > span { text-align: center; font-size: .9rem; line-height: 1.1; }
 .sums > span > span { justify-self: center; white-space: nowrap; } /* wider than its column, so it spills evenly to both sides */
 .sums small { display: block; font-size: .74rem; opacity: .9; }
 .sums b { font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; } .sums b:first-child { color: var(--l); } .sums b:last-child { color: var(--r); }
 .sums .total { background: var(--panel2); font-weight: 600; font-size: .95rem; padding-bottom: 8px; } .sums .total b { font-size: 2.1rem; }
-.sums .round { padding-top: 6px; padding-bottom: 3px; } .sums .hid { padding-top: 3px; padding-bottom: 7px; } .sums .hid b { font-size: 1.1rem; }
+.sums .round { padding-top: 6px; padding-bottom: 7px; border-radius: 0 0 18px 18px; }
+/* Tiles each player still has hidden: a little face-down tile and a count, on their own outer edge */
+.sums > .left { --who: var(--l); position: absolute; top: 0; bottom: 0; left: 8px; margin: auto; height: fit-content; display: grid; justify-items: center; } .sums > .left:last-child { --who: var(--r); left: auto; right: 8px; }
+.left i { background: var(--back); box-shadow: inset 0 0 0 1px var(--edge); border-radius: 3px; } .sums .left b { color: #fff; font-size: 1.05rem; }
+.left { width: 42px; } .left i { grid-area: 1 / 1; width: 32px; height: 34px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--edge), 0 2px 4px rgb(0 0 0 / .35); }
+.sums .left b { grid-area: 1 / 1; align-self: center; font-size: 1.15rem; text-shadow: 0 1px 3px rgb(0 0 0 / .9); } .left small { font-size: .68rem; margin-top: 4px; }
+.left.near i { box-shadow: 0 0 0 2.5px var(--who), 0 0 10px var(--who); } .left.near small { color: var(--who); opacity: 1; }
+@media (max-width: 359px) { .sums > .left { left: 2px; width: 28px; } .sums > .left:last-child { left: auto; right: 2px; } .left i { width: 26px; height: 28px; } .left small { display: none; } }
+@media (min-width: 360px) and (max-width: 389px) { .sums > .left { left: 3px; } .sums > .left:last-child { left: auto; right: 3px; } .left { width: 38px; } .left i { width: 28px; height: 30px; } }
 [data-theme="snow"] .names, [data-theme="snow"] .sums .total { background: var(--chip); }
 /* See-through backgrounds, so the match total stands out from the rest */
-.sums > :not(.total), .status { position: relative; isolation: isolate; }
-.sums > :not(.total)::before, .status::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--chip); opacity: .6; border-radius: inherit; }
+.sums .round, .status { position: relative; isolation: isolate; }
+.sums .round::before, .status::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--chip); opacity: .6; border-radius: inherit; }
 .status::before { opacity: .8; }
-[data-theme="snow"] .sums > :not(.total)::before, [data-theme="snow"] .status::before { opacity: .74; } /* light scene: white text needs more behind it */
-.sums .hid { border-radius: 0 0 18px 18px; } .sums.near .hid::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--who); } /* one hidden tile left, or none */
+[data-theme="snow"] .sums .round::before, [data-theme="snow"] .status::before { opacity: .74; } /* light scene: white text needs more behind it */
 .status { color: #fff; border-radius: 18px; padding: 4px 12px; text-align: center; font-weight: 600; font-size: 1.02rem; min-height: calc(2.6em + 8px); display: grid; place-content: center; line-height: 1.3; margin: 0; box-shadow: inset 0 0 0 1px var(--line); }
 .status.last { color: var(--accent-ink); } .status.last::before { background: var(--accent); opacity: 1; }
 @media (max-height: 740px) {
-  .game { --rest: 366px; } .game .logo { font-size: 1.05rem; } .game .emblem { width: 50px; } .game .logo span { margin-top: 2px; }
+  .game { --rest: 342px; } .game .logo { font-size: 1.05rem; } .game .emblem { width: 50px; } .game .logo span { margin-top: 2px; }
 }
 /* The piles, with each one's button or label right under it */
 .deck { display: grid; gap: 8px; }

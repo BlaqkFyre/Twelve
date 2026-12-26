@@ -1,5 +1,7 @@
 /* Each theme only sets colours. Layout is shared and lives in styles.css.
    Tile groups: neg (-2, -1), zero, low (1-4), mid (5-8), high (9-12). */
+/* Start each theme card fresh, so the theme in use doesn't lend it these colours */
+[data-theme] { --fi-neg: initial; --fi-high: initial; --edge-face: rgb(255 255 255 / .75); }
 :root, [data-theme="refined"] {
   color-scheme: dark;
   --ink: #f6f1e6; --muted: #b9c3d1; --veil: rgb(9 19 34 / .38); --line: rgb(230 183 92 / .38);
@@ -48,6 +50,28 @@
   --f-ink: #0b3347; --edge-face: rgb(255 255 255 / .8);
   --f-neg: linear-gradient(135deg, #f1ebff, #b9b2ec); --f-zero: linear-gradient(135deg, #fff, #d5e8ec);
   --f-low: linear-gradient(135deg, #e0fff8, #7dd6c9); --f-mid: linear-gradient(135deg, #fff8e0, #f0cf8c); --f-high: linear-gradient(135deg, #ffe8e4, #f59a8f);
+}
+[data-theme="footy"] {
+  --veil: rgb(8 26 58 / .2); --line: rgb(255 255 255 / .42); --muted: #e6eef8;
+  --btn-a: linear-gradient(#2c4a93, #172a5c); --btn-a-ink: #fff;
+  --panel: #14234a; --panel2: #1c3166; --panel-muted: #c9d4ea; --chip: rgb(9 18 42 / .9); --chart: #0e1a38;
+  --p1: #8ed8ff; --p2: #ffc83a; --accent: #ffc83a; --accent-ink: #221a02;
+  --btn-b: linear-gradient(#dc3346, #a81a2c); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #1c3166, #0e1a3a); --back-ink: #ffc83a; --edge: #ffc83a;
+  --f-ink: #13234b;
+  --f-neg: linear-gradient(135deg, #3a57a6, #15264f); --fi-neg: #fff; --f-zero: linear-gradient(135deg, #fff, #d3dcea);
+  --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
+}
+[data-theme="footynight"] {
+  --veil: rgb(3 10 28 / .24); --line: rgb(190 210 255 / .38); --muted: #c9d4ea;
+  --btn-a: linear-gradient(#33549f, #1a2f66); --btn-a-ink: #fff;
+  --panel: #14234a; --panel2: #1c3166; --panel-muted: #c9d4ea; --chip: rgb(9 18 42 / .9); --chart: #0e1a38;
+  --p1: #8ed8ff; --p2: #ffc83a; --accent: #ffc83a; --accent-ink: #221a02;
+  --btn-b: linear-gradient(#dc3346, #a81a2c); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #1c3166, #0e1a3a); --back-ink: #ffc83a; --edge: #ffc83a;
+  --f-ink: #13234b;
+  --f-neg: linear-gradient(135deg, #3a57a6, #15264f); --fi-neg: #fff; --f-zero: linear-gradient(135deg, #fff, #d3dcea);
+  --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
 }
 [data-theme="forest"] {
   --veil: rgb(9 24 14 / .38); --line: rgb(168 205 116 / .4); --muted: #c5d6b6;
