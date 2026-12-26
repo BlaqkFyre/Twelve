@@ -240,8 +240,8 @@ function sumsHTML(v) {
   const over = v.phase === 'roundEnd' || v.phase === 'gameEnd', t = over ? v.rounds.at(-1).raw : v.tally;
   const [l, r] = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
   const row = (cls, label, f) => `<span class="${cls}"><b class="num">${f(l)}</b><span>${label}</span><b class="num">${f(r)}</b></span>`;
-  return row('total', 'Match total', p => num(v.totals[p]))
-    + row('round', `Round ${v.round} score<small>${over ? 'before any doubling' : t ? 'one turn behind' : 'starts after the first tiles'}</small>`, p => (t ? num(t[p]) : '–'))
+  return row('round', `Round ${v.round} score<small>${over ? 'before any doubling' : t ? 'one turn behind' : 'starts after the first tiles'}</small>`, p => (t ? num(t[p]) : '–'))
+    + row('total', 'Match total', p => num(v.totals[p]))
     + [l, r].map(p => { const n = faceDown(v.grids[p]); return `<span class="left${n <= 1 ? ' near' : ''}"><i></i><b class="num">${n}</b><small>hidden</small></span>`; }).join(''); // near: they could end the round next turn
 }
 
@@ -253,7 +253,7 @@ function paint(v, grid = v.grids[game.persp]) {
     el.classList.toggle('on', v.turn === p || (v.phase === 'setup' && faceUp(v.grids[p]) < 2 && (game.mode === 'online' || p === me)));
   });
   const sums = $('.sums'); sums.innerHTML = sumsHTML(v);
-  const read = p => `${v.players[p].name}: match total ${num(v.totals[p])}${v.tally ? `, round score ${num(v.tally[p])} one turn behind` : ''}, ${faceDown(v.grids[p])} hidden`;
+  const read = p => `${v.players[p].name}: ${v.tally ? `round score ${num(v.tally[p])} one turn behind, ` : ''}match total ${num(v.totals[p])}, ${faceDown(v.grids[p])} hidden`;
   sums.setAttribute('aria-label', `Round ${v.round}. ${read(me)}. ${read(them)}. See ${v.players[them].name}’s tiles`);
   const st = $('.status'), text = statusText(v);
   if (st.dataset.t !== text) { st.innerHTML = `<span>${text}</span>`; st.dataset.t = text; }
