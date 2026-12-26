@@ -154,7 +154,7 @@ function whistle(at, length, gain = .12) { // the pea inside makes it warble
   brush(at, length, 2300, 2600, gain * .7);
 }
 
-// Footy: a goal, the siren, and the crows with their cheer squad.
+// Footy: a goal, the umpire's whistle and centre bounce, and the crows with their cheer squad.
 function hooter(at, length, gain = .16) { // the ground's siren: a few sour notes at once, flat out
   const t = ctx.currentTime + at, low = ctx.createBiquadFilter(), g = ctx.createGain();
   low.type = 'lowpass'; low.frequency.value = 1900; low.Q.value = 2;
@@ -173,7 +173,7 @@ function caw(at, f = 540, length = .27, gain = .5) { // a falling, rattling croa
   brush(at, length, 1700, 1100, gain * .25);
 }
 const goal = () => inStadium(() => { boom(0, .38); brush(0, .05, 1600, 700, .4); [.1, .19, .28, .37].forEach((at, i) => brush(at, .06, 900, 1500, .2 - i * .035)); roar(.36, 1.15, .95); [.8, .98, 1.16].forEach(at => claps(at, .35)); });
-const finalSiren = () => inStadium(() => { hooter(0, .85); roar(.45, 1, .75); });
+const ballUp = () => inStadium(() => { whistle(0, .12); whistle(.18, .34); boom(.68, .45); thud(.7, .3); roar(.76, .75, .5); });
 const cheerSquad = () => inStadium(() => { caw(0); caw(.3, 500, .3); [.68, .86, 1.04, 1.13, 1.22].forEach(at => { claps(at, .5); thud(at, .16); }); voices(1.36, .26, [560, 980], { gain: .55 }); });
 
 // Gridiron: a marching band, the snap, and the crowd chanting for its defence.
@@ -235,12 +235,8 @@ const touchdown = () => inStadium(() => {
     [.045, [280, 1700, 2600], 270, .15], [.3, [820, 1350, 2550], 345, 1], [.2, [720, 1150, 2500], 350, 1], [.18, [480, 900, 2400], 320, 1], [.2, [270, 1500, 2400], 270, .5]], { gain: .42 });
   roar(.45, 1.5, .5); brass([523, 392, 311], 1.2, .11); brass([698, 587, 466], 1.34, .5); boom(1.34, .4);
 });
-// "SPECC-YYY!" for a screamer of a mark
-const speccy = () => inStadium(() => {
-  speak(0, [[.12, [500, 1700, 2600], 220, 0, 1, 5800], [.05, [300, 900, 2300], 240, 0], [.015, [400, 1200, 2400], 250, 0, .6, 1200], [.15, [600, 1800, 2550], 280, 1], [.05, [300, 2000, 2700], 290, 0], [.03, [300, 2200, 2800], 300, 0, .9, 2400],
-    [.4, [320, 2250, 2950], 350, 1], [.2, [320, 2250, 2950], 290, .9]], { gain: .22 });
-  roar(.4, 1.3, .6); [1.0, 1.16, 1.32].forEach(at => claps(at, .35)); boom(.24, .3);
-});
+// The final siren: one long blast, and the winners' crowd going up
+const finalSiren = () => inStadium(() => { hooter(0, 1.5, .24); roar(.55, 1.25, .8); });
 // "Coo-EEE!" across the valley, answered by its own echo
 const cooee = () => echo((at, v) => speak(at, [[.02, [350, 1100, 2300], 300, 0, .5, 1500], [.24, [340, 850, 2250], 320, .9], [.07, [310, 1700, 2600], 600, .9], [.24, [310, 2300, 3000], 640, 1]], { gain: .3 * v, grit: 1.6 }), .62, 3);
 // "Ho ho ho!" over sleigh bells
@@ -297,7 +293,7 @@ const snowballs = () => {
   [3136, 2637, 2349, 2093, 1568, 2093].forEach((f, i) => { tone(f, .64 + i * .075, .5, { gain: .065 }); tone(f * 2.76, .64 + i * .075, .12, { gain: .02 }); });
 };
 export const CLEAR = {
-  refined: cheers, hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: speccy, gridiron: touchdown,
+  refined: cheers, hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
   matilda: cooee, forest: enchanted, castle: hurrah, snow: snowballs, christmas: hoHoHo,
 };
 
@@ -305,7 +301,7 @@ export const CLEAR = {
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
   matilda: [waltzing, kookaburra, magpie],
-  footy: [goal, finalSiren, cheerSquad],
+  footy: [goal, ballUp, cheerSquad],
   gridiron: [marchingBand, snap, defence],
   contemporary: [neonDrive, neonDrop, neonArcade],
   space: [liftOff, radioCall, stardust],
