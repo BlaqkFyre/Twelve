@@ -328,10 +328,24 @@ const isSkipped = id => skipped().includes(id);
 async function dontSave(id) {
   if (!await ask('Don’t save this match?', 'It won’t count towards statistics, streaks or match history on this device.', 'Don’t save')) return false;
   if (!await ask('Are you sure?', 'Once the match is over, this can’t be undone.', 'Yes, don’t save it')) return false;
-  writeJSON(SKIP_KEY, [...skipped().filter(x => x !== id), id].slice(-50));
-  removeMatch(id);
+  forget(id);
   toast('This match won’t be saved.');
   return true;
+}
+// Remembering the id stops a two-phone match coming back if its link is opened again.
+function forget(id) {
+  writeJSON(SKIP_KEY, [...skipped().filter(x => x !== id), id].slice(-50));
+  removeMatch(id);
+}
+async function removeSaved(id) {
+  const m = loadHistory().find(x => x.id === id);
+  if (!m) return;
+  const [a, b] = m.players.map((p, i) => `${p.name} ${num(m.totals[i])}`);
+  if (!await ask('Remove this match?', `${a}, ${b}, played ${DATE.format(new Date(m.date))}. It will be deleted from the history and statistics on this device. This can’t be undone.`, 'Remove match')) return;
+  forget(id);
+  closeDialogs();
+  const y = app.scrollTop; statsPage(); app.scrollTop = y;
+  toast('Match removed. Statistics updated.');
 }
 
 function finished(g) {
@@ -586,7 +600,8 @@ const ACTIONS = {
     if (page === 'game') drawGame(viewNow());
     else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; }
   },
-  match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}`, { title: DATE.format(new Date(m.date)) }); },
+  match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
+  removeMatch: el => removeSaved(el.dataset.id),
   csv: () => download('twelve-history.csv', 'text/csv', `\ufeff${toCSV(loadHistory())}`),
   json: () => download('twelve-history.json', 'application/json', JSON.stringify(loadHistory(), null, 2)),
   reset: async () => { if (await ask('Reset statistics?', 'This permanently deletes every saved match on this device. Export a copy first if you might want it.', 'Delete everything')) { clearHistory(); statsPage(); } },

@@ -313,6 +313,14 @@ test('one match can be left out of the history', () => {
   saveMatch(a, store); saveMatch(b, store); removeMatch('1', store);
   same(loadHistory(store), [b]);
 });
+test('removing a match takes it out of every statistic and leaves the rest', () => {
+  const store = memory(), a = match('1', '2026-01-01', [[10, 100]]), b = match('2', '2026-01-02', [[100, -5]]), c = match('3', '2026-01-03', [[20, 101]]);
+  [a, b, c].forEach(m => saveMatch(m, store));
+  removeMatch('2', store); removeMatch('never saved', store);
+  same(playerStats(loadHistory(store), 'Ann'), playerStats([a, c], 'Ann'));
+  same(playerStats(loadHistory(store), 'Bo'), playerStats([a, c], 'Bo'));
+  same(playerStats(loadHistory(store), 'Ann').streak, 2, 'the streak joins up again');
+});
 test('damaged history doesn’t break the app', () => {
   const store = memory();
   store.setItem('twelve-history-v1', '{oops'); same(loadHistory(store), []);
