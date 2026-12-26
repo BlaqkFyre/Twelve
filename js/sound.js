@@ -199,6 +199,108 @@ const kookaburra = () => {
 const magpie = () => [[988, 0, .16, 1319], [1319, .15, .1, 1047], [1175, .27, .2, 1568], [1397, .48, .09, 988], [1047, .58, .1, 1480], [1480, .7, .32, 1109]]
   .forEach(([f, at, length, to]) => { tone(f, at, length, { gain: .15, to }); tone(f * .75, at + .015, length, { type: 'triangle', gain: .07, to: to * .8 }); }); // two notes at once, as magpies sing
 
+// Clearing a column: one special sound per theme, some with a voice.
+// A spoken shout, built from speech sounds. Each is [length, formants, pitch, voice, hiss, hiss pitch]:
+// the formants shape the vowel, and the hiss makes letters like T, CH and S.
+function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
+  const start = ctx.currentTime + at, total = sounds.reduce((n, s) => n + s[0], 0);
+  const voice = ctx.createOscillator(), wob = ctx.createOscillator(), depth = ctx.createGain(), level = ctx.createGain(), mix = ctx.createGain(), rough = ctx.createWaveShaper(), g = ctx.createGain();
+  voice.type = 'sawtooth'; wob.frequency.value = 6.5; depth.gain.value = 5; wob.connect(depth).connect(voice.frequency);
+  rough.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * grit)); g.gain.value = gain;
+  voice.connect(level); mix.connect(rough).connect(g).connect(speaker());
+  const bands = [[1, 100], [.75, 130], [.5, 190], [.25, 260]].map(([loud, width], i) => {
+    const b = ctx.createBiquadFilter(), v = ctx.createGain(); b.type = 'bandpass'; v.gain.value = loud;
+    level.connect(b).connect(v).connect(mix); return { b, width, i };
+  });
+  let t = start, pitch = sounds[0][2]; level.gain.setValueAtTime(0, t);
+  voice.frequency.setValueAtTime(pitch, t);
+  for (const [length, formants, to, loud, hiss = 0, hissAt = 4000] of sounds) {
+    const glide = Math.min(.05, length * .5);
+    bands.forEach(({ b, width, i }) => {
+      const f = formants[i] ?? 3500;
+      b.frequency[t === start ? 'setValueAtTime' : 'linearRampToValueAtTime'](f, t + (t === start ? 0 : glide)); b.frequency.setValueAtTime(f, t + length);
+      b.Q.setValueAtTime(f / width, t + glide);
+    });
+    level.gain.linearRampToValueAtTime(loud, t + Math.min(.02, length * .4)); level.gain.setValueAtTime(loud, t + length);
+    voice.frequency.linearRampToValueAtTime(to, t + length);
+    if (hiss) brush(t - ctx.currentTime, length, hissAt, hissAt * .9, hiss * gain);
+    t += length;
+  }
+  level.gain.linearRampToValueAtTime(0, t + .05);
+  [voice, wob].forEach(o => { o.start(start); o.stop(start + total + .06); });
+}
+// "TOUCH-DOOOWN!" from the commentary box, with the crowd going up behind it
+const touchdown = () => inStadium(() => {
+  speak(0, [[.035, [600, 1500, 2600], 230, 0, 1.1, 4500], [.13, [680, 1250, 2500], 270, 1], [.035, [500, 1700, 2600], 270, 0], [.11, [400, 1900, 2700], 270, 0, 1.2, 3000],
+    [.045, [280, 1700, 2600], 270, .15], [.3, [820, 1350, 2550], 345, 1], [.2, [720, 1150, 2500], 350, 1], [.18, [480, 900, 2400], 320, 1], [.2, [270, 1500, 2400], 270, .5]], { gain: .42 });
+  roar(.45, 1.5, .5); brass([523, 392, 311], 1.2, .11); brass([698, 587, 466], 1.34, .5); boom(1.34, .4);
+});
+// "SPECC-YYY!" for a screamer of a mark
+const speccy = () => inStadium(() => {
+  speak(0, [[.12, [500, 1700, 2600], 220, 0, 1, 5800], [.05, [300, 900, 2300], 240, 0], [.015, [400, 1200, 2400], 250, 0, .6, 1200], [.15, [600, 1800, 2550], 280, 1], [.05, [300, 2000, 2700], 290, 0], [.03, [300, 2200, 2800], 300, 0, .9, 2400],
+    [.4, [320, 2250, 2950], 350, 1], [.2, [320, 2250, 2950], 290, .9]], { gain: .22 });
+  roar(.4, 1.3, .6); [1.0, 1.16, 1.32].forEach(at => claps(at, .35)); boom(.24, .3);
+});
+// "Coo-EEE!" across the valley, answered by its own echo
+const cooee = () => echo((at, v) => speak(at, [[.02, [350, 1100, 2300], 300, 0, .5, 1500], [.24, [340, 850, 2250], 320, .9], [.07, [310, 1700, 2600], 600, .9], [.24, [310, 2300, 3000], 640, 1]], { gain: .3 * v, grit: 1.6 }), .62, 3);
+// "Ho ho ho!" over sleigh bells
+const hoHoHo = () => {
+  [0, .11, .22, .33, .44, .55, .66, .77, .88, .99].forEach((at, i) => shake(at, i % 2 ? .05 : .09));
+  [[0, 150], [.3, 140], [.6, 128]].forEach(([at, f], i) => speak(at + .08, [[.05, [520, 900, 2400], f, .1, .35, 900], [i === 2 ? .3 : .15, [520, 880, 2400], f * .82, 1]], { gain: .45, grit: 1.8 }));
+  bell(1568, 1.05, .09); bell(2093, 1.15, .1);
+};
+// A cork, some fizz, and two glasses touching over a smooth chord
+const cheers = () => {
+  tone(260, 0, .06, { gain: .4, to: 900 }); brush(0, .05, 900, 2200, .5); brush(.06, .6, 6500, 8000, .09);
+  [262, 330, 392, 494, 587].forEach((f, i) => tone(f, .5 + i * .045, 1, { type: 'triangle', gain: .075 }));
+  [[2637, .56], [2794, .6]].forEach(([f, at]) => { tone(f, at, .6, { gain: .09 }); tone(f * 1.51, at, .35, { gain: .05 }); tone(f * 2.3, at, .15, { gain: .03 }); });
+};
+// A firework going up, the bang, and the crackle after it
+const kaboom = () => {
+  [0, 1, 2, 3, 4, 5, 6].forEach(i => tone(420 * 1.26 ** i, i * .06, .12, { gain: .1 + i * .012, to: 420 * 1.26 ** (i + 1.6) })); brush(0, .44, 1500, 5000, .16);
+  tone(120, .46, .5, { gain: .5, to: 32 }); brush(.46, .12, 1200, 500, .8); brush(.48, .8, 420, 120, .7);
+  [.72, .79, .84, .93, .99, 1.08, 1.13, 1.24].forEach((at, i) => { brush(at, .03, 3500 + i % 3 * 1500, 3000, .35); tone([1568, 2093, 2637, 1760][i % 4], at, .2, { gain: .035 }); });
+};
+// A siren of a synth climbing to a big shining chord
+const glowUp = () => {
+  synth(110, 0, .5, { gain: .1, to: 880, open: 9 }); [0, .125, .25, .3125, .375, .4375].forEach(at => kick(at, .2));
+  kick(.52, .42); brush(.52, .5, 6000, 3000, .16); [220, 440, 554, 659, 831].forEach(f => synth(f, .52, .95, { gain: .05, open: 10 }));
+  echo((at, v) => [1109, 1319, 1661].forEach((f, i) => synth(f, .62 + i * .06 + at, .14, { type: 'square', gain: .035 * v, open: 5 })), .24, 3);
+};
+// Three laser shots, one for each tile, then the blast
+const zapped = () => {
+  [0, .17, .34].forEach((at, i) => { tone(2600 - i * 200, at, .14, { type: 'sawtooth', gain: .2, to: 220 }); tone(1300, at, .12, { type: 'square', gain: .09, to: 110 }); });
+  tone(95, .52, .7, { gain: .45, to: 30 }); brush(.52, .85, 900, 140, .75); echo((at, v) => [1175, 1760, 2349].forEach((f, i) => tone(f, .8 + i * .07 + at, .4, { gain: .06 * v })), .24, 2);
+};
+// A big splash, and mermaids singing as it settles
+const mermaids = () => {
+  brush(0, .1, 500, 1600, .6); brush(.07, .55, 2400, 700, .5); tone(150, 0, .2, { gain: .3, to: 60 });
+  [[466, .2], [587, .34], [698, .48], [932, .62]].forEach(([f, at]) => voices(at, 1.45 - at, [900, 1500, 2900], { gain: .3, rise: .14, low: f, high: f * 1.012, glide: 1, people: 4 }));
+  [700, 900, 1150, 1400, 1750].forEach((f, i) => bubble(f, .4 + i * .16, .06));
+};
+// A harp swept from bottom to top, a flute trill and a shower of light
+const enchanted = () => {
+  [294, 370, 440, 494, 587, 740, 880, 988, 1175, 1480, 1760].forEach((f, i) => pluck(f, i * .04, .085));
+  [1175, 1319, 1175, 1319].forEach((f, i) => flute(f, .46 + i * .07, .08, .1)); flute(1480, .74, .55, .12); flute(1175, .74, .55, .07);
+  [2349, 2960, 3520, 4435, 3520, 4699].forEach((f, i) => tone(f, .8 + i * .08, .35, { gain: .028 }));
+};
+// Swords clash, the gate comes down, and the garrison cheers "hoo-RAH!"
+const clang = (at, gain = .1) => [1244, 1873, 2790, 4105].forEach((f, i) => tone(f, at, .42 - i * .08, { type: 'triangle', gain: gain / (1 + i * .5) }));
+const hurrah = () => inStadium(() => {
+  clang(0, .11); clang(.15, .09); brush(0, .03, 5000, 4000, .3); brush(.15, .03, 5000, 4000, .3);
+  boom(.38, .5); brush(.38, .25, 400, 150, .7);
+  voices(.62, .15, [420, 950], { gain: .7, rise: .03, low: 100, high: 200, people: 14 }); voices(.79, .55, [760, 1180], { gain: .95, rise: .05, low: 125, high: 250, people: 18 }); boom(.79, .3); chord([523, 392, 330], .79, .55);
+});
+// Three snowballs, one for each tile, then icicles tinkling down
+const snowballs = () => {
+  [0, .2, .4].forEach((at, i) => { brush(at, .1, 900, 2600, .22); brush(at + .1, .09, 1500 - i * 200, 450, .75); tone(150, at + .1, .09, { gain: .28, to: 60 }); });
+  [3136, 2637, 2349, 2093, 1568, 2093].forEach((f, i) => { tone(f, .64 + i * .075, .5, { gain: .065 }); tone(f * 2.76, .64 + i * .075, .12, { gain: .02 }); });
+};
+export const CLEAR = {
+  refined: cheers, hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: speccy, gridiron: touchdown,
+  matilda: cooee, forest: enchanted, castle: hurrah, snow: snowballs, christmas: hoHoHo,
+};
+
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
@@ -220,16 +322,20 @@ function turnTune(theme) {
   lastTurn();
 }
 
+let quietUntil = 0; // when the clearing sound ends: the tunes below wait for it
+const WAITS = ['turn', 'round', 'win'];
 const SOUNDS = {
   flip: () => tone(520, 0, .09, { type: 'triangle', to: 880 }),
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
-  column: () => tune([523, 659, 784, 1047], .08, { gain: .13 }),
+  column: theme => { quietUntil = performance.now() + 1900; (CLEAR[theme] || cheers)(); },
   turn: turnTune,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
   win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
 };
 export function sound(name, on, theme) {
   if (!on) return;
+  const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
+  if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
   try { ctx ||= new AudioContext(); ctx.resume(); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
