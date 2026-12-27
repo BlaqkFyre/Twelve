@@ -601,7 +601,7 @@ const RULES = `<div class="rules">
 
 function settingsHTML() {
   const sw = (k, label, note) => `<label class="switch"><span>${label}${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
-  return `<div class="themes">${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" aria-pressed="${prefs.theme === t.id}"><span class="mini">${[-1, 4, 11].map(v => `<span class="tile up"><span class="flipper"><span class="face g-${groupOf(v)}"><b class="num">${num(v)}</b></span></span></span>`).join('')}</span>${t.name}<small>${t.note}</small></button>`).join('')}</div>
+  return `<div class="themes">${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" title="${t.note}" aria-pressed="${prefs.theme === t.id}"><span class="mini"><span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span></span>${t.name}</button>`).join('')}</div>
     <div>${sw('sound', 'Sound')}${sw('pass', 'Pass screen between turns', 'When sharing one device')}${sw('calm', 'Reduce motion')}</div>`;
 }
 
@@ -611,7 +611,7 @@ const ACTIONS = {
   online: () => onlinePage(),
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
-  settings: () => dialog(settingsHTML(), { title: 'Themes and settings' }),
+  settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
   menu: () => dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' }),
   skip: async el => {
     const id = game.state.id;
