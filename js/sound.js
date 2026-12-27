@@ -342,40 +342,39 @@ const sewGood = () => clip('sew-good', 0, .65) || zipUp();
 // Brings a gentle sound up to the level of the others
 const louder = (times, play) => () => { const g = ctx.createGain(); g.gain.value = times; g.connect(ctx.destination); out = g; try { play(); } finally { out = null; } };
 
-// The other player cleared a column: "Oh no!", then something goes wrong in the theme's own way.
-// play gets the time it should start, which is after the words.
-const spoken = play => () => play(clip('ohno', 0, .55) ? .78 : 0);
+// The other player cleared a column: something goes wrong in the theme's own way.
+const mishap = play => () => play(0);
 const sorryHorns = at => [[311, .2], [294, .2], [277, .55]].forEach(([f, length], i) => { horn(f, at + i * .22, length, .09); horn(f / 2, at + i * .22, length, .07); });
 const shatter = (at, gain = 1) => { brush(at, .05, 5200, 3200, .6 * gain); [0, .03, .05, .09, .12, .17, .23, .31, .4, .52].forEach((late, i) => { tone(2300 + i * 1370 % 2900, at + late, .16, { gain: .06 * gain }); brush(at + late, .03, 6000 + i * 700 % 2000, 5000, .16 * gain); }); };
 export const OHNO = {
   // the glass slips, and lands
-  refined: spoken(at => { tone(1900, at, .34, { gain: .1, to: 520 }); shatter(at + .36, .9); tone(110, at + .36, .14, { gain: .3, to: 60 }); }),
+  refined: mishap(at => { tone(1900, at, .34, { gain: .1, to: 520 }); shatter(at + .36, .9); tone(110, at + .36, .14, { gain: .3, to: 60 }); }),
   // a fuse that fizzles into one sad little pop
-  hybrid: spoken(at => { brush(at, .6, 5200, 2600, .3); [0, .09, .16, .27, .35, .47].forEach(late => brush(at + late, .02, 4200, 3000, .35)); tone(520, at + .72, .1, { type: 'triangle', gain: .3, to: 130 }); tone(300, at + .9, .3, { gain: .1, to: 170 }); }),
+  hybrid: mishap(at => { brush(at, .6, 5200, 2600, .3); [0, .09, .16, .27, .35, .47].forEach(late => brush(at + late, .02, 4200, 3000, .35)); tone(520, at + .72, .1, { type: 'triangle', gain: .3, to: 130 }); tone(300, at + .9, .3, { gain: .1, to: 170 }); }),
   // the power goes out
-  contemporary: spoken(at => { [440, 554, 659].forEach(f => synth(f, at, .95, { gain: .06, to: f / 8, open: 7 })); kick(at + .92, .4); brush(at + .9, .06, 1200, 400, .4); }),
+  contemporary: mishap(at => { [440, 554, 659].forEach(f => synth(f, at, .95, { gain: .06, to: f / 8, open: 7 })); kick(at + .92, .4); brush(at + .9, .06, 1200, 400, .4); }),
   // "Houston, we have a problem", then the line drops
   space: () => { const said = clip('houston', .16, .7); brush(0, .1, 2200, 2600, .3); if (!said) { [0, .3, .6].forEach(at => { tone(880, at + .1, .14, { type: 'square', gain: .07 }); tone(660, at + .25, .14, { type: 'square', gain: .07 }); }); } brush(1.66, .1, 2600, 1800, .35); tone(1240, 1.76, .16, { gain: .13 }); },
   // a ship's hull groaning on its way down, trailing bubbles
-  sea: spoken(at => { tone(262, at, .95, { type: 'triangle', gain: .2, to: 82 }); tone(196, at + .05, .95, { gain: .16, to: 65 }); [900, 780, 660, 560, 470, 390].forEach((f, i) => bubble(f, at + .12 + i * .14, .08)); }),
+  sea: mishap(at => { tone(262, at, .95, { type: 'triangle', gain: .2, to: 82 }); tone(196, at + .05, .95, { gain: .16, to: 65 }); [900, 780, 660, 560, 470, 390].forEach((f, i) => bubble(f, at + .12 + i * .14, .08)); }),
   // hits the post! And everyone groans
-  footy: spoken(at => inStadium(() => { boom(at, .35); [620, 1490, 2710].forEach((f, i) => tone(f, at + .16, .55 - i * .13, { type: 'triangle', gain: .17 / (i + 1) })); thud(at + .16, .3); voices(at + .3, .85, [540, 900], { gain: .75, rise: .12, low: 105, high: 260, glide: .8, people: 20 }); })),
+  footy: mishap(at => inStadium(() => { boom(at, .35); [620, 1490, 2710].forEach((f, i) => tone(f, at + .16, .55 - i * .13, { type: 'triangle', gain: .17 / (i + 1) })); thud(at + .16, .3); voices(at + .3, .85, [540, 900], { gain: .75, rise: .12, low: 105, high: 260, glide: .8, people: 20 }); })),
   // flag on the play
-  gridiron: spoken(at => inStadium(() => { whistle(at, .1); whistle(at + .15, .36, .14); voices(at + .5, .75, [480, 820], { gain: .7, rise: .1, low: 95, high: 230, glide: .78, people: 20 }); })),
+  gridiron: mishap(at => inStadium(() => { whistle(at, .1); whistle(at + .15, .36, .14); voices(at + .5, .75, [480, 820], { gain: .7, rise: .1, low: 95, high: 230, glide: .78, people: 20 }); })),
   // the machine jams
-  quilt: spoken(at => { if (clip('sew-jam', at, .6)) return; let t = at; for (let i = 0; i < 11; i++) { stitch(t, .4); t += .04 + i * .012; } tone(110, t, .3, { type: 'triangle', gain: .25, to: 55 }); }),
+  quilt: mishap(at => { if (clip('sew-jam', at, .6)) return; let t = at; for (let i = 0; i < 11; i++) { stitch(t, .4); t += .04 + i * .012; } tone(110, t, .3, { type: 'triangle', gain: .25, to: 55 }); }),
   // the build fails
-  code: spoken(at => louder(2, () => { [[233, 0], [233, .16]].forEach(([f, late]) => tone(f, at + late, .11, { type: 'square', gain: .1 })); chip8([392, 370, 349, 330, 311, 294, 277, 262], at + .38, .06, .08); tone(82, at + .88, .3, { type: 'square', gain: .09, to: 55 }); })()),
+  code: mishap(at => louder(2, () => { [[233, 0], [233, .16]].forEach(([f, late]) => tone(f, at + late, .11, { type: 'square', gain: .1 })); chip8([392, 370, 349, 330, 311, 294, 277, 262], at + .38, .06, .08); tone(82, at + .88, .3, { type: 'square', gain: .09, to: 55 }); })()),
   // a kookaburra finds it very funny
-  matilda: spoken(kookaburra),
+  matilda: mishap(kookaburra),
   // the flute wilts
-  forest: spoken(at => { flute(880, at, .16, .13); flute(784, at + .17, .16, .13); flute(698, at + .34, .16, .13); tone(622, at + .52, .62, { gain: .15, to: 294 }); tone(311, at + .52, .62, { type: 'triangle', gain: .07, to: 147 }); }),
+  forest: mishap(at => { flute(880, at, .16, .13); flute(784, at + .17, .16, .13); flute(698, at + .34, .16, .13); tone(622, at + .52, .62, { gain: .15, to: 294 }); tone(311, at + .52, .62, { type: 'triangle', gain: .07, to: 147 }); }),
   // the drawbridge drops, and the herald cracks his note
-  castle: spoken(at => { [0, .07, .14, .2, .25].forEach(late => brush(at + late, .03, 2400, 1500, .35)); drum(at + .32, .5); boom(at + .32, .45); horn(392, at + .5, .16, .13); horn(370, at + .67, .16, .13); horn(262, at + .84, .42, .13); horn(277, at + .84, .42, .08); }),
+  castle: mishap(at => { [0, .07, .14, .2, .25].forEach(late => brush(at + late, .03, 2400, 1500, .35)); drum(at + .32, .5); boom(at + .32, .45); horn(392, at + .5, .16, .13); horn(370, at + .67, .16, .13); horn(262, at + .84, .42, .13); horn(277, at + .84, .42, .08); }),
   // a roof's worth of snow lets go
-  snow: spoken(at => { tone(340, at, .3, { type: 'triangle', gain: .13, to: 250 }); brush(at + .22, .5, 2600, 500, .55); tone(120, at + .66, .3, { gain: .5, to: 42 }); brush(at + .66, .28, 700, 200, .75); [2093, 1568, 1047].forEach((f, i) => tone(f, at + .86 + i * .1, .25, { gain: .05 })); }),
+  snow: mishap(at => { tone(340, at, .3, { type: 'triangle', gain: .13, to: 250 }); brush(at + .22, .5, 2600, 500, .55); tone(120, at + .66, .3, { gain: .5, to: 42 }); brush(at + .66, .28, 700, 200, .75); [2093, 1568, 1047].forEach((f, i) => tone(f, at + .86 + i * .1, .25, { gain: .05 })); }),
   // a bauble bounces off the branches and breaks, and the bells go sour
-  christmas: spoken(at => { [0, .17, .3].forEach((late, i) => tone(1760 - i * 260, at + late, .13, { gain: .13, to: 1320 - i * 200 })); shatter(at + .46, .8); [[659, .72], [622, .9], [523, 1.08]].forEach(([f, late]) => bell(f, at + late, .13)); }),
+  christmas: mishap(at => { [0, .17, .3].forEach((late, i) => tone(1760 - i * 260, at + late, .13, { gain: .13, to: 1320 - i * 200 })); shatter(at + .46, .8); [[659, .72], [622, .9], [523, 1.08]].forEach(([f, late]) => bell(f, at + late, .13)); }),
 };
 
 export const CLEAR = {
@@ -413,7 +412,7 @@ const SOUNDS = {
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
   column: theme => { quietUntil = performance.now() + (clips[VOICED[theme]?.[0]] ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
-  ohno: theme => { quietUntil = performance.now() + 2300; (OHNO[theme] || spoken(sorryHorns))(); },
+  ohno: theme => { quietUntil = performance.now() + 2000; (OHNO[theme] || mishap(sorryHorns))(); },
   turn: turnTune,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
   win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
@@ -422,5 +421,5 @@ export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); load('ohno'); VOICED[theme]?.forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); VOICED[theme]?.forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
