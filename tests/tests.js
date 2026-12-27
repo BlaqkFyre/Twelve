@@ -3,7 +3,7 @@ import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, 
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, scene, backArt, motif, emblem } from '../js/themes.js';
-import { TURN, CLEAR } from '../js/sound.js';
+import { TURN, CLEAR, OHNO } from '../js/sound.js';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -321,6 +321,10 @@ test('themes with their own turn tunes have three, shared with no other theme', 
 test('every theme has its own sound for clearing a column', () => {
   THEMES.forEach(({ id }) => ok(typeof CLEAR[id] === 'function', `${id} has none`));
   same(new Set(Object.values(CLEAR)).size, THEMES.length, 'repeated sound');
+});
+test('every theme has its own "oh no" for when the other player clears one', () => {
+  THEMES.forEach(({ id }) => ok(typeof OHNO[id] === 'function', `${id} has none`));
+  same(new Set(Object.values(OHNO)).size, THEMES.length, 'repeated sound');
 });
 
 /* ---------- Statistics ---------- */
