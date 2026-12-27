@@ -34,7 +34,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/app.js` | Screens, taps and animation |
 | `js/themes.js`, `css/themes.css` | The twelve looks |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
-| `js/sounds/touchdown.mp3` | The touchdown call. Voice: Kokoro text-to-speech (Apache 2.0). Crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics on Freesound (CC0) |
+| `js/sounds/` | The touchdown call and the "Oh no!". Voices: Kokoro text-to-speech (Apache 2.0). Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics on Freesound (CC0) |
 
 ## Fairness
 - The 150 cards are shuffled in full before each round (Fisher-Yates, using the browser's cryptographic random numbers), dealt alternately, and the order never changes afterwards.

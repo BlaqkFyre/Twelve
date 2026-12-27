@@ -342,7 +342,7 @@ async function present(g, v, inOrder) {
     els.forEach(e => e.classList.add('clearing'));
     await wait(prefs.calm ? 200 : 540); if (!live(g)) return;
     els.forEach(e => e.classList.remove('match', 'clearing'));
-  } else if (cleared.length) play$('column');
+  } else if (cleared.length) play$(g.mode === 'online' ? 'ohno' : 'column'); // the reward belongs to the player who cleared it
   paint(v);
   if (cleared.length) toast(cleared.map(x => `${v.players[x.p].name} cleared three ${num(x.v)}s`).join('. '));
 }

@@ -1,4 +1,4 @@
-// Small sounds made on the spot, so there is only one audio file to load: the touchdown call.
+// Small sounds made on the spot, so the only audio files to load are two short voices.
 import { randomInt } from './engine.js';
 
 let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
@@ -229,16 +229,26 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
   level.gain.linearRampToValueAtTime(0, t + .05);
   [voice, wob].forEach(o => { o.start(start); o.stop(start + total + .06); });
 }
-// "TOUCHDOWN!" from the commentary box: the one recorded sound. It loads with the first sound played in that
-// theme, and the band and crowd fill in if it hasn't arrived.
-let call = null;
-async function loadCall() {
-  if (call) return;
-  call = 'loading';
-  try { call = await ctx.decodeAudioData(await (await fetch(new URL('./sounds/touchdown.mp3', import.meta.url))).arrayBuffer()); } catch { call = null; }
+// The two recorded voices. They load with the first sound played, and each has a stand-in in case it hasn't arrived.
+const clips = {};
+async function load(name) {
+  if (clips[name]) return;
+  clips[name] = 'loading';
+  try { clips[name] = await ctx.decodeAudioData(await (await fetch(new URL(`./sounds/${name}.mp3`, import.meta.url))).arrayBuffer()); } catch { clips[name] = null; }
 }
+function clip(name, at, gain) {
+  if (!clips[name]?.duration) return false;
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = clips[name]; g.gain.value = gain; src.connect(g).connect(ctx.destination); src.start(ctx.currentTime + at);
+  return true;
+}
+// The other player cleared a column: "Oh no!" and a sorry little trombone
+const ohNo = () => {
+  const spoken = clip('ohno', 0, .55), at = spoken ? .8 : 0;
+  [[311, .2], [294, .2], [277, .55]].forEach(([f, length], i) => { horn(f, at + i * .22, length, .09); horn(f / 2, at + i * .22, length, .07); });
+};
+// "TOUCHDOWN!" from the commentary box, or the band and crowd
 const touchdown = () => {
-  if (call?.duration) { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = call; g.gain.value = .6; src.connect(g).connect(ctx.destination); src.start(); return; }
+  if (clip('touchdown', 0, .6)) return;
   inStadium(() => { roar(0, 1.7, .8); brass([523, 392, 311], .1, .11); brass([698, 587, 466], .24, .6); boom(.24, .4); });
 };
 // The final siren: one long blast, and the winners' crowd going up
@@ -331,6 +341,7 @@ const SOUNDS = {
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
   column: theme => { quietUntil = performance.now() + (theme === 'gridiron' ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
+  ohno: () => { quietUntil = performance.now() + 1900; ohNo(); },
   turn: turnTune,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
   win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
@@ -339,5 +350,5 @@ export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); if (theme === 'gridiron') loadCall(); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); load('ohno'); if (theme === 'gridiron') load('touchdown'); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
