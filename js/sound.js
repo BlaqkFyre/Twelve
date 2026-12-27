@@ -232,7 +232,7 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
   gridiron: ['touchdown'], code: ['itworks'], space: ['houston'], castle: ['huzzah'], christmas: ['hoho'],
-  quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-pop', 'sew-rip'],
+  quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
 };
 async function load(name) {
   if (clips[name]) return;
@@ -333,11 +333,11 @@ const itWorks = () => {
 };
 
 // Patchwork again, from real recordings: a sewing machine, a needle and thread, and "Pop Goes the Weasel" (traditional)
-// on a music box, for its penny for a spool of thread. Clearing is a run of stitches, then the pop.
+// on a music box, for its penny for a spool of thread. Clearing is a run of stitches, a snip and "Sew good!"
 const sewMachine = () => clip('sew-machine', 0, .6) || treadle();
 const needleThread = () => clip('sew-needle', 0, .55) || snipSnip();
 const penny = () => clip('sew-musicbox', 0, .4) || musicBox();
-const sewPop = () => clip('sew-pop', 0, .65) || zipUp();
+const sewGood = () => clip('sew-good', 0, .65) || zipUp();
 
 // Brings a gentle sound up to the level of the others
 const louder = (times, play) => () => { const g = ctx.createGain(); g.gain.value = times; g.connect(ctx.destination); out = g; try { play(); } finally { out = null; } };
@@ -362,8 +362,8 @@ export const OHNO = {
   footy: spoken(at => inStadium(() => { boom(at, .35); [620, 1490, 2710].forEach((f, i) => tone(f, at + .16, .55 - i * .13, { type: 'triangle', gain: .17 / (i + 1) })); thud(at + .16, .3); voices(at + .3, .85, [540, 900], { gain: .75, rise: .12, low: 105, high: 260, glide: .8, people: 20 }); })),
   // flag on the play
   gridiron: spoken(at => inStadium(() => { whistle(at, .1); whistle(at + .15, .36, .14); voices(at + .5, .75, [480, 820], { gain: .7, rise: .1, low: 95, high: 230, glide: .78, people: 20 }); })),
-  // the seam rips
-  quilt: spoken(at => { if (clip('sew-rip', at, .7)) return; for (let i = 0; i < 44; i++) brush(at + i * .015, .012, 1500 + i * 60, 1200 + i * 50, .3); music(494, at + .74, .1); music(370, at + .95, .1); }),
+  // the machine jams
+  quilt: spoken(at => { if (clip('sew-jam', at, .6)) return; let t = at; for (let i = 0; i < 11; i++) { stitch(t, .4); t += .04 + i * .012; } tone(110, t, .3, { type: 'triangle', gain: .25, to: 55 }); }),
   // the build fails
   code: spoken(at => louder(2, () => { [[233, 0], [233, .16]].forEach(([f, late]) => tone(f, at + late, .11, { type: 'square', gain: .1 })); chip8([392, 370, 349, 330, 311, 294, 277, 262], at + .38, .06, .08); tone(82, at + .88, .3, { type: 'square', gain: .09, to: 55 }); })()),
   // a kookaburra finds it very funny
@@ -380,7 +380,7 @@ export const OHNO = {
 
 export const CLEAR = {
   refined: louder(1.6, cheers), hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
-  quilt: sewPop, code: itWorks, matilda: louder(1.6, cooee), forest: louder(1.5, enchanted), castle: hurrah, snow: louder(1.7, snowballs), christmas: hoHoHo,
+  quilt: sewGood, code: itWorks, matilda: louder(1.6, cooee), forest: louder(1.5, enchanted), castle: hurrah, snow: louder(1.7, snowballs), christmas: hoHoHo,
 };
 
 // Three versions per theme, so passing the device doesn't get repetitive
