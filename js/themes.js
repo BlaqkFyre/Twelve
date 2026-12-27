@@ -10,6 +10,8 @@ export const THEMES = [
   { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
   { id: 'gridiron', name: 'Touchdown', note: 'Gridiron under lights', bar: '#0a0c13' },
   { id: 'matilda', name: 'Matilda', note: 'Gum blossom bush', bar: '#2f5b7c' },
+  { id: 'quilt', name: 'Sewperb', note: 'Patchwork and thread', bar: '#5a3029' },
+  { id: 'code', name: 'Ctrlfreak', note: 'Late-night coding', bar: '#070d0a' },
   { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
   { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
   { id: 'snow', name: 'Brrrilliant', note: 'Bright winter day', bar: '#8cc4ee' },
@@ -86,7 +88,25 @@ const GUMNUT = '<path d="M20 3V11" stroke="#7a5236" stroke-width="3.5" stroke-li
 const GUM_LEAVES = '<path fill="#4f8a68" d="M18 6Q34 8 36 34 22 30 18 20 16 12 18 6Z"/><path fill="#7fb491" d="M20 6Q4 10 5 35 18 30 21 20 22 12 20 6Z"/><path d="M19 8Q10 18 8 31M20 9Q29 18 33 30" stroke="#fff" stroke-width="1.2" opacity=".45" fill="none"/><path d="M19 9V3" stroke="#7a5236" stroke-width="2.4" stroke-linecap="round"/>';
 const KOALA_FACE = '<g fill="#9ca2ab"><circle cx="14" cy="22" r="17"/><circle cx="78" cy="22" r="17"/></g><g fill="#f0dfe0"><circle cx="14" cy="24" r="9.5"/><circle cx="78" cy="24" r="9.5"/></g><path fill="#a4aab3" d="M16 32Q16 8 46 8T76 32Q76 62 46 62T16 32Z"/><path fill="#cfd3d8" d="M30 48Q46 40 62 48 58 61 46 61T30 48Z"/><path fill="#33302f" d="M46 26Q55 26 54.5 38 53 48 46 48T37.5 38Q37 26 46 26Z"/><path d="M43 31Q46 29 48 31" stroke="#fff" stroke-width="2" opacity=".4" fill="none"/><circle cx="29" cy="32" r="4" fill="#1d1a1a"/><circle cx="63" cy="32" r="4" fill="#1d1a1a"/><circle cx="30.3" cy="30.6" r="1.3" fill="#fff"/><circle cx="64.3" cy="30.6" r="1.3" fill="#fff"/><path d="M41 53Q46 56 51 53" stroke="#33302f" stroke-width="2" fill="none" stroke-linecap="round"/>';
 const CAMPFIRE = '<path fill="#f0602a" d="M9 31Q4 20 13 13 14 19 17 20 15 8 23 2 23 11 29 15 30 12 29 10 37 21 31 31Z"/><path fill="#ffd25a" d="M14 31Q12 24 17 20 19 24 21 23 20 17 24 14 25 21 28 24 29 28 27 31Z"/><path d="M6 36 34 30M6 30 34 36" stroke="#6b4630" stroke-width="4.5" stroke-linecap="round"/>';
+// Patchwork: a heart patch, a button, a spool, scissors and a pincushion
+const PATCH = '<path fill="#e0566a" d="M20 35Q3 23 4 13 6 4 14 5 18 6 20 10 22 6 26 5 34 4 36 13 37 23 20 35Z"/><path d="M20 30.5Q8 21 8.5 13.5 10 8.5 14.5 9 18 10.5 20 15 22 10.5 25.5 9 30 8.5 31.5 13.5 32 21 20 30.5Z" fill="none" stroke="#fff3e0" stroke-width="1.7" stroke-dasharray="3 2.2"/>';
+const BUTTON = '<circle cx="20" cy="20" r="15.5" fill="#2f9c95"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="#1d6b66" stroke-width="1.6"/><circle cx="20" cy="20" r="11" fill="#48bab2"/><circle cx="15.8" cy="15.8" r="2.3" fill="#175a56"/><circle cx="24.2" cy="15.8" r="2.3" fill="#175a56"/><circle cx="15.8" cy="24.2" r="2.3" fill="#175a56"/><circle cx="24.2" cy="24.2" r="2.3" fill="#175a56"/><path d="M15.8 15.8 24.2 24.2M24.2 15.8 15.8 24.2" stroke="#fff0c9" stroke-width="1.7" stroke-linecap="round"/>';
+const spool = (c, dark) => `<path fill="#c98f55" d="M9 4H31V9H9ZM9 31H31V36H9Z"/><path fill="#a66f3a" d="M9 7.5H31V9H9ZM9 34H31V36H9Z"/><path fill="${c}" d="M11 9H29V31H11Z"/><path d="M11 13 29 11M11 17.5 29 15.5M11 22 29 20M11 26.5 29 24.5M11 30.5 29 28.5" stroke="${dark}" stroke-width="1.5"/>`;
+const SPOOL = spool('#e8a93c', '#b97a1c') + '<path d="M29 27Q38 30 34 36" stroke="#e8a93c" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+const SCISSORS = '<path d="M12 27 29 4M28 27 11 4" stroke="#7f8b99" stroke-width="4.4" stroke-linecap="round"/><path d="M12.5 26 28.5 4.5M27.5 26 11.5 4.5" stroke="#dfe6ee" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="16" r="1.9" fill="#5c6875"/><g fill="none" stroke="#d2495f" stroke-width="4"><ellipse cx="10" cy="31" rx="5" ry="5.5" transform="rotate(24 10 31)"/><ellipse cx="30" cy="31" rx="5" ry="5.5" transform="rotate(-24 30 31)"/></g>';
+const PINCUSHION = '<path d="M13 14 9 4M21 12 22 2M28 15 34 6" stroke="#cfd6de" stroke-width="1.6"/><circle cx="9" cy="4" r="2.7" fill="#ffd257"/><circle cx="22" cy="3" r="2.7" fill="#5fd0c5"/><circle cx="34" cy="6" r="2.7" fill="#fff"/><path fill="#d8412f" d="M20 12Q37 9 37 23 36 36 20 36 4 36 3 23 3 9 20 12Z"/><path d="M20 13Q10 20 13 35M20 13Q30 20 27 35M20 13V36" stroke="#a42c1f" stroke-width="1.5" fill="none"/><path fill="#4f9150" d="M20 16 11 19 14 13 9 10 17 10.5 20 6 23 10.5 31 10 26 13 29 19Z"/>';
+// Code: passing tests, braces, the duck you explain your bugs to, coffee, and a bug
+const PASSED = '<circle cx="20" cy="20" r="16" fill="#1f9d55"/><circle cx="20" cy="20" r="16" fill="none" stroke="#0f5e31" stroke-width="1.6"/><path d="M12 20.5 18 26.5 29 14" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const BRACES = '<path d="M15 5Q9 5 9.5 11T5 20Q10 21 9.5 28T15 35M25 5Q31 5 30.5 11T35 20Q30 21 30.5 28T25 35" stroke="#7a4bd0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.6" fill="#7a4bd0"/>';
+const DUCK = '<path fill="#ffce32" d="M4 22Q8 23 13 21 9 17 9.5 12 11 4 19 4 28 5 27 13 26.5 17 24 19 34 19 36 25 36 36 20 36 6 36 4 22Z"/><path fill="#f0ad14" d="M15 25Q22 21 30 26 27 33 20 32 15 31 15 25ZM5 28Q9 35 20 34.5 32 34 35.5 28 34 36 20 36 8 36 5 28Z"/><path fill="#f3702b" d="M10 11Q3 10 2 14 6 17.5 11 16Z"/><circle cx="16" cy="10.5" r="1.9" fill="#231a08"/><circle cx="15.5" cy="10" r=".6" fill="#fff"/>';
+const COFFEE = '<path d="M14 9Q11 6 14 2M21 9Q18 6 21 2" stroke="#a9b4c0" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M29 17Q38 16 37 23T28 30" stroke="#4a86e8" stroke-width="3.6" fill="none"/><path fill="#4a86e8" d="M5 12H30V29Q30 36 23 36H12Q5 36 5 29Z"/><path fill="#3469c0" d="M24 12H30V29Q30 36 23 36H20Q25 32 24 12Z"/><path fill="#5b3520" d="M7 12H28V15H7Z"/><path d="M12 21 9 24.5 12 28M21 21 24 24.5 21 28M18 20 15 29" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const BUG = '<path d="M11 16 4 12M10 22H3M11 28 5 33M29 16 36 12M30 22H37M29 28 35 33M16 8 13 3M24 8 27 3" stroke="#5a1220" stroke-width="2.2" stroke-linecap="round"/><path fill="#5a1220" d="M12 13Q13 6 20 6T28 13Z"/><path fill="#e23a50" d="M20 12Q31 12 31 23 30 36 20 36 10 36 9 23 9 12 20 12Z"/><path d="M20 12V36" stroke="#5a1220" stroke-width="1.9"/><g fill="#5a1220"><circle cx="14.5" cy="19" r="2.2"/><circle cx="25.5" cy="19" r="2.2"/><circle cx="14.5" cy="27.5" r="2"/><circle cx="25.5" cy="27.5" r="2"/></g>';
+BACKS.quilt = `<rect x="5" y="5" width="90" height="98" rx="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 3.5" opacity=".85"/><g transform="translate(50 54)"><path fill="#f6e6c8" d="M-34-34H34V34H-34Z"/>${range(4).map(i => `<g transform="rotate(${i * 90})"><path fill="#e0566a" d="M0 0-17-17 0-34Z"/><path fill="#b93b52" d="M0 0 17-17 0-34Z"/><path fill="#2f8f88" d="M-34-34H-17V-17H-34Z"/><path fill="#e8a93c" d="M-17-17V-34L0-34Z" opacity=".9"/><path fill="#e8a93c" d="M17-17V-34L0-34Z" opacity=".9"/></g>`).join('')}<path fill="none" stroke="#fff6e4" stroke-width="1.3" stroke-dasharray="3 2.4" d="M-31-31H31V31H-31Z"/><circle r="6" fill="#fff0c9"/><circle cx="-2" r="1.2" fill="#7a4a2c"/><circle cx="2" r="1.2" fill="#7a4a2c"/></g>`;
+BACKS.code = `<rect x="7" y="8" width="86" height="92" rx="8" fill="#0a100e" stroke="currentColor" stroke-width="1.4"/><path d="M7 24H93" stroke="currentColor" stroke-width="1.2" opacity=".6"/><circle cx="16" cy="16" r="2.8" fill="#ff5f57"/><circle cx="25" cy="16" r="2.8" fill="#febc2e"/><circle cx="34" cy="16" r="2.8" fill="#28c840"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5"><path d="M35 46 21 58 35 70M65 46 79 58 65 70" stroke="#46e58b"/><path d="M56 41 44 75" stroke="#ff7ad9"/></g><path d="M16 90H26" stroke="#46e58b" stroke-width="3" opacity=".9"/><path d="M31 90H52M57 90H72" stroke="currentColor" stroke-width="3" opacity=".35"/>`;
+
 const MOTIFS = {
+  quilt: { neg: PATCH, zero: BUTTON, low: SPOOL, mid: SCISSORS, high: PINCUSHION },
+  code: { neg: PASSED, zero: BRACES, low: DUCK, mid: COFFEE, high: BUG },
   matilda: { neg: PINK_BLOOM, zero: GUMNUT, low: GUM_LEAVES, mid: `<g transform="translate(1 9) scale(.38)">${KOALA_FACE}</g>`, high: CAMPFIRE },
   footy: { neg: CUP, zero: WHISTLE, low: RED_BALL, mid: BOOT, high: FLAGS },
   gridiron: { neg: HELMET, zero: WHISTLE, low: PIGSKIN, mid: GOALPOST, high: PENALTY },
@@ -104,7 +124,7 @@ export function emblem(id) {
   const art = {
     forest: `<g transform="translate(40 4) scale(1)">${LEAF}</g><g transform="translate(80 4) scale(-1 1)">${LEAF}</g>`,
     castle: crown(60, 24, .8),
-    matilda: `<g transform="translate(40 1)">${PINK_BLOOM}</g>`,
+    matilda: `<g transform="translate(40 1)">${PINK_BLOOM}</g>`, quilt: `<g transform="translate(40 1)">${SPOOL}</g>`, code: `<g transform="translate(40 1)">${DUCK}</g>`,
     footy: `<g transform="translate(40 1)">${BADGE}</g>`, gridiron: `<g transform="translate(40 1)">${HELMET}</g>`,
     snow: flake(60, 22, 17, 2.4),
     space: `<g transform="rotate(40 60 21) translate(40 1)">${ROCKET}</g>`,
@@ -273,8 +293,49 @@ const bush = () => {
     <g transform="translate(753 730) scale(.92)">${KOOKABURRA}</g>`;
 };
 
+// A quilt on the wall above a sewing table
+const quilting = () => {
+  const C = ['#b8495c', '#2f7f7a', '#d79a3a', '#f0dfc0', '#4a6d94', '#8a5a78'], pick = n => C[(n % 6 + 6) % 6], q = 160;
+  const kinds = [
+    (a, b) => range(4).map(i => `<g transform="rotate(${i * 90} 80 80)"><path fill="${a}" d="M80 80 48 48 80 14Z"/><path fill="${b}" d="M80 80 112 48 80 14Z"/><path fill="${a}" d="M8 8H46V46H8Z" opacity=".55"/></g>`).join(''), // star
+    (a, b) => range(4).map(i => `<g transform="rotate(${i * 90} 80 80)"><path fill="${i % 2 ? b : a}" d="M80 80V12L146 12Z"/></g>`).join(''), // pinwheel
+    (a, b) => range(3).map(i => `<path fill="${i % 2 ? b : a}" d="M12 ${54 + i * 46} 80 ${14 + i * 46} 148 ${54 + i * 46}Z"/>`).join(''), // flying geese
+    (a, b) => `<path fill="${a}" d="M80 136Q24 98 28 62 34 34 60 38 74 42 80 56 86 42 100 38 126 34 132 62 136 98 80 136Z"/><path d="M80 122Q38 92 41 64 46 48 60 51 74 56 80 74 86 56 100 51 114 48 119 64 122 92 80 122Z" fill="none" stroke="#fff3e0" stroke-width="3" stroke-dasharray="8 6"/>`, // heart
+    (a, b) => range(9).map(i => `<path fill="${i % 2 ? a : b}" d="M${11 + i % 3 * 46} ${11 + (i / 3 | 0) * 46}h46v46h-46z"/>`).join('')]; // nine patch
+  const block = (c, r) => { const n = c * 2 + r * 3, bg = (c + r) % 2 ? '#efe0c4' : pick(n + 1), a = pick(n), b = pick(n + 2), safe = x => (x === bg || (bg === '#efe0c4' && x === '#f0dfc0') ? '#6d4a3a' : x); return `<g transform="translate(${c * q} ${r * q - 10})"><path fill="${bg}" d="M0 0H160V160H0Z"/>${kinds[(c * 3 + r * 2) % 5](safe(a), safe(b))}<path d="M5 5H155V155H5Z" fill="none" stroke="#fff6e4" stroke-width="2.5" stroke-dasharray="9 7" opacity=".75"/></g>`; };
+  const reel = (x, y, s, c, d) => `<g transform="translate(${x} ${y}) scale(${s})">${spool(c, d)}</g>`;
+  const folded = [['#b8495c', 0], ['#efe0c4', 8], ['#2f7f7a', -6], ['#d79a3a', 5], ['#4a6d94', -3]];
+  return `<defs>${grad('a', [[0, '#8a5636'], [1, '#5a3320']])}${grad('t', [[0, '#2a1610', .62], [.4, '#2a1610', .46], [1, '#2a1610', .4]])}${grad('m', [[0, '#48b5ac'], [1, '#24706b']])}${glow('g', '#ffe3a8')}</defs>
+    ${range(10).map(c => range(4).map(r => block(c, r)).join('')).join('')}<path fill="url(#t)" d="M0 0H1600V640H0Z"/><path fill="#7a3546" d="M0 612H1600V640H0Z"/><path d="M0 626H1600" stroke="#fff6e4" stroke-width="2.5" stroke-dasharray="10 8" opacity=".6"/>
+    <path fill="#000" opacity=".25" d="M0 640H1600V664H0Z"/><path fill="url(#a)" d="M0 654H1600V900H0Z"/><path fill="#a86c44" d="M0 654H1600V663H0Z"/><path d="M0 716Q400 704 800 718T1600 710M0 790Q500 804 900 788T1600 796M0 860Q300 850 760 864T1600 856" stroke="#3f2114" stroke-width="3" fill="none" opacity=".35"/>
+    <g transform="translate(110 838)">${folded.map(([c, x], i) => `<g transform="translate(${x} ${-i * 34})"><path fill="${c}" d="M0-32H216Q230-32 230-16T216 0H0Q-8-16 0-32Z"/><path d="M4-16H214" stroke="#000" stroke-width="2.5" opacity=".18"/><path d="M8-26H210" stroke="#fff6e4" stroke-width="2" stroke-dasharray="7 6" opacity=".6"/></g>`).join('')}</g><ellipse cx="226" cy="842" rx="140" ry="10" fill="#000" opacity=".25"/>
+    <g transform="translate(176 590) scale(2.2)">${PINCUSHION}</g>${reel(372, 756, 2.2, '#e0566a', '#a93348')}${reel(446, 772, 1.8, '#48bab2', '#23766f')}
+    <ellipse cx="1300" cy="842" rx="205" ry="13" fill="#000" opacity=".28"/><g transform="translate(1118 615) scale(.92)">
+      <path fill="#7a4a2c" d="M0 214H400Q410 214 410 226V242H-10V226Q-10 214 0 214Z"/><path fill="#94603c" d="M-10 226H410V231H-10Z"/>
+      <path fill="url(#m)" d="M36 214V196H262V96H112Q104 96 104 106V128H60V84Q60 40 104 40H318Q352 40 352 74V214Z"/><path fill="#1b5a55" opacity=".5" d="M318 40Q352 40 352 74V214H322Z"/>
+      <path d="M70 58Q82 50 104 50H300" stroke="#c9fff6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/><path fill="#dfe6ee" d="M74 128H90V166H74Z"/><path d="M82 166V196" stroke="#dfe6ee" stroke-width="4"/><path fill="#aab4bf" d="M66 188H98V196H66Z"/>
+      <circle cx="366" cy="92" r="32" fill="#c98f55"/><circle cx="366" cy="92" r="20" fill="#94603c"/><circle cx="366" cy="92" r="6" fill="#f0dfc0"/><g transform="translate(196 -2) scale(1.15)">${spool('#e8a93c', '#b97a1c')}</g><path d="M219 12Q150 6 100 40L84 132" stroke="#ffd98a" stroke-width="2.5" fill="none"/>
+      <g transform="translate(168 48) scale(.95)">${PATCH}</g><path fill="#efe0c4" d="M-60 196H196V210H-60Z"/><path fill="#b8495c" d="M-60 196H-10V210H-60ZM40 196H90V210H40ZM140 196H196V210H140Z"/><path d="M-60 203H78" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/></g>
+    <ellipse cx="800" cy="862" rx="66" ry="10" fill="#000" opacity=".3"/><g transform="translate(750 762) scale(2.5)">${PINCUSHION}</g>`;
+};
+// A late night at the keyboard: an editor, a terminal, and a rubber duck to explain the bug to
+const coding = () => {
+  const K = '#ff7ad9', F = '#6cb6ff', V = '#e6edf3', N = '#ffb454', G = '#46e58b', D = '#6e8a7c';
+  const win = (x, y, w, h, title, lines, size = 21) => `<g transform="translate(${x} ${y})"><rect x="6" y="10" width="${w}" height="${h}" rx="14" fill="#000" opacity=".4"/><rect width="${w}" height="${h}" rx="14" fill="#0e1613" stroke="#2f5a45" stroke-width="2"/><path fill="#18251f" d="M14 1H${w - 14}Q${w - 1} 1 ${w - 1} 14V38H1V14Q1 1 14 1Z"/><circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="43" cy="20" r="6.5" fill="#febc2e"/><circle cx="64" cy="20" r="6.5" fill="#28c840"/><text x="${w / 2}" y="26" text-anchor="middle" font-family="monospace" font-size="16" fill="${D}">${title}</text>
+    ${lines.map((l, i) => `<text x="22" y="${72 + i * size * 1.5}" font-family="monospace" font-size="${size}" xml:space="preserve">${l.map(([t, c]) => `<tspan fill="${c}">${t}</tspan>`).join('')}</text>`).join('')}</g>`;
+  const widths = [90, 150, 60, 120, 200, 80, 110], tones = [K, F, V, N, G, D];
+  const faint = range(24).filter(r => r !== 1).map(r => { let x = 40 + r * 7 % 4 * 44; return range(11).map(i => { const w = widths[(r * 3 + i * 5) % 7], out = `<rect x="${x}" y="${20 + r * 34}" width="${w}" height="9" rx="4.5" fill="${tones[(r * 5 + i * 7) % 6]}"/>`; x += w + 18 + (r * i) % 3 * 40; return x < 1640 ? out : ''; }).join(''); }).join('');
+  return `<defs>${grad('a', [[0, '#050a08'], [.6, '#0b1713'], [1, '#12271f']])}${grad('d', [[0, '#26352f'], [1, '#111a16']])}${glow('g', '#46e58b')}</defs>${fill('a')}<g opacity=".14">${faint}</g>
+    <circle cx="260" cy="380" r="420" fill="url(#g)" opacity=".22"/><circle cx="1340" cy="640" r="380" fill="url(#g)" opacity=".2"/><path fill="url(#d)" d="M0 744H1600V900H0Z"/><path d="M0 745H1600" stroke="#46e58b" stroke-width="3" opacity=".5"/>
+    ${win(100, 190, 412, 392, 'twelve.js', [[['function ', K], ['turn', F], ['() {', V]], [['  let ', K], ['tile = ', V], ['draw', F], ['();', V]], [['  // wishful thinking', D]], [['  if ', K], ['(tile &lt;= ', V], ['4', N], [')', V]], [['    keep', F], ['(tile);', V]], [['  else', K]], [['    discard', F], ['(tile);', V]], [['  return ', K], ["'your go'", G], [';', V]], [['}', V]]])}
+    <path fill="#1c2a24" d="M236 582H316L330 742H222Z"/><path fill="#26382f" d="M176 738H376Q388 738 388 752H164Q164 738 176 738Z"/>
+    ${win(1106, 660, 392, 176, 'terminal', [[['$ ', G], ['npm test', V]], [['✓ ', G], ['12 of 12 passed', V]], [['$ ', G], ['▮', G]]], 22)}
+    <g transform="translate(440 716) scale(2.4)">${COFFEE}</g>
+    <g transform="translate(108 794) scale(.82)"><path fill="#0a100d" d="M8 0H372L392 74H-12Z"/><path fill="#1b2a23" d="M8-6H372L390 64H-10Z"/>${range(4).map(r => range(12 - r % 2).map(i => `<rect x="${18 + i * 29 + r % 2 * 12}" y="${r * 15}" width="23" height="10" rx="3" fill="${(r * 7 + i * 5) % 13 === 0 ? G : (r + i * 3) % 11 === 0 ? K : '#3b5549'}"/>`).join('')).join('')}</g>
+    <ellipse cx="800" cy="866" rx="66" ry="10" fill="#000" opacity=".4"/><g transform="translate(850 764) scale(-2.6 2.6)">${DUCK}</g>`;
+};
 const SCENES = {
-  matilda: bush,
+  matilda: bush, quilt: quilting, code: coding,
   footy: ground,
   gridiron,
   space: () => {
@@ -365,6 +426,7 @@ const BITS = {
   snow: () => snowfall(40), christmas: () => snowfall(34), sea: () => bubbles(34),
   matilda: () => glint(14, i => [1240 + spot(i, 29, 130), 600 + spot(i, 31, 180)], 2.5, '#ffc25a', .6),
   space: () => glint(25, i => [spot(i * 6, 5, 1600), spot(i * 6, 9, 760)], 2, '#fff', 2.2),
+  code: () => glint(24, i => [spot(i, 17, 1600), 40 + spot(i, 23, 660)], 2.4, '#46e58b', .5),
   forest: () => glint(26, i => [spot(i, 29, 1600), 150 + spot(i, 31, 650)], 3, '#f1ffab', .7),
 };
 export const bits = id => BITS[id]?.() || '';

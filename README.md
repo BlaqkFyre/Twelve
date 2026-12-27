@@ -32,9 +32,9 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
 | `js/stats.js` | Match history, statistics, highlights, export |
 | `js/app.js` | Screens, taps and animation |
-| `js/themes.js`, `css/themes.css` | The twelve looks |
+| `js/themes.js`, `css/themes.css` | The fourteen looks |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
-| `js/sounds/` | The touchdown call and the "Oh no!". Voices: Kokoro text-to-speech (Apache 2.0). Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics on Freesound (CC0) |
+| `js/sounds/` | The touchdown call, the "Oh no!" and "It works on my machine!". Voices: Kokoro text-to-speech (Apache 2.0). Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics on Freesound (CC0) |
 
 ## Fairness
 - The 150 cards are shuffled in full before each round (Fisher-Yates, using the browser's cryptographic random numbers), dealt alternately, and the order never changes afterwards.

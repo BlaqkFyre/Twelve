@@ -1,4 +1,4 @@
-// Small sounds made on the spot, so the only audio files to load are two short voices.
+// Small sounds made on the spot, so the only audio files to load are a few short voices.
 import { randomInt } from './engine.js';
 
 let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
@@ -229,8 +229,8 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
   level.gain.linearRampToValueAtTime(0, t + .05);
   [voice, wob].forEach(o => { o.start(start); o.stop(start + total + .06); });
 }
-// The two recorded voices. They load with the first sound played, and each has a stand-in in case it hasn't arrived.
-const clips = {};
+// The recorded voices. They load with the first sound played, and each has a stand-in in case it hasn't arrived.
+const clips = {}, VOICED = { gridiron: 'touchdown', code: 'itworks' };
 async function load(name) {
   if (clips[name]) return;
   clips[name] = 'loading';
@@ -308,15 +308,42 @@ const snowballs = () => {
   [0, .2, .4].forEach((at, i) => { brush(at, .1, 900, 2600, .22); brush(at + .1, .09, 1500 - i * 200, 450, .75); tone(150, at + .1, .09, { gain: .28, to: 60 }); });
   [3136, 2637, 2349, 2093, 1568, 2093].forEach((f, i) => { tone(f, .64 + i * .075, .5, { gain: .065 }); tone(f * 2.76, .64 + i * .075, .12, { gain: .02 }); });
 };
+// Patchwork: a sewing machine getting going, scissors through cloth, and a music box. Clearing pulls a zip.
+const stitch = (at, gain = .3) => { brush(at, .022, 2600, 1500, gain); tone(140, at, .04, { type: 'triangle', gain: gain * .8, to: 85 }); tone(1900, at + .018, .02, { gain: gain * .12 }); };
+const treadle = () => { let at = 0; for (let i = 0; i < 17; i++) { stitch(at, .2 + i % 2 * .12); at += Math.max(.045, .13 - i * .009); } synth(98, 0, at, { gain: .04, to: 196, open: 4 }); ding(at + .08); };
+const snip = at => { brush(at, .07, 2800, 6200, .4); brush(at + .075, .025, 5200, 2600, .6); tone(3100, at + .078, .09, { gain: .05 }); };
+const snipSnip = () => { snip(0); snip(.2); snip(.34); brush(.56, .34, 700, 2600, .5); [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => brush(.57 + i * .04, .02, 1800 + i * 250, 1200, .3)); pluck(784, .98, .13); pluck(1175, 1.08, .13); };
+const music = (f, at, gain = .12) => { tone(f, at, .7, { gain }); tone(f * 3.01, at, .16, { gain: gain * .22 }); tone(f * 5.4, at, .05, { gain: gain * .12 }); };
+const musicBox = () => { [[1047, 0], [1319, .14], [1568, .28], [1397, .42], [1175, .56], [1319, .7], [2093, .91]].forEach(([f, at]) => music(f, at)); [[523, 0], [587, .42], [523, .91]].forEach(([f, at]) => music(f, at, .09)); };
+const zipUp = () => {
+  for (let i = 0; i < 30; i++) brush(i * .015, .016, 1300 + i * 130, 1000 + i * 120, .2 + i * .012);
+  tone(300, 0, .46, { type: 'sawtooth', gain: .05, to: 1500 }); stitch(.5, .5);
+  [523, 659, 784, 1047].forEach(f => music(f, .58, .08)); [659, 784, 1047, 1319].forEach(f => music(f, .8, .09)); [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, .94 + i * .07, .35, { gain: .045 }));
+};
+
+// Code: a burst of typing, an old modem, and the build passing. Clearing announces that it works, on this machine at least.
+const key = (at, gain = .28) => { brush(at, .018, 3400 + at * 9000 % 1400, 2200, gain); tone(220 + at * 7000 % 90, at, .03, { type: 'triangle', gain: gain * .4, to: 130 }); };
+const enter = at => { key(at, .5); tone(120, at, .08, { gain: .3, to: 70 }); };
+const chip8 = (notes, at, step, gain = .05) => notes.forEach((f, i) => tone(f, at + i * step, step * 1.5, { type: 'square', gain }));
+const typing = () => { [0, .07, .13, .21, .26, .35, .4, .46, .55, .6, .66].forEach((at, i) => key(at, .42 + i % 3 * .1)); enter(.8); chip8([1319, 1976], .94, .09, .08); };
+const modem = () => { [[697, 0], [852, .09], [770, .18]].forEach(([f, at]) => { tone(f, at, .08, { gain: .17 }); tone(f * 1.75, at, .08, { gain: .14 }); }); tone(2100, .32, .26, { gain: .17 }); tone(1300, .56, .2, { type: 'triangle', gain: .20, to: 2250 }); brush(.72, .32, 1800, 2600, .6); [0, 1, 2, 3, 4, 5].forEach(i => tone(i % 2 ? 1200 : 2200, .72 + i * .05, .05, { type: 'square', gain: .06 })); tone(1760, 1.08, .3, { gain: .17 }); };
+const buildPassed = () => { [0, .1, .2, .3].forEach((at, i) => tone(440 + i * 40, at, .05, { type: 'square', gain: .09 })); chip8([523, 659, 784, 1047, 784, 1047], .44, .075, .1); [262, 392, 523].forEach(f => tone(f, .9, .5, { type: 'triangle', gain: .14 })); };
+const itWorks = () => {
+  [0, .05, .09, .14, .19, .23].forEach(at => key(at, .3)); enter(.32); chip8([784, 1047, 1319, 1568], .42, .06, .045);
+  if (!clip('itworks', .5, .8)) { chip8([1047, 1319, 1568, 2093, 1568, 2093], .7, .09, .055); [262, 392, 523].forEach(f => tone(f, 1.24, .5, { type: 'triangle', gain: .08 })); }
+};
+
 export const CLEAR = {
   refined: cheers, hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
-  matilda: cooee, forest: enchanted, castle: hurrah, snow: snowballs, christmas: hoHoHo,
+  quilt: zipUp, code: itWorks, matilda: cooee, forest: enchanted, castle: hurrah, snow: snowballs, christmas: hoHoHo,
 };
 
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
   matilda: [waltzing, kookaburra, magpie],
+  quilt: [treadle, snipSnip, musicBox],
+  code: [typing, modem, buildPassed],
   footy: [goal, ballUp, cheerSquad],
   gridiron: [marchingBand, snap, defence],
   contemporary: [neonDrive, neonDrop, neonArcade],
@@ -340,7 +367,7 @@ const SOUNDS = {
   flip: () => tone(520, 0, .09, { type: 'triangle', to: 880 }),
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
-  column: theme => { quietUntil = performance.now() + (theme === 'gridiron' ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
+  column: theme => { quietUntil = performance.now() + (VOICED[theme] ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
   ohno: () => { quietUntil = performance.now() + 1900; ohNo(); },
   turn: turnTune,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
@@ -350,5 +377,5 @@ export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); load('ohno'); if (theme === 'gridiron') load('touchdown'); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); load('ohno'); if (VOICED[theme]) load(VOICED[theme]); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
