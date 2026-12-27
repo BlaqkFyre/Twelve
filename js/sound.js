@@ -231,7 +231,7 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 }
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
-  gridiron: ['touchdown'], code: ['itworks'], space: ['houston'], castle: ['huzzah'], christmas: ['hoho'],
+  gridiron: ['touchdown'], code: ['itworks'], castle: ['huzzah'], christmas: ['hoho'],
   quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
 };
 async function load(name) {
@@ -353,8 +353,12 @@ export const OHNO = {
   hybrid: mishap(at => { brush(at, .6, 5200, 2600, .3); [0, .09, .16, .27, .35, .47].forEach(late => brush(at + late, .02, 4200, 3000, .35)); tone(520, at + .72, .1, { type: 'triangle', gain: .3, to: 130 }); tone(300, at + .9, .3, { gain: .1, to: 170 }); }),
   // the power goes out
   contemporary: mishap(at => { [440, 554, 659].forEach(f => synth(f, at, .95, { gain: .06, to: f / 8, open: 7 })); kick(at + .92, .4); brush(at + .9, .06, 1200, 400, .4); }),
-  // "Houston, we have a problem", then the line drops
-  space: () => { const said = clip('houston', .16, .7); brush(0, .1, 2200, 2600, .3); if (!said) { [0, .3, .6].forEach(at => { tone(880, at + .1, .14, { type: 'square', gain: .07 }); tone(660, at + .25, .14, { type: 'square', gain: .07 }); }); } brush(1.66, .1, 2600, 1800, .35); tone(1240, 1.76, .16, { gain: .13 }); },
+  // radio crackle, the cabin alarm, and the line drops out
+  space: mishap(at => {
+    brush(at, .16, 2200, 2700, .4); [.03, .07, .12].forEach(late => brush(at + late, .02, 3800, 2400, .5));
+    [0, 1, 2].forEach(i => { tone(880, at + .2 + i * .28, .15, { type: 'square', gain: .09 }); tone(622, at + .34 + i * .28, .15, { type: 'square', gain: .09 }); });
+    brush(at + 1.06, .26, 2700, 1500, .45); [1.1, 1.16, 1.21, 1.29].forEach(late => brush(at + late, .02, 3600, 2200, .5)); tone(1240, at + 1.36, .14, { gain: .13 });
+  }),
   // a ship's hull groaning on its way down, trailing bubbles
   sea: mishap(at => { tone(262, at, .95, { type: 'triangle', gain: .2, to: 82 }); tone(196, at + .05, .95, { gain: .16, to: 65 }); [900, 780, 660, 560, 470, 390].forEach((f, i) => bubble(f, at + .12 + i * .14, .08)); }),
   // hits the post! And everyone groans
