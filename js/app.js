@@ -33,11 +33,11 @@ function toast(text) {
   (($('dialog[open]:last-of-type')) || document.body).append(t); // stay above an open dialog
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('on'); document.body.append(t); }, 3200);
 }
-function dialog(html, { cls = '', locked = false, title = '' } = {}) {
+function dialog(html, { cls = '', locked = false, title = '', bare = false } = {}) { // bare: the title is only read out, not shown
   const d = document.createElement('dialog');
   d.className = cls;
   if (title) d.setAttribute('aria-label', title);
-  d.innerHTML = cls === 'full' ? html : `<div class="panel">${title ? `<div class="dlg-head"><h2>${esc(title)}</h2>${locked ? '' : `<button class="round-btn" data-act="close" aria-label="Close">${I.close}</button>`}</div>` : ''}${html}</div>`;
+  d.innerHTML = cls === 'full' ? html : `<div class="panel">${title && !bare ? `<div class="dlg-head"><h2>${esc(title)}</h2>${locked ? '' : `<button class="round-btn" data-act="close" aria-label="Close">${I.close}</button>`}</div>` : ''}${html}</div>`;
   if (locked) d.addEventListener('cancel', e => e.preventDefault());
   else d.addEventListener('click', e => { if (e.target === d) d.close(); });
   // Browsers can report a close late, so tidy up straight away; the listener covers the Escape key.
@@ -439,17 +439,32 @@ function resultSide(v, r, p) {
 const doubleNote = (players, r) => (r.doubled ? `<p class="note">${esc(players[r.ender].name)} ended the round without the lowest score outright, so ${num(r.raw[r.ender])} is doubled to ${num(r.scores[r.ender])}.</p>` : '');
 const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${esc(players[p].name)}<b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
 
+// The round end uses the same table as the one above the board: names, a big row, a smaller row. The winner's name is lit up.
+function scoreCard(players, winner, big, small, [l, r]) {
+  const row = (cls, [label, values]) => `<span class="${cls}"><b class="num">${num(values[l])}</b><span>${label}</span><b class="num">${num(values[r])}</b></span>`;
+  const name = p => `<span class="name c${p}${winner === p ? ' on' : ''}"><span>${esc(players[p].name)}</span></span>`;
+  return `<div class="score-card"><div class="names">${name(l)}<span></span>${name(r)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${r + 1})">${row('round', big)}${row('total', small)}</div></div>`;
+}
+const lower = ([a, b]) => (a === b ? -1 : a < b ? 0 : 1);
+const boardsHTML = (v, r, order) => `<div class="boards">${order.map(p => `<div class="c${p}"><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}</div>`).join('')}</div>
+  ${r.doubled ? `<ul class="hl"><li>${I.double}<div><b>${num(r.raw[r.ender])} doubled to ${num(r.scores[r.ender])}</b><span>${esc(v.players[r.ender].name)} ended the round without the lowest score outright.</span></div></li></ul>` : ''}`;
+const resultHead = (label, title, note) => `<header class="result">${emblem(prefs.theme)}<p class="over">${label}</p><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</header>`;
+const points = n => `${num(n)} ${n === 1 ? 'point' : 'points'}`;
+
 function showResults(v) {
   const key = `${v.id}/${v.round}`;
   if (resultsFor === key) return;
   resultsFor = key;
   document.querySelectorAll('dialog').forEach(d => d.close());
+  $('#toast').classList.remove('on');
   const r = v.rounds.at(-1), over = v.phase === 'gameEnd';
   const boards = `<div class="boards">${resultSide(v, r, 0)}${resultSide(v, r, 1)}</div>${doubleNote(v.players, r)}`;
   if (!over) {
     play$('round');
-    const best = r.scores[0] === r.scores[1] ? 'Round tied' : `${v.players[r.scores[0] < r.scores[1] ? 0 : 1].name} wins round ${v.round}`;
-    const d = dialog(`${boards}<div><h2>Total so far</h2>${bigScore(v.players, v.totals)}</div><button class="btn main" data-next autofocus>Next round</button>`, { locked: true, title: best });
+    const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1], gap = Math.abs(v.totals[0] - v.totals[1]);
+    const best = lower(r.scores), lead = lower(v.totals), title = best < 0 ? 'Round tied' : `${v.players[best].name} wins the round`;
+    const d = dialog(`${resultHead(`Round ${v.round}`, title, lead < 0 ? 'The match is level' : `${v.players[lead].name} leads the match by ${points(gap)}`)}
+      ${scoreCard(v.players, best, ['Round score', r.scores], ['Match total', v.totals], order)}${boardsHTML(v, r, order)}<button class="btn main" data-next autofocus>Next round</button>`, { cls: 'results', locked: true, title: `Round ${v.round}: ${title}`, bare: true });
     $('[data-next]', d).onclick = () => { d.close(); nextRound(v); };
     return;
   }
