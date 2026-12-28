@@ -65,6 +65,14 @@ BACKS.space = `<rect x="7" y="7" width="86" height="94" rx="9" fill="none" strok
 BACKS.sea = corners + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 78H57L60 71Q82 58 78 41 73 37 68 39 65 27 57 29 50 20 43 29 35 27 32 39 27 37 22 41 18 58 40 71Z"/><path d="M50 70V31M45.5 70 33 41M54.5 70 67 41M41.5 69 24 47M58.5 69 76 47"/><path d="M26 89q6-5 12 0t12 0 12 0 12 0" opacity=".7"/></g>';
 BACKS.hybrid = BACKS.refined;
 BACKS.christmas = BACKS.snow;
+// "Surprise me" deals the looks out like tiles: every one turns up once before any repeats. The order comes from
+// the match's id, so it survives a reload, and two phones that both use it see the same look without sharing anything.
+export function lookFor(match, round) {
+  const ids = THEMES.map(t => t.id); let n = 2166136261;
+  for (const ch of String(match)) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+  for (let i = ids.length - 1; i > 0; i--) { n = Math.imul(n ^ (n >>> 15), 2246822519) + 3266489917 | 0; const j = ((n ^ (n >>> 13)) >>> 0) % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids[(round - 1) % ids.length];
+}
 export const backArt = id => `<svg viewBox="0 0 100 108" preserveAspectRatio="none" aria-hidden="true">${BACKS[id]}</svg>`;
 
 const PINE = '<path fill="#2f6b57" d="M20 3 29 15H25L33 26H7L15 15H11Z"/><path fill="#6b4a2c" d="M18 26h4v6h-4z"/>';

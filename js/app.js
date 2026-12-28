@@ -1,7 +1,7 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
-import { THEMES, scene, bits, backArt, motif, emblem } from './themes.js';
+import { THEMES, lookFor, scene, bits, backArt, motif, emblem } from './themes.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
 import { esc, num, wait, readJSON, writeJSON } from './util.js';
@@ -23,6 +23,7 @@ const I = {
   draw: icon('<rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/>'), take: icon('<path d="M12 3v11M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
   drop: icon('<path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'), undo: icon('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
   up: icon('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'), close2: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), star: icon('<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.3 9z"/>'),
+  dice: icon('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
   double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
 };
 
@@ -89,6 +90,12 @@ function applyPrefs() {
     useBack(prefs.theme);
   }
   $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
+}
+// With "Surprise me" on, each round gets its own look. Reopening a round keeps the one it had.
+function dress(v) {
+  const id = prefs.random && lookFor(v.id, v.round);
+  if (!id || id === prefs.theme) return;
+  prefs.theme = id; savePrefs(); toast(`This round: ${THEMES.find(t => t.id === id).name}`);
 }
 const savePrefs = () => { writeJSON(PREFS_KEY, prefs); applyPrefs(); };
 
@@ -178,6 +185,7 @@ function startShared(state) {
 }
 
 function drawGame(v) {
+  dress(v);
   const them = 1 - game.persp;
   const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
   show('game', `<section class="game" aria-label="Game table">
@@ -601,8 +609,8 @@ const RULES = `<div class="rules">
 
 function settingsHTML() {
   const sw = (k, label, note) => `<label class="switch"><span>${label}${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
-  return `<div class="themes">${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" title="${t.note}" aria-pressed="${prefs.theme === t.id}"><span class="mini"><span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span></span>${t.name}</button>`).join('')}</div>
-    <div>${sw('sound', 'Sound')}${sw('pass', 'Pass screen between turns', 'When sharing one device')}${sw('calm', 'Reduce motion')}</div>`;
+  return `<div class="themes"><button class="surprise" data-act="theme" aria-pressed="${!!prefs.random}">${I.dice}<span>Surprise me <small>· a new look each round</small></span></button>${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" title="${t.note}" aria-pressed="${!prefs.random && prefs.theme === t.id}"><span class="mini"><span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span></span>${t.name}</button>`).join('')}</div>
+    <div class="switches">${sw('sound', 'Sound')}${sw('calm', 'Reduce motion')}${sw('pass', 'Pass screen between turns', 'When sharing one device')}</div>`;
 }
 
 /* ---------- Taps and typing ---------- */
@@ -635,7 +643,11 @@ const ACTIONS = {
   putBack: () => move('putBack'),
   tile: el => { const v = viewNow(), i = +el.dataset.i; if (canTap(v, i)) move(v.phase === 'held' ? 'place' : 'flip', i); },
   theme: el => {
-    prefs.theme = el.dataset.id; savePrefs();
+    prefs.random = !el.dataset.id;
+    if (!prefs.random) prefs.theme = el.dataset.id;
+    else if (page === 'game') { const v = viewNow(); prefs.theme = lookFor(v.id, v.round); }
+    else { const others = THEMES.filter(t => t.id !== prefs.theme); prefs.theme = others[Math.floor(Math.random() * others.length)].id; }
+    savePrefs();
     el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
     if (page === 'game') drawGame(viewNow());
     else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; }

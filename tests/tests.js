@@ -2,7 +2,7 @@
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
-import { THEMES, scene, backArt, motif, emblem } from '../js/themes.js';
+import { THEMES, lookFor, scene, backArt, motif, emblem } from '../js/themes.js';
 import { TURN, CLEAR, OHNO } from '../js/sound.js';
 
 const tests = [];
@@ -309,6 +309,15 @@ test('scenery and tile backs are complete pictures the browser can load', () => 
     same(open.length, 0, `${id} has an open shape`); same(svg.split('<').length, svg.match(/<\/?[a-zA-Z]+(?:\s+[\w:-]+="[^"<]*")*\s*\/?>/g).length + 1, `${id} has a mistake in a shape`);
     ok(!/var\(|class=|&(?!amp;|lt;|#)/.test(svg), `${id} relies on the page`);
   }
+});
+test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {
+  for (const id of ['m1', 'abc123', createMatch([{ name: 'A' }, { name: 'B' }]).id]) {
+    const looks = THEMES.map((_, i) => lookFor(id, i + 1));
+    same(new Set(looks).size, THEMES.length, 'looks before one repeats'); same(looks.every((x, i) => x === lookFor(id, i + 1)), true, 'the same order every time');
+    ok(lookFor(id, THEMES.length + 1) !== looks.at(-1), 'no look twice in a row');
+  }
+  const first = {}; for (let i = 0; i < 1600; i++) { const x = lookFor(`match-${i}`, 1); first[x] = (first[x] || 0) + 1; }
+  same(Object.keys(first).length, THEMES.length, 'every look can come first'); ok(Object.values(first).every(n => n > 50 && n < 160), 'none is favoured');
 });
 test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
