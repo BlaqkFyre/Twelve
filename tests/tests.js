@@ -1,7 +1,7 @@
 // Runs in a browser (tests/index.html) and in Node (tests/run.mjs, used by GitHub Actions).
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
-import { createRoom, joinRoom, playInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
+import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem } from '../js/themes.js';
 import { TURN, CLEAR, OHNO } from '../js/sound.js';
 
@@ -402,6 +402,20 @@ test('two phones: join, take turns, and no third player', async () => {
   err = null; try { await playInRoom(wrong, code, { type: 'draw' }); } catch (e) { err = e; } ok(err instanceof RuleError, 'played out of turn');
   await playInRoom(right, code, { type: 'draw' }); same(JSON.parse(seen.state).phase, 'held');
   stop();
+});
+test('two phones: the hurry-up clock reaches the player whose turn it is, and changes nothing else', async () => {
+  const net = memoryTransport(), h = net.as('host'), g = net.as('guest');
+  const code = await createRoom(h, PLAYERS[0]); await joinRoom(g, code, PLAYERS[1]);
+  const read = async () => { const d = await h.get(code); return { d, s: JSON.parse(d.state) }; };
+  const fields = Object.keys((await read()).d).sort().join();
+  await nudgeInRoom(h, code); same((await read()).s.nudge, undefined, 'nobody’s turn yet');
+  for (const [p, i] of [[h, 0], [g, 0], [h, 1], [g, 1]]) await playInRoom(p, code, { type: 'flip', i });
+  const { s: before } = await read(), mover = before.turn === 0 ? h : g, waiter = before.turn === 0 ? g : h;
+  await nudgeInRoom(mover, code); same((await read()).s.nudge, undefined, 'can’t hurry yourself');
+  await nudgeInRoom(waiter, code); await nudgeInRoom(waiter, code);
+  const { d, s: { nudge, ...rest } } = await read();
+  same(nudge, { p: 1 - before.turn, n: 2 }); same(rest, before, 'the game is untouched'); same(Object.keys(d).sort().join(), fields, 'the shared record has the same fields');
+  await playInRoom(mover, code, { type: 'draw' }); const after = (await read()).s; same(after.phase, 'held', 'play carries on'); same(after.nudge.n, 2);
 });
 test('two phones: a rematch asked for by both starts only one new match', async () => {
   const net = memoryTransport(), h = net.as('host'), g = net.as('guest');

@@ -39,12 +39,13 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/sounds/` | Voices, sewing and café recordings (credits below) |
 
 ### Sound credits
-Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!", "Order up!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
+Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!", "Order up!", "Hurry up!", "Any day now!", "Tick tock!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
 - Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics
 - Sewing machine (410616) by tutenchwimse
 - Sewing Pin Through Fabric (456772) by WavJunction.com
 - Hand Crank Music Box, G5 (732943) by moodyfingers
 - coffeegrinder (56563) by guitarguy1985, CoffeeMachine (824112) by derjuli, steam wand (538894) by AGFX, Coffee_espresso machine (504961) by Andra4
+- Egg Timer, Ticking, Ringing (468081) and Bicycle Bell Ringing (431320) by Kinoton
 - Shop door bell (494565) by 775noise, pouring boiling water into large cup 1 (740116) by FOSSarts, Stirring Cup Of Coffee (848940) by IENBA, Tea cup set down (460242) by TheHiraHira, MugClinks (547489) by sidequesting, mugs-clinking (835819) by BogumilaMerc
 
 Some of the café clips came ready trimmed from the [timer-coffee](https://github.com/antonkarliner/timer-coffee) (MIT) and [wise-motion](https://github.com/WiseWong6/wise-motion) (Apache 2.0) projects.

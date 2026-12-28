@@ -460,6 +460,16 @@ function turnTune(theme) {
   lastTurn();
 }
 
+// The other player rang the hurry-up clock: a real egg timer speeds up, a bell rings, and somebody loses patience
+const HURRY = ['hurry-up', 'hurry-day', 'hurry-tick'];
+let lastHurry = null;
+function hurryUp() {
+  const choices = HURRY.filter(n => n !== lastHurry);
+  lastHurry = choices[randomInt(choices.length)];
+  if (clip(lastHurry, 0, .7)) return;
+  [0, .2, .37, .51, .63, .73, .82, .9].forEach(at => { brush(at, .02, 5200, 3600, .5); tone(1900, at, .03, { gain: .1 }); }); [1, 1.2].forEach(at => { bell(1760, at, .16); bell(2217, at + .06, .12); });
+}
+
 let quietUntil = 0; // when the clearing sound ends: the tunes below wait for it
 const WAITS = ['turn', 'round', 'win'];
 const SOUNDS = {
@@ -469,6 +479,7 @@ const SOUNDS = {
   column: theme => { quietUntil = performance.now() + (clips[VOICED[theme]?.[0]] ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
   ohno: theme => { quietUntil = performance.now() + 2000; (OHNO[theme] || mishap(sorryHorns))(); },
   turn: turnTune,
+  hurry: hurryUp,
   round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
   win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
 };
@@ -476,5 +487,5 @@ export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); VOICED[theme]?.forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); [...(VOICED[theme] || []), ...HURRY].forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
 }

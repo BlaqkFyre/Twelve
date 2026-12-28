@@ -36,6 +36,14 @@ export const playInRoom = (net, code, move) => net.update(code, d => {
   return { ...d, state: JSON.stringify(play(s, seatOf(d, net.uid), move)) };
 });
 
+// Ringing the hurry-up clock. It travels inside the saved position, so the shared record keeps the same fields,
+// and the position itself doesn't change. It only counts while the other player is the one to move.
+export const nudgeInRoom = (net, code) => net.update(code, d => {
+  const s = JSON.parse(d.state), p = seatOf(d, net.uid);
+  if (s.turn !== 1 - p || s.phase === 'roundEnd' || s.phase === 'gameEnd') return null;
+  return { ...d, state: JSON.stringify({ ...s, nudge: { p, n: (s.nudge?.n || 0) + 1 } }) };
+});
+
 export const rematchInRoom = (net, code, oldId) => net.update(code, d => {
   const s = JSON.parse(d.state);
   if (s.id !== oldId) return null;

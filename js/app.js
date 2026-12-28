@@ -1,6 +1,6 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
-import { connect, onlineReady, createRoom, joinRoom, playInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
+import { connect, onlineReady, createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
 import { THEMES, lookFor, scene, bits, backArt, motif, emblem } from './themes.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
@@ -23,6 +23,7 @@ const I = {
   draw: icon('<rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/>'), take: icon('<path d="M12 3v11M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
   drop: icon('<path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'), undo: icon('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
   up: icon('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'), close2: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), star: icon('<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.3 9z"/>'),
+  clock: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 33 6.5 37.5M30 33 33.5 37.5" stroke="#5b2b1a" stroke-width="3" stroke-linecap="round"/><path fill="#ffc94a" stroke="#7a3f12" stroke-width="1.3" d="M4.5 14A7 7 0 0 1 15 6.5ZM35.5 14A7 7 0 0 0 25 6.5Z"/><g class="hammer"><path d="M20 9V4" stroke="#7a3f12" stroke-width="2"/><circle cx="20" cy="3.5" r="2.2" fill="#7a3f12"/></g><circle cx="20" cy="23" r="14" fill="#e2474f"/><circle cx="20" cy="23" r="14" fill="none" stroke="#8f1f2c" stroke-width="1.3"/><circle cx="20" cy="23" r="10.5" fill="#fffaf0"/><path d="M20 14.5V16M20 30V31.5M11.5 23H13M27 23H28.5" stroke="#8a7a6a" stroke-width="1.4" stroke-linecap="round"/><path d="M20 23 24.5 25.5" stroke="#2b2030" stroke-width="2.2" stroke-linecap="round"/><path class="hand" d="M20 23V16" stroke="#e2474f" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="23" r="1.7" fill="#2b2030"/></svg>',
   dice: icon('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
   double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
 };
@@ -195,10 +196,12 @@ function drawGame(v) {
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
     <div class="deck"><div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
-      <div class="actions"></div></div>
+      <div class="actions"></div>${canNudge(v) ? `<button class="nudge" data-act="nudge" aria-label="Hurry ${esc(v.players[them].name)} up" hidden>${I.clock}</button>` : ''}</div>
     <aside class="opp panel"><h2></h2><div data-opp></div></aside></section>`);
   paint(v);
 }
+// A private joke: only Luke gets the hurry-up clock, and only when the other player has their own phone to hear it on
+const canNudge = v => game.mode === 'online' && v.players[game.seat].name.trim().toLowerCase() === 'luke';
 const nameTag = (v, p) => `<span class="name c${p}" data-name="${p}"><span>${esc(v.players[p].name)}</span></span>`;
 
 function canTap(v, i) {
@@ -287,9 +290,11 @@ function paint(v, grid = v.grids[game.persp]) {
   // Under each pile: its button while it's your move, otherwise its label
   const mv = (act, cls, ico, text, small = '', on = true) => `<button class="btn ${cls}" data-act="${act}" ${on ? '' : 'disabled'}>${ico}<span>${text}${small && `<small>${small}</small>`}</span></button>`;
   const label = (text, small = '') => `<span class="label">${text}${small && `<small>${small}</small>`}</span>`;
+  const clock = $('.nudge'), waiting = v.turn === them && ['turn', 'held', 'reveal'].includes(v.phase);
+  if (clock) clock.hidden = !waiting;
   const choose = mine && v.phase === 'turn', holding = mine && v.phase === 'held', left = `${v.drawCount} left`;
   $('.actions').innerHTML = (choose ? mv('draw', 'alt', I.draw, 'Draw', left, turn) : label('Draw pile', left))
-    + (v.held ? label(mine ? 'In your hand' : 'In hand') : '<span></span>')
+    + (v.held && !(clock && waiting) ? label(mine ? 'In your hand' : 'In hand') : '<span></span>')
     + (choose ? mv('take', 'main', I.take, `Take ${num(top)}`, 'Discard pile', turn)
       : holding && v.held.from === 'draw' ? mv('discardHeld', 'main', I.drop, `Discard ${num(v.held.v)}`)
       : holding ? mv('putBack', 'alt', I.undo, 'Put it back') : label('Discard pile'));
@@ -512,7 +517,7 @@ function watchRoom(net, code, seat) {
   leaveGame();
   const g = game = { mode: 'online', net, code, seat, persp: seat, state: null };
   writeJSON(ROOM_KEY, { code });
-  let last = null, version = -1;
+  let last = null, version = -1, rung = 0;
   g.receive = doc => {
     if (game !== g) return;
     if (!doc) { localStorage.removeItem(ROOM_KEY); home(); return toast('That game is no longer available.'); }
@@ -521,6 +526,9 @@ function watchRoom(net, code, seat) {
     if (!doc.state) { if (page !== 'lobby') lobby(code); return; }
     const s = JSON.parse(doc.state);
     const fresh = !last || last.id !== s.id || last.round !== s.round, inOrder = !fresh && s.seq === last.seq + 1;
+    const n = s.nudge?.n || 0;
+    if (last && n > rung && s.nudge.p !== seat && s.turn === seat) play$('hurry');
+    rung = n;
     const was = last; last = { id: s.id, seq: s.seq, round: s.round };
     queue = queue.then(async () => {
       if (game !== g) return;
@@ -636,6 +644,13 @@ const ACTIONS = {
       if (navigator.share) await navigator.share({ title: 'TWELVE', text, url });
       else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it into a message.'); }
     } catch (e) { if (e.name !== 'AbortError') dialog(`<p>Send this link:</p><p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(url)}</p>`, { title: 'Invite link' }); }
+  },
+  nudge: async el => {
+    if (el.matches('.ring, .rest')) return; // one ring at a time
+    const g = game;
+    el.classList.add('ring');
+    setTimeout(() => el.classList.replace('ring', 'rest'), 2400); setTimeout(() => el.classList.remove('rest'), 5000);
+    try { await nudgeInRoom(g.net, g.code); } catch (e) { if (game === g) problem(e); }
   },
   draw: () => myTurn(viewNow()) && move('draw'),
   take: () => myTurn(viewNow()) && move('take'),
