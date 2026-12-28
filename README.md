@@ -35,7 +35,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/themes.js`, `css/themes.css` | The sixteen looks, their tile shapes, and the order "Surprise me" uses them in |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 | `IDEAS.md` | Ideas parked for later, such as an adventure mode |
-| `css/fonts/` | Pixcellent and Brewtiful numerals, from Jersey 10 and Lobster (SIL Open Font License) |
+| `css/fonts/` | Each theme's numerals, cut down from free fonts (names and licences in `LICENSE.txt`) |
 | `js/sounds/` | Voices, sewing and café recordings (credits below) |
 
 ### Sound credits

@@ -1,11 +1,26 @@
 /* Each theme only sets colours. Layout is shared and lives in styles.css.
    Tile groups: neg (-2, -1), zero, low (1-4), mid (5-8), high (9-12). */
-/* Numerals for themes that have their own. size-adjust matches their height to the usual ones */
+/* Every theme has its own numerals. size-adjust matches their height to the usual ones */
 @font-face { font-family: "Pixel numbers"; src: url("fonts/pixel-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 132%; }
 @font-face { font-family: "Cafe numbers"; src: url("fonts/cafe-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "refined numbers"; src: url("fonts/refined-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 105%; }
+@font-face { font-family: "hybrid numbers"; src: url("fonts/hybrid-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 108%; }
+@font-face { font-family: "contemporary numbers"; src: url("fonts/contemporary-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "space numbers"; src: url("fonts/space-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 89%; }
+@font-face { font-family: "sea numbers"; src: url("fonts/sea-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 106%; }
+@font-face { font-family: "footy numbers"; src: url("fonts/footy-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 89%; }
+@font-face { font-family: "gridiron numbers"; src: url("fonts/gridiron-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "matilda numbers"; src: url("fonts/matilda-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "quilt numbers"; src: url("fonts/quilt-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 108%; }
+@font-face { font-family: "code numbers"; src: url("fonts/code-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "forest numbers"; src: url("fonts/forest-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 90%; }
+@font-face { font-family: "castle numbers"; src: url("fonts/castle-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 115%; }
+@font-face { font-family: "snow numbers"; src: url("fonts/snow-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "christmas numbers"; src: url("fonts/christmas-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
 /* Start each theme card fresh, so the theme in use doesn't lend it these colours */
-[data-theme] { --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e; --edge-face: rgb(255 255 255 / .75); --shape: initial; --round: initial; --back-edge: initial; }
+[data-theme] { --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e; --edge-face: rgb(255 255 255 / .75); --shape: initial; --round: initial; --back-edge: initial; --numbers-stroke: initial; }
 :root, [data-theme="refined"] {
+  --numbers: "refined numbers", serif; --numbers-weight: 400;
   color-scheme: dark;
   --ink: #f6f1e6; --muted: #b9c3d1; --veil: rgb(9 19 34 / .38); --line: rgb(230 183 92 / .38);
   --panel: #12233a; --panel2: #1b3150; --panel-ink: #f6f1e6; --panel-muted: #b9c3d1;
@@ -18,6 +33,7 @@
   --f-low: linear-gradient(135deg, #f1fbf4, #7fc9bd); --f-mid: linear-gradient(135deg, #fff5dc, #f0b952); --f-high: linear-gradient(135deg, #ffeadd, #ee8763);
 }
 [data-theme="hybrid"] {
+  --numbers: "hybrid numbers", serif; --numbers-weight: 400;
   --veil: rgb(13 18 54 / .2); --line: rgb(255 255 255 / .25);
   --panel: #171d50; --panel2: #232b6e; --chip: rgb(13 18 54 / .88); --muted: #c4c9ee; --panel-muted: #c4c9ee; --chart: #10153f;
   --p1: #35e0e6; --p2: #ffab4a; --accent: #35e0e6; --accent-ink: #04282b;
@@ -26,6 +42,7 @@
   --f-low: linear-gradient(135deg, #d9fff7, #2fc9bb); --f-mid: linear-gradient(135deg, #fff3cf, #ffb02e); --f-high: linear-gradient(135deg, #ffe0d6, #ff6d55);
 }
 [data-theme="contemporary"] {
+  --numbers: "contemporary numbers", serif; --numbers-weight: 400; --numbers-stroke: .025em;
   --veil: rgb(8 6 28 / .25); --line: rgb(120 130 255 / .4); --muted: #b9b8e2;
   --panel: #15113a; --panel2: #221c57; --panel-muted: #b9b8e2; --chip: rgb(14 11 42 / .85); --chart: #100c2e;
   --p1: #3fd4ff; --p2: #d987ff; --accent: #7b8cff; --accent-ink: #080622;
@@ -35,6 +52,7 @@
   --f-low: linear-gradient(135deg, #c5fff0, #35c9b5); --f-mid: linear-gradient(135deg, #ffe9d2, #f3a566); --f-high: linear-gradient(135deg, #8d48e0, #4a1b94); --fi-high: #fff;
 }
 [data-theme="space"] {
+  --numbers: "space numbers", serif; --numbers-weight: 400;
   --veil: rgb(2 12 30 / .22); --line: rgb(130 185 240 / .4); --muted: #bfd3ea;
   --panel: #0a2342; --panel2: #123a68; --panel-muted: #bfd3ea; --chip: rgb(4 18 38 / .86); --chart: #071a33;
   --p1: #74e4ff; --p2: #ffb45c; --accent: #ffd45e; --accent-ink: #211603;
@@ -45,6 +63,7 @@
   --f-low: linear-gradient(135deg, #e2fbff, #86cfe8); --f-mid: linear-gradient(135deg, #fff7d6, #f5cf66); --f-high: linear-gradient(135deg, #ffe6d8, #f58a62);
 }
 [data-theme="sea"] {
+  --numbers: "sea numbers", serif; --numbers-weight: 400;
   --veil: rgb(4 36 56 / .2); --line: rgb(150 235 235 / .42); --muted: #c0e4ea;
   --panel: #0b3f56; --panel2: #125a74; --panel-muted: #c0e4ea; --chip: rgb(5 38 56 / .88); --chart: #08303f;
   --p1: #7ff5dc; --p2: #ffcf7d; --accent: #ffd98a; --accent-ink: #1f1604;
@@ -55,6 +74,7 @@
   --f-low: linear-gradient(135deg, #e0fff8, #7dd6c9); --f-mid: linear-gradient(135deg, #fff8e0, #f0cf8c); --f-high: linear-gradient(135deg, #ffe8e4, #f59a8f);
 }
 [data-theme="footy"] {
+  --numbers: "footy numbers", serif; --numbers-weight: 400;
   --veil: rgb(8 26 58 / .2); --line: rgb(255 255 255 / .42); --muted: #e6eef8;
   --btn-a: linear-gradient(#2c4a93, #172a5c); --btn-a-ink: #fff;
   --panel: #14234a; --panel2: #1c3166; --panel-muted: #c9d4ea; --chip: rgb(9 18 42 / .9); --chart: #0e1a38;
@@ -66,6 +86,7 @@
   --f-low: linear-gradient(135deg, #eaf4ff, #9cc3ee); --f-mid: linear-gradient(135deg, #fff6d8, #f7c95a); --f-high: linear-gradient(135deg, #ffe3e0, #ee7a7e);
 }
 [data-theme="gridiron"] {
+  --numbers: "gridiron numbers", serif; --numbers-weight: 400; --numbers-stroke: .035em;
   --veil: rgb(8 9 14 / .22); --line: rgb(255 205 165 / .38); --muted: #d6dae2;
   --panel: #23262e; --panel2: #343945; --panel-muted: #ccd1da; --chip: rgb(16 18 23 / .9); --chart: #1a1c22;
   --p1: #9fe0ff; --p2: #ff9d57; --accent: #ff9340; --accent-ink: #231003;
@@ -76,6 +97,7 @@
   --f-low: linear-gradient(135deg, #e9f7e8, #98cf9f); --f-mid: linear-gradient(135deg, #f1f3f7, #aeb7c6); --f-high: linear-gradient(135deg, #ffe6d0, #ff9a55);
 }
 [data-theme="quilt"] {
+  --numbers: "quilt numbers", serif; --numbers-weight: 400;
   --veil: rgb(48 22 16 / .2); --line: rgb(255 226 178 / .42); --muted: #f6e4cf;
   --panel: #4c2a22; --panel2: #683a2e; --panel-muted: #eed7c2; --chip: rgb(48 24 18 / .92); --chart: #3a1f19;
   --p1: #8ee8dc; --p2: #ffce6b; --accent: #ffcf70; --accent-ink: #2b1406;
@@ -86,6 +108,7 @@
   --f-low: linear-gradient(135deg, #e6f8f4, #93cfc7); --f-mid: linear-gradient(135deg, #fff3d6, #f0c574); --f-high: linear-gradient(135deg, #f3e6f4, #c79ccb);
 }
 [data-theme="code"] {
+  --numbers: "code numbers", serif; --numbers-weight: 400;
   --veil: rgb(4 10 8 / .08); --line: rgb(110 235 165 / .36); --muted: #c2d8cb;
   --panel: #101a16; --panel2: #1b2c25; --panel-muted: #b7cfc2; --chip: rgb(6 12 10 / .92); --chart: #0a120f;
   --p1: #5cf09c; --p2: #ff93e0; --accent: #46e58b; --accent-ink: #04140b;
@@ -122,6 +145,7 @@
   --rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath fill='%23fffaf0' fill-rule='evenodd' d='M0 0H100V108H0ZM9 59.5a39 39 0 1 0 78 0 39 39 0 1 0-78 0Z'/%3E%3Cpath fill='none' stroke='%23cdb48f' stroke-width='3' d='M87.1 32.5L89.7 36.7L91.9 41.3L93.5 46.0L94.7 50.9L95.4 55.9L95.5 60.9L95.1 65.9L94.1 70.8L92.7 75.6L90.7 80.3L88.3 84.7L85.4 88.8L82.1 92.6L78.4 96.0L74.4 99.0L70.1 101.5L65.5 103.6L60.8 105.2L55.9 106.3L50.9 106.9L45.9 107.0L40.9 106.5L35.9 105.4L31.2 103.9L26.6 101.9L22.2 99.4L18.1 96.4L14.4 93.1L11.1 89.4L8.1 85.3L5.6 80.9L3.6 76.3L2.1 71.6L1 66.6L0.5 61.6L0.6 56.6L1.2 51.6L2.3 46.7L3.9 42.0L6 37.4L8.5 33.1L11.5 29.1L14.9 25.4L18.7 22.1L22.8 19.2L27.2 16.8L31.9 14.8L36.7 13.4L41.6 12.4L46.6 12.0L51.6 12.1L56.6 12.8L61.5 14.0L66.2 15.6L70.8 17.8L75 20.4L83.7 11.8L85.9 10.2L88.4 9.4L91 9.4L93.6 10.2L95.7 11.8L97.3 13.9L98.1 16.5L98.1 19.1L97.3 21.6L95.7 23.8Z'/%3E%3Cpath d='M76 31.5 91 16.5' stroke='%23dccbb0' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M75 29.5 89 15.5' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23dccbb0' stroke-width='3.5' d='M91.5 59.5A43.5 43.5 0 0 1 48 103.0'/%3E%3Ccircle cx='48' cy='59.5' r='39' fill='none' stroke='%237a4424' stroke-opacity='.55' stroke-width='2.5'/%3E%3C/svg%3E");
 }
 [data-theme="matilda"] {
+  --numbers: "matilda numbers", serif; --numbers-weight: 400;
   --veil: rgb(52 18 38 / .24); --line: rgb(255 214 190 / .42); --muted: #f6dfd6;
   --panel: #47203a; --panel2: #602a4b; --panel-muted: #ecd0d6; --chip: rgb(52 20 40 / .9); --chart: #381830;
   --p1: #a5ecc8; --p2: #ffc98f; --accent: #ffd27a; --accent-ink: #2b1406;
@@ -132,6 +156,7 @@
   --f-low: linear-gradient(135deg, #eef7ea, #a8cfae); --f-mid: linear-gradient(135deg, #fff3dc, #f0c587); --f-high: linear-gradient(135deg, #ffe3d3, #e88f68);
 }
 [data-theme="forest"] {
+  --numbers: "forest numbers", serif; --numbers-weight: 400; --numbers-stroke: .022em;
   --veil: rgb(9 24 14 / .38); --line: rgb(168 205 116 / .4); --muted: #c5d6b6;
   --panel: #182c1d; --panel2: #25432c; --panel-muted: #c5d6b6; --chip: rgb(13 31 20 / .82); --chart: #12231a;
   --p1: #6fe3c1; --p2: #f2cd5c; --accent: #a8cd74; --accent-ink: #14230a;
@@ -142,6 +167,7 @@
   --f-low: linear-gradient(135deg, #f1f7dc, #b5cf86); --f-mid: linear-gradient(135deg, #fbf0cd, #dfc078); --f-high: linear-gradient(135deg, #f9dfc4, #d5935c);
 }
 [data-theme="castle"] {
+  --numbers: "castle numbers", serif; --numbers-weight: 400;
   --shape: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); --round: 4px;
   --veil: rgb(18 18 30 / .42); --line: rgb(214 178 96 / .45); --muted: #d2cddb;
   --panel: #232536; --panel2: #34374f; --panel-muted: #c9c6d6; --chip: rgb(22 23 38 / .86); --chart: #181a29;
@@ -153,6 +179,7 @@
   --f-low: linear-gradient(#bcd6ef, #7ba6d2); --f-mid: linear-gradient(#f8e8c0, #dcbb78); --f-high: linear-gradient(#c63a41, #87191f); --fi-high: #fff;
 }
 [data-theme="snow"] {
+  --numbers: "snow numbers", serif; --numbers-weight: 400;
   color-scheme: light;
   --ink: #0e2a50; --muted: #274a75; --veil: rgb(240 248 255 / .45); --line: rgb(30 80 140 / .35);
   --panel: #f7fbff; --panel2: #dfeefb; --panel-ink: #0e2a50; --panel-muted: #3b5a80; --chip: #12376b; --chart: #f7fbff;
@@ -164,6 +191,7 @@
   --f-low: linear-gradient(135deg, #eafaff, #9adcf0); --f-mid: linear-gradient(135deg, #fffaf0, #f0d9ab); --f-high: linear-gradient(135deg, #ffede8, #f2a493);
 }
 [data-theme="christmas"] {
+  --numbers: "christmas numbers", serif; --numbers-weight: 400; --numbers-stroke: .03em;
   --veil: rgb(9 18 42 / .36); --muted: #c3cfe6; --panel: #132448; --panel2: #1e3565; --panel-muted: #c3cfe6; --chip: rgb(10 20 46 / .86); --chart: #0e1b38;
   --p1: #7fe3ff; --p2: #ffcd68; --accent: #ecc061; --accent-ink: #1f1503;
   --btn-a: linear-gradient(#2c72b8, #174578); --btn-a-ink: #fff; --btn-b: linear-gradient(#d23a3f, #931c22); --btn-b-ink: #fff;
