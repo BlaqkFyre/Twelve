@@ -34,6 +34,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/app.js` | Screens, taps and animation |
 | `js/themes.js`, `css/themes.css` | The sixteen looks |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
+| `IDEAS.md` | Ideas parked for later, such as an adventure mode |
 | `js/sounds/` | Voices, sewing and café recordings (credits below) |
 
 ### Sound credits
