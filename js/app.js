@@ -445,22 +445,29 @@ function handover(v, next) {
 }
 
 /* ---------- Results ---------- */
+// A round score. A doubled one gets a ×2 stamp on its outer shoulder and, if asked, what it was before
+const roundScore = (r, p, { left = false, was = false } = {}) => {
+  const doubled = r.doubled && r.ender === p;
+  return `<b class="num"><span class="score">${num(r.scores[p])}${doubled ? `<i class="x2${left ? ' left-side' : ''}" role="img" aria-label="doubled">×2</i>` : ''}</span>${doubled && was ? `<small class="was">was ${num(r.raw[p])}</small>` : ''}</b>`;
+};
 function resultSide(v, r, p) {
   return `<div><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}
-    <p class="sum">Tiles add up to ${num(r.raw[p])}${r.doubled && r.ender === p ? '<br>Doubled' : ''}<b class="num">${num(r.scores[p])}</b></p></div>`;
+    <p class="sum">Tiles add up to ${num(r.raw[p])}${roundScore(r, p)}</p></div>`;
 }
 const doubleNote = (players, r) => (r.doubled ? `<p class="note">${esc(players[r.ender].name)} ended the round without the lowest score outright, so ${num(r.raw[r.ender])} is doubled to ${num(r.scores[r.ender])}.</p>` : '');
 const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${esc(players[p].name)}<b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
 
 // The round end uses the same table as the one above the board: names, a big row, a smaller row. The winner's name is lit up.
-function scoreCard(players, winner, big, small, [l, r]) {
-  const row = (cls, [label, values]) => `<span class="${cls}"><b class="num">${num(values[l])}</b><span>${label}</span><b class="num">${num(values[r])}</b></span>`;
-  const name = p => `<span class="name c${p}${winner === p ? ' on' : ''}"><span>${esc(players[p].name)}</span></span>`;
-  return `<div class="score-card"><div class="names">${name(l)}<span></span>${name(r)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${r + 1})">${row('round', big)}${row('total', small)}</div></div>`;
+function scoreCard(v, r, [l, rt]) {
+  const best = lower(r.scores), name = p => `<span class="name c${p}${best === p ? ' on' : ''}"><span>${esc(v.players[p].name)}</span></span>`;
+  const wide = r.scores.some(n => num(n).length > 2); // three digits need a smaller size on a narrow phone
+  return `<div class="score-card"><div class="names">${name(l)}<span></span>${name(rt)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${rt + 1})">
+    <span class="round${r.doubled ? ' doubled' : ''}${wide ? ' wide' : ''}">${roundScore(r, l, { left: true, was: true })}<span>Round score</span>${roundScore(r, rt, { was: true })}</span>
+    <span class="total"><b class="num">${num(v.totals[l])}</b><span>Match total</span><b class="num">${num(v.totals[rt])}</b></span></div></div>`;
 }
 const lower = ([a, b]) => (a === b ? -1 : a < b ? 0 : 1);
 const boardsHTML = (v, r, order) => `<div class="boards">${order.map(p => `<div class="c${p}"><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}</div>`).join('')}</div>
-  ${r.doubled ? `<ul class="hl"><li>${I.double}<div><b>${num(r.raw[r.ender])} doubled to ${num(r.scores[r.ender])}</b><span>${esc(v.players[r.ender].name)} ended the round without the lowest score outright.</span></div></li></ul>` : ''}`;
+  ${r.doubled ? `<ul class="hl"><li><i class="x2" aria-hidden="true">×2</i><div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
 const resultHead = (label, title, note) => `<header class="result">${emblem(prefs.theme)}<p class="over">${label}</p><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</header>`;
 const points = n => `${num(n)} ${n === 1 ? 'point' : 'points'}`;
 
@@ -477,7 +484,7 @@ function showResults(v) {
     const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1], gap = Math.abs(v.totals[0] - v.totals[1]);
     const best = lower(r.scores), lead = lower(v.totals), title = best < 0 ? 'Round tied' : `${v.players[best].name} wins the round`;
     const d = dialog(`${resultHead(`Round ${v.round}`, title, lead < 0 ? 'The match is level' : `${v.players[lead].name} leads the match by ${points(gap)}`)}
-      ${scoreCard(v.players, best, ['Round score', r.scores], ['Match total', v.totals], order)}${boardsHTML(v, r, order)}<button class="btn main" data-next autofocus>Next round</button>`, { cls: 'results', locked: true, title: `Round ${v.round}: ${title}`, bare: true });
+      ${scoreCard(v, r, order)}${boardsHTML(v, r, order)}<button class="btn main" data-next autofocus>Next round</button>`, { cls: 'results', locked: true, title: `Round ${v.round}: ${title}`, bare: true });
     $('[data-next]', d).onclick = () => { d.close(); nextRound(v); };
     return;
   }
