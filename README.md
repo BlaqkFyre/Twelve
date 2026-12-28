@@ -32,9 +32,10 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
 | `js/stats.js` | Match history, statistics, highlights, export |
 | `js/app.js` | Screens, taps and animation |
-| `js/themes.js`, `css/themes.css` | The sixteen looks |
+| `js/themes.js`, `css/themes.css` | The sixteen looks and their tile shapes |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 | `IDEAS.md` | Ideas parked for later, such as an adventure mode |
+| `css/fonts/` | Pixcellent and Brewtiful numerals, from Jersey 10 and Lobster (SIL Open Font License) |
 | `js/sounds/` | Voices, sewing and café recordings (credits below) |
 
 ### Sound credits

@@ -1,7 +1,10 @@
 /* Each theme only sets colours. Layout is shared and lives in styles.css.
    Tile groups: neg (-2, -1), zero, low (1-4), mid (5-8), high (9-12). */
+/* Numerals for themes that have their own. size-adjust matches their height to the usual ones */
+@font-face { font-family: "Pixel numbers"; src: url("fonts/pixel-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 132%; }
+@font-face { font-family: "Cafe numbers"; src: url("fonts/cafe-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 112%; }
 /* Start each theme card fresh, so the theme in use doesn't lend it these colours */
-[data-theme] { --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e; --edge-face: rgb(255 255 255 / .75); }
+[data-theme] { --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e; --edge-face: rgb(255 255 255 / .75); --shape: initial; --round: initial; --back-edge: initial; }
 :root, [data-theme="refined"] {
   color-scheme: dark;
   --ink: #f6f1e6; --muted: #b9c3d1; --veil: rgb(9 19 34 / .38); --line: rgb(230 183 92 / .38);
@@ -101,6 +104,9 @@
   --f-ink: #221a48;
   --f-neg: linear-gradient(135deg, #e2ffee, #8ee6b8); --f-zero: linear-gradient(135deg, #fffdf0, #ffe79a);
   --f-low: linear-gradient(135deg, #ffeef1, #ffb3c1); --f-mid: linear-gradient(135deg, #e6f3ff, #93c8fb); --f-high: linear-gradient(135deg, #f2e8ff, #c3a0f5);
+  --numbers: "Pixel numbers", monospace; --numbers-weight: 400; --round: 0; --back-edge: transparent; --stack: #12122f;
+  --shape: polygon(0% 18.5%,4% 18.5%,4% 7.4%,8% 7.4%,8% 0%,20% 0%,20% 3.7%,28% 3.7%,28% 7.4%,36% 7.4%,36% 11.1%,64% 11.1%,64% 7.4%,72% 7.4%,72% 3.7%,80% 3.7%,80% 0%,92% 0%,92% 7.4%,96% 7.4%,96% 18.5%,100% 18.5%,100% 88.9%,96% 88.9%,96% 96.3%,88% 96.3%,88% 100%,12% 100%,12% 96.3%,4% 96.3%,4% 88.9%,0% 88.9%);
+  --rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cg shape-rendering='crispEdges' fill='none' stroke-linejoin='miter'%3E%3Cpath d='M0 20L4 20L4 8L8 8L8 0L20 0L20 4L28 4L28 8L36 8L36 12L64 12L64 8L72 8L72 4L80 4L80 0L92 0L92 8L96 8L96 20L100 20L100 96L96 96L96 104L88 104L88 108L12 108L12 104L4 104L4 96L0 96Z' stroke='%23fff' stroke-opacity='.75' stroke-width='16'/%3E%3Cpath d='M0 20L4 20L4 8L8 8L8 0L20 0L20 4L28 4L28 8L36 8L36 12L64 12L64 8L72 8L72 4L80 4L80 0L92 0L92 8L96 8L96 20L100 20L100 96L96 96L96 104L88 104L88 108L12 108L12 104L4 104L4 96L0 96Z' stroke='%231d1838' stroke-width='8'/%3E%3C/g%3E%3Cg shape-rendering='crispEdges'%3E%3Cpath fill='%23ff9db5' d='M12 8h8v12h-8zM20 12h4v8h-4zM80 8h8v12h-8zM76 12h4v8h-4z'/%3E%3C/g%3E%3C/svg%3E");
 }
 [data-theme="coffee"] {
   --veil: rgb(8 28 23 / .2); --line: rgb(255 222 176 / .4); --muted: #e9e0cd;
@@ -111,6 +117,9 @@
   --f-ink: #38200f;
   --f-neg: linear-gradient(135deg, #e6f7ee, #9fd9bd); --f-zero: linear-gradient(135deg, #fffdf7, #efe2cc);
   --f-low: linear-gradient(135deg, #fff3d8, #f6cf86); --f-mid: linear-gradient(135deg, #fbe6d6, #e2ab84); --f-high: linear-gradient(135deg, #f0ddd0, #c4937a);
+  --numbers: "Cafe numbers", serif; --numbers-weight: 400; --round: 0; --back-edge: transparent; --stack: #cdb48f;
+  --shape: polygon(87.1% 30.1%, 89.7% 34%, 91.9% 38.2%, 93.5% 42.6%, 94.7% 47.1%, 95.4% 51.7%, 95.5% 56.4%, 95.1% 61%, 94.1% 65.6%, 92.7% 70%, 90.7% 74.3%, 88.3% 78.4%, 85.4% 82.2%, 82.1% 85.7%, 78.4% 88.9%, 74.4% 91.6%, 70.1% 94%, 65.5% 96%, 60.8% 97.5%, 55.9% 98.5%, 50.9% 99%, 45.9% 99%, 40.9% 98.6%, 35.9% 97.6%, 31.2% 96.2%, 26.6% 94.3%, 22.2% 92%, 18.1% 89.3%, 14.4% 86.2%, 11.1% 82.7%, 8.1% 79%, 5.6% 74.9%, 3.6% 70.7%, 2.1% 66.3%, 1% 61.7%, 0.5% 57.1%, 0.6% 52.4%, 1.2% 47.8%, 2.3% 43.3%, 3.9% 38.9%, 6% 34.6%, 8.5% 30.6%, 11.5% 26.9%, 14.9% 23.5%, 18.7% 20.5%, 22.8% 17.8%, 27.2% 15.5%, 31.9% 13.7%, 36.7% 12.4%, 41.6% 11.5%, 46.6% 11.1%, 51.6% 11.2%, 56.6% 11.8%, 61.5% 12.9%, 66.2% 14.5%, 70.8% 16.5%, 75% 18.9%, 83.7% 10.9%, 85.9% 9.5%, 88.4% 8.7%, 91% 8.7%, 93.6% 9.5%, 95.7% 10.9%, 97.3% 12.9%, 98.1% 15.2%, 98.1% 17.7%, 97.3% 20%, 95.7% 22%);
+  --rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath fill='%23fffaf0' fill-rule='evenodd' d='M0 0H100V108H0ZM9 59.5a39 39 0 1 0 78 0 39 39 0 1 0-78 0Z'/%3E%3Cpath fill='none' stroke='%23cdb48f' stroke-width='3' d='M87.1 32.5L89.7 36.7L91.9 41.3L93.5 46.0L94.7 50.9L95.4 55.9L95.5 60.9L95.1 65.9L94.1 70.8L92.7 75.6L90.7 80.3L88.3 84.7L85.4 88.8L82.1 92.6L78.4 96.0L74.4 99.0L70.1 101.5L65.5 103.6L60.8 105.2L55.9 106.3L50.9 106.9L45.9 107.0L40.9 106.5L35.9 105.4L31.2 103.9L26.6 101.9L22.2 99.4L18.1 96.4L14.4 93.1L11.1 89.4L8.1 85.3L5.6 80.9L3.6 76.3L2.1 71.6L1 66.6L0.5 61.6L0.6 56.6L1.2 51.6L2.3 46.7L3.9 42.0L6 37.4L8.5 33.1L11.5 29.1L14.9 25.4L18.7 22.1L22.8 19.2L27.2 16.8L31.9 14.8L36.7 13.4L41.6 12.4L46.6 12.0L51.6 12.1L56.6 12.8L61.5 14.0L66.2 15.6L70.8 17.8L75 20.4L83.7 11.8L85.9 10.2L88.4 9.4L91 9.4L93.6 10.2L95.7 11.8L97.3 13.9L98.1 16.5L98.1 19.1L97.3 21.6L95.7 23.8Z'/%3E%3Cpath d='M76 31.5 91 16.5' stroke='%23dccbb0' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M75 29.5 89 15.5' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23dccbb0' stroke-width='3.5' d='M91.5 59.5A43.5 43.5 0 0 1 48 103.0'/%3E%3Ccircle cx='48' cy='59.5' r='39' fill='none' stroke='%237a4424' stroke-opacity='.55' stroke-width='2.5'/%3E%3C/svg%3E");
 }
 [data-theme="matilda"] {
   --veil: rgb(52 18 38 / .24); --line: rgb(255 214 190 / .42); --muted: #f6dfd6;
@@ -133,6 +142,7 @@
   --f-low: linear-gradient(135deg, #f1f7dc, #b5cf86); --f-mid: linear-gradient(135deg, #fbf0cd, #dfc078); --f-high: linear-gradient(135deg, #f9dfc4, #d5935c);
 }
 [data-theme="castle"] {
+  --shape: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); --round: 4px;
   --veil: rgb(18 18 30 / .42); --line: rgb(214 178 96 / .45); --muted: #d2cddb;
   --panel: #232536; --panel2: #34374f; --panel-muted: #c9c6d6; --chip: rgb(22 23 38 / .86); --chart: #181a29;
   --p1: #6fc3ff; --p2: #ffc861; --accent: #dcb458; --accent-ink: #1e1503;
