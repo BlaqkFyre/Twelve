@@ -1,4 +1,4 @@
-// Small sounds made on the spot, so the only audio files to load are a few short voices and sewing recordings.
+// Small sounds made on the spot, so the only audio files to load are a few short voices and some sewing and café recordings.
 import { randomInt } from './engine.js';
 
 let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
@@ -232,6 +232,7 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
   gridiron: ['touchdown'], code: ['itworks'], castle: ['huzzah'], christmas: ['hoho'],
+  coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash'],
   quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
 };
 async function load(name) {
@@ -346,7 +347,54 @@ const louder = (times, play) => () => { const g = ctx.createGain(); g.gain.value
 const mishap = play => () => play(0);
 const sorryHorns = at => [[311, .2], [294, .2], [277, .55]].forEach(([f, length], i) => { horn(f, at + i * .22, length, .09); horn(f / 2, at + i * .22, length, .07); });
 const shatter = (at, gain = 1) => { brush(at, .05, 5200, 3200, .6 * gain); [0, .03, .05, .09, .12, .17, .23, .31, .4, .52].forEach((late, i) => { tone(2300 + i * 1370 % 2900, at + late, .16, { gain: .06 * gain }); brush(at + late, .03, 6000 + i * 700 % 2000, 5000, .16 * gain); }); };
+// Platform world: an old game console's voices. The narrower the pulse, the thinner and brighter the note.
+const waves = {};
+const pulse = width => waves[width] ||= ctx.createPeriodicWave(new Float32Array(32), Float32Array.from({ length: 32 }, (_, n) => (n ? 2 / (n * Math.PI) * Math.sin(n * Math.PI * width) : 0)));
+function chipNote(f, at, length, { width = .25, gain = .1, to, wobble = 0 } = {}) {
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+  o.setPeriodicWave(pulse(width)); o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + length);
+  if (wobble) { const w = ctx.createOscillator(), depth = ctx.createGain(); w.frequency.value = 6.5; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(f * wobble, t + length * .5); w.connect(depth).connect(o.frequency); w.start(t); w.stop(t + length); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .004); g.gain.linearRampToValueAtTime(gain * .55, t + Math.min(.07, length * .5)); g.gain.setValueAtTime(gain * .55, t + length * .75); g.gain.linearRampToValueAtTime(0, t + length);
+  o.connect(g).connect(speaker()); o.start(t); o.stop(t + length + .01);
+}
+const chipBass = (f, at, length) => tone(f, at, length * 1.6, { type: 'triangle', gain: .22 });
+const hat = (at, gain = .16) => brush(at, .03, 8000, 7000, gain);
+const chipSnare = (at, gain = .4) => { brush(at, .07, 3200, 1800, gain); tone(220, at, .05, { type: 'triangle', gain: gain * .5, to: 110 }); };
+// A line of notes with a quiet copy a moment later. Each is [note, beats]; 0 is a rest.
+const chipLine = (notes, at, beat, opts) => { for (const [f, beats] of notes) { if (f) { chipNote(f, at, beats * beat * .92, opts); chipNote(f, at + beat * 1.5, beats * beat * .8, { ...opts, width: .125, gain: (opts?.gain || .1) * .28 }); } at += beats * beat; } return at; };
+const gems = at => [988, 1245, 1661].forEach((f, i) => { chipNote(f, at + i * .05, i === 2 ? .34 : .06, { width: .125, gain: .085 }); tone(f * 2, at + i * .05, .2, { gain: .03 }); });
+const skipAlong = () => { // a hop, a skip and a landing
+  const b = .082, end = chipLine([[587, 1], [0, 1], [740, 1], [880, 2], [988, 1], [740, 2], [659, 1], [784, 1], [0, 1], [880, 1]], 0, b); chipNote(1175, end, .36, { wobble: .012 }); chipNote(740, end, .36, { width: .5, gain: .05 });
+  [[147, 0], [220, 3], [196, 6], [220, 9], [147, 12]].forEach(([f, k]) => chipBass(f, k * b, b * 1.8)); [0, 2, 3, 5, 6, 8, 9, 11].forEach(k => hat(k * b)); [3, 9].forEach(k => chipSnare(k * b, .26));
+};
+const springs = () => { // three springs, each one higher, and a handful of gems at the top
+  [[196, 0], [262, .24], [349, .48]].forEach(([f, at]) => { chipNote(f, at, .2, { width: .5, gain: .12, to: f * 2.6 }); tone(f / 2, at, .12, { type: 'triangle', gain: .25, to: f }); brush(at, .03, 1800, 900, .3); [0, 1, 2].forEach(i => tone(f * (3 - i * .5), at + .05 + i * .045, .035, { gain: .04 })); });
+  gems(.76); gems(.98);
+};
+const treasure = () => { // the lid creaks open, then the glow
+  [0, .05, .09, .13, .16].forEach((at, i) => { brush(at, .02, 900 + i * 180, 700, .4); tone(120 + i * 22, at, .035, { type: 'sawtooth', gain: .07 }); }); chipBass(131, .24, .5);
+  [349, 440, 523, 659, 784, 880, 1047, 1319].forEach((f, i) => chipNote(f, .24 + i * .055, .1, { gain: .075, width: i % 2 ? .125 : .25 }));
+  [698, 880, 1047, 1319].forEach((f, i) => chipNote(f, .7, .62, { width: [.5, .25, .25, .125][i], gain: .05, wobble: .008 })); chipBass(175, .7, .5); [2637, 3136, 3951].forEach((f, i) => tone(f, .78 + i * .09, .3, { gain: .035 }));
+};
+const levelClear = () => { // the whole band: a run up, three stabs and a long last chord
+  const b = .07; chipLine([[440, 1], [494, 1], [554, 1], [587, 1], [659, 1], [740, 1]], 0, b, { gain: .12 }); [0, 1, 2, 3, 4, 5].forEach(i => chipSnare(i * b, .16 + i * .05));
+  const stab = (notes, at, length, wobble) => notes.forEach((f, i) => chipNote(f, at, length, { width: [.25, .5, .25][i], gain: [.12, .07, .06][i], wobble }));
+  stab([988, 784, 587], .46, .13); chipBass(196, .46, .13); chipSnare(.46, .45); stab([1109, 880, 659], .67, .13); chipBass(220, .67, .13); chipSnare(.67, .45); stab([1319, 1047, 784], .84, .1); chipBass(262, .84, .1);
+  stab([1480, 1175, 880], 1, .85, .014); chipBass(147, 1, .6); chipBass(73, 1, .6); chipSnare(1, .55); brush(1, .5, 7500, 5000, .2);
+  [587, 740, 880, 1175, 1480, 1760, 2349].forEach((f, i) => tone(f * 2, 1.06 + i * .05, .22, { gain: .035 }));
+};
+
+// Coffee: café recordings with a little electric piano. Each has a stand-in made from the sounds above.
+const grindTamp = () => clip('brew-grind', 0, .55) || (brush(0, .6, 3800, 3000, .3), thud(.7, .3), tune([415, 523, 622], .1, { gain: .1 }));
+const steamMilk = () => clip('brew-steam', 0, .5) || (brush(0, .5, 5200, 6000, .3), tone(2100, .6, .2, { gain: .08 }), tune([349, 415, 523, 784], .12, { gain: .1 }));
+const shopDoor = () => clip('brew-door', 0, .5) || (ding(0), ding(.14), brush(.35, .7, 900, 1800, .2));
+const orderUp = () => clip('brew-order', 0, .6) || (ding(0), ding(.18), cheers());
+
 export const OHNO = {
+  // off the edge, a bonk, and a dizzy tumble down the stairs
+  pixel: mishap(at => { chipNote(1319, at, .42, { width: .5, gain: .09, to: 165 }); tone(150, at + .44, .14, { type: 'triangle', gain: .4, to: 60 }); chipSnare(at + .44, .4); [[523, .62], [466, .74], [494, .86], [415, .98]].forEach(([f, late]) => chipNote(f, at + late, .1, { gain: .1 })); chipNote(311, at + 1.12, .34, { gain: .11, to: 247, wobble: .02 }); chipBass(78, at + 1.12, .25); }),
+  // a cup goes over the edge
+  coffee: mishap(at => { if (clip('brew-smash', at, .6)) return; tone(1400, at, .3, { gain: .08, to: 600 }); shatter(at + .32); sorryHorns(at + .7); }),
   // the glass slips, and lands
   refined: mishap(at => { tone(1900, at, .34, { gain: .1, to: 520 }); shatter(at + .36, .9); tone(110, at + .36, .14, { gain: .3, to: 60 }); }),
   // a fuse that fizzles into one sad little pop
@@ -382,6 +430,7 @@ export const OHNO = {
 };
 
 export const CLEAR = {
+  pixel: levelClear, coffee: orderUp,
   refined: louder(1.6, cheers), hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
   quilt: sewGood, code: itWorks, matilda: louder(1.6, cooee), forest: louder(1.5, enchanted), castle: hurrah, snow: louder(1.7, snowballs), christmas: hoHoHo,
 };
@@ -389,6 +438,8 @@ export const CLEAR = {
 // Three versions per theme, so passing the device doesn't get repetitive
 const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
+  pixel: [skipAlong, springs, treasure],
+  coffee: [grindTamp, steamMilk, shopDoor],
   matilda: [waltzing, kookaburra, magpie],
   quilt: [sewMachine, needleThread, penny],
   code: [typing, modem, buildPassed],

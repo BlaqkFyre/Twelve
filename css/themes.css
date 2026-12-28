@@ -92,6 +92,26 @@
   --f-neg: linear-gradient(135deg, #d9ffe6, #6fdb9b); --f-zero: linear-gradient(135deg, #f7faff, #cfd8ea);
   --f-low: linear-gradient(135deg, #e3f0ff, #8fbdf2); --f-mid: linear-gradient(135deg, #f2e6ff, #c39bef); --f-high: linear-gradient(135deg, #ffe3e6, #f58f9b);
 }
+[data-theme="pixel"] {
+  --veil: rgb(18 24 84 / .16); --line: rgb(255 240 190 / .42); --muted: #eaf1ff;
+  --panel: #27296b; --panel2: #363a8c; --panel-muted: #d3d8fb; --chip: rgb(28 30 84 / .92); --chart: #1d1f55;
+  --p1: #ffe05c; --p2: #7cf0cf; --accent: #ffd23f; --accent-ink: #2a1a3a;
+  --btn-a: linear-gradient(#2f7fdc, #1b56ac); --btn-a-ink: #fff; --btn-b: linear-gradient(#e2474f, #b32638); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #3a3f9e, #23265e); --back-ink: #ffe9a8; --edge: #ffd23f;
+  --f-ink: #221a48;
+  --f-neg: linear-gradient(135deg, #e2ffee, #8ee6b8); --f-zero: linear-gradient(135deg, #fffdf0, #ffe79a);
+  --f-low: linear-gradient(135deg, #ffeef1, #ffb3c1); --f-mid: linear-gradient(135deg, #e6f3ff, #93c8fb); --f-high: linear-gradient(135deg, #f2e8ff, #c3a0f5);
+}
+[data-theme="coffee"] {
+  --veil: rgb(8 28 23 / .2); --line: rgb(255 222 176 / .4); --muted: #e9e0cd;
+  --panel: #17352e; --panel2: #22493f; --panel-muted: #cfe0d6; --chip: rgb(12 34 28 / .92); --chart: #102822;
+  --p1: #ffcf94; --p2: #93e8cb; --accent: #f3b06c; --accent-ink: #2b1406;
+  --btn-a: linear-gradient(#34836c, #1c5a49); --btn-a-ink: #fff; --btn-b: linear-gradient(#bd6330, #8c401a); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #2a6151, #123a30); --back-ink: #f3d9b0; --edge: #d99a63;
+  --f-ink: #38200f;
+  --f-neg: linear-gradient(135deg, #e6f7ee, #9fd9bd); --f-zero: linear-gradient(135deg, #fffdf7, #efe2cc);
+  --f-low: linear-gradient(135deg, #fff3d8, #f6cf86); --f-mid: linear-gradient(135deg, #fbe6d6, #e2ab84); --f-high: linear-gradient(135deg, #f0ddd0, #c4937a);
+}
 [data-theme="matilda"] {
   --veil: rgb(52 18 38 / .24); --line: rgb(255 214 190 / .42); --muted: #f6dfd6;
   --panel: #47203a; --panel2: #602a4b; --panel-muted: #ecd0d6; --chip: rgb(52 20 40 / .9); --chart: #381830;

@@ -312,10 +312,10 @@ test('scenery and tile backs are complete pictures the browser can load', () => 
 });
 test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
-  ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code'].forEach(id => ok(ids.includes(id), `${id} is missing`));
+  ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee'].forEach(id => ok(ids.includes(id), `${id} is missing`));
 });
 test('themes with their own turn tunes have three, shared with no other theme', () => {
-  ['contemporary', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
+  ['contemporary', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
   const all = Object.values(TURN).flat(); same(new Set(all).size, all.length, 'repeated tune');
 });
 test('every theme has its own sound for clearing a column', () => {

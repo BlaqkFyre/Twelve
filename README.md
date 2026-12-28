@@ -32,16 +32,20 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
 | `js/stats.js` | Match history, statistics, highlights, export |
 | `js/app.js` | Screens, taps and animation |
-| `js/themes.js`, `css/themes.css` | The fourteen looks |
+| `js/themes.js`, `css/themes.css` | The sixteen looks |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
-| `js/sounds/` | Voices and sewing recordings (credits below) |
+| `js/sounds/` | Voices, sewing and café recordings (credits below) |
 
 ### Sound credits
-Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
+Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!", "Order up!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
 - Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics
 - Sewing machine (410616) by tutenchwimse
 - Sewing Pin Through Fabric (456772) by WavJunction.com
 - Hand Crank Music Box, G5 (732943) by moodyfingers
+- coffeegrinder (56563) by guitarguy1985, CoffeeMachine (824112) by derjuli, steam wand (538894) by AGFX, Coffee_espresso machine (504961) by Andra4
+- Shop door bell (494565) by 775noise, pouring boiling water into large cup 1 (740116) by FOSSarts, Stirring Cup Of Coffee (848940) by IENBA, Tea cup set down (460242) by TheHiraHira, MugClinks (547489) by sidequesting, mugs-clinking (835819) by BogumilaMerc
+
+Some of the café clips came ready trimmed from the [timer-coffee](https://github.com/antonkarliner/timer-coffee) (MIT) and [wise-motion](https://github.com/WiseWong6/wise-motion) (Apache 2.0) projects.
 
 ## Fairness
 - The 150 cards are shuffled in full before each round (Fisher-Yates, using the browser's cryptographic random numbers), dealt alternately, and the order never changes afterwards.
