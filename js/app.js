@@ -633,9 +633,11 @@ const RULES = `<div class="rules">
   <div><h3>The tiles</h3><p>150 in total: five −2s, ten −1s, fifteen 0s, and ten of every number from 1 to 12. They’re fully shuffled before each round and that order never changes. If the draw pile runs out, the discards are shuffled to refill it.</p></div></div>`;
 
 function settingsHTML() {
-  const sw = (k, label, note) => `<label class="switch"><span>${label}${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
-  return `<div class="themes"><button class="surprise" data-act="theme" aria-pressed="${!!prefs.random}">${I.dice}<span>Surprise me <small>· a new look each round</small></span></button>${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" title="${t.note}" aria-pressed="${!prefs.random && prefs.theme === t.id}"><span class="mini"><span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span></span>${t.name}</button>`).join('')}</div>
-    <div class="switches">${sw('sound', 'Sound')}${sw('calm', 'Reduce motion')}${canFill ? sw('pass', 'Pass screen') : sw('pass', 'Pass screen between turns', 'When sharing one device')}${canFill ? sw('full', 'Full screen') : ''}</div>`;
+  const sw = (k, label) => `<label class="switch"><span>${label}</span><input type="checkbox" role="switch" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
+  const pick = (attrs, on, picture, text) => `<button data-act="theme" ${attrs} aria-pressed="${on}"><span class="mini">${picture}</span><span>${text}</span></button>`;
+  return `<div class="opts themes" role="group" aria-label="Theme">${pick('class="surprise"', !!prefs.random, I.dice, 'Surprise me <small>New look each round</small>')}
+    ${THEMES.map(t => pick(`data-id="${t.id}" data-theme="${t.id}" title="${t.note}"`, !prefs.random && prefs.theme === t.id, `<span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span>`, t.name)).join('')}</div>
+    <div class="opts switches" role="group" aria-label="Settings">${sw('sound', 'Sound')}${sw('calm', 'Less motion')}${sw('pass', canFill ? 'Pass screen' : 'Pass screen between turns')}${canFill ? sw('full', 'Full screen') : ''}</div>`;
 }
 
 /* ---------- Taps and typing ---------- */
