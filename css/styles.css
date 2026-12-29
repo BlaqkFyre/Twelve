@@ -17,6 +17,8 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 .bits i { position: absolute; top: calc(var(--y) * 1%); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; }
 @media (max-aspect-ratio: 3/4) { .bits .edge { display: none; } }
 #scene::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+.bits.bright { z-index: 1; } #scene .bright img { position: absolute; left: 43.75%; top: 78.889%; width: 12.5%; height: 17.778%; } /* 700 710 200 160 in the scene's own units */
+body:not(:has(.game)) .bright { display: none; }
 @keyframes fall { from { transform: translateY(calc((-5 - var(--y)) * 1cqh)); } to { transform: translateY(calc((105 - var(--y)) * 1cqh)); } }
 @keyframes blink { 50% { opacity: .1; } }
 .fall { animation: fall 20s linear infinite; }

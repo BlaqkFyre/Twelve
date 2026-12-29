@@ -204,6 +204,8 @@ const bubbles = n => range(n).map(i => dot('fall rise', spot(i, 7, 1600), spot(i
 // The little figure between the two piles stands on the same spot in every theme. Its art is drawn upwards from 0 0,
 // and stays within 55 or so of the middle near the ground, so the buttons don't cover it.
 const figure = (art, shadow, dark = .3) => `<g transform="translate(800 862)"><ellipse cy="1" rx="${shadow}" ry="8" fill="#000" opacity="${dark}"/>${art}</g>`;
+const burst = (x, y, out, inn, n = 9) => 'M' + range(n * 2).map(i => { const r = i % 2 ? inn : out, a = i * Math.PI / n; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; }).join('L') + 'Z';
+const spin8 = (x, y, r) => { const at = i => [x + Math.cos((i + .5) * Math.PI / 4) * r, y + Math.sin((i + .5) * Math.PI / 4) * r].map(n => n.toFixed(1)).join(' '), k = (r * .42).toFixed(1); return `M${at(0)}${range(8).map(i => `A${k} ${k} 0 0 1 ${at(i + 1)}`).join('')}Z`; }; // a scalloped disc
 const both = shape => shape + `<g transform="scale(-1 1)">${shape}</g>`; // the same on the left and right
 const ASTRONAUT = `<rect x="-24" y="-75" width="48" height="42" rx="10" fill="#8d97bd"/>${both('<path fill="#e4e9f8" d="M1.5-38H16V-8H1.5Z"/><path fill="#8d97bd" d="M1.5 1V-10H11Q19-9 19 1Z"/>')}
   <path d="M-17-62Q-30-57-30-43M17-62Q31-64 35-80" stroke="#e4e9f8" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="-30" cy="-38" r="7.5" fill="#8d97bd"/><circle cx="36.5" cy="-86" r="7.5" fill="#8d97bd"/>
@@ -442,6 +444,43 @@ const cafe = () => {
       <circle cx="335" cy="78" r="21" fill="#fffaf0"/><circle cx="335" cy="78" r="21" fill="none" stroke="#d6dde2" stroke-width="5"/><path d="M335 78 346 66" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/><g fill="#ffd98a"><circle cx="50" cy="76" r="7"/><circle cx="76" cy="76" r="7"/><circle cx="102" cy="76" r="7"/></g><path d="M344 112Q366 150 340 188" stroke="#d6dde2" stroke-width="6" fill="none" stroke-linecap="round"/>${[40, 96, 152, 208, 264, 318].map(x => `<path fill="#fffaf0" d="M${x} 0h44l-6 25h-32z"/><path fill="#dccbb0" d="M${x + 30} 0h14l-6 25h-12z"/>`).join('')}</g>
     <g stroke="#fff" fill="none" stroke-width="7" stroke-linecap="round" opacity=".32"><path d="M786 736Q774 720 786 706T784 678"/><path d="M812 736Q800 718 812 702T810 670"/></g><ellipse cx="800" cy="857" rx="56" ry="8" fill="#000" opacity=".3"/>${cup(797, 814, 1.02)}`;
 };
+// Figures for the themes whose scenery has none of its own
+const neon = (d, c) => [[13, .13], [8, .25], [3.6, 1]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="1.2" opacity=".85"/>`;
+const HAT = 'M-21-90H21V-85H-21ZM-14-114H14V-88H-14Z';
+const FIGURES = {
+  // A gramophone
+  refined: figure(`<g transform="translate(-1 0) scale(.94)"><path d="M10-86Q46-88 42-56 40-42 24-36" fill="none" stroke="#a97a30" stroke-width="10" stroke-linecap="round"/><path d="M10-89Q43-90 40-58" fill="none" stroke="#f3d28c" stroke-width="3" stroke-linecap="round"/>
+    <path fill="#e8b95c" d="${spin8(-12, -86, 34)}"/><g stroke="#b98634" stroke-width="2" stroke-linecap="round">${range(8).map(i => { const a = (i + .5) * Math.PI / 4; return `<path d="M${(-12 + Math.cos(a) * 13).toFixed(1)} ${(-86 + Math.sin(a) * 13).toFixed(1)}L${(-12 + Math.cos(a) * 33).toFixed(1)} ${(-86 + Math.sin(a) * 33).toFixed(1)}"/>`; }).join('')}</g><circle cx="-12" cy="-86" r="13" fill="#8f6424"/><circle cx="-10" cy="-85" r="7.5" fill="#4b3110"/>
+    <ellipse cx="0" cy="-33" rx="35" ry="6" fill="#10131c"/><ellipse cx="0" cy="-34" rx="33" ry="5" fill="#2c3140"/><ellipse cx="0" cy="-34" rx="10" ry="1.8" fill="#e8b95c"/><path d="M39-17H49V-8" stroke="#e8b95c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="#8a5232" d="M-38-31H38V-6H-38Z"/><path fill="#6b3c22" d="M20-31H38V-6H20Z"/><path fill="#5a311b" d="M-43-7H43V0H-43Z"/><path fill="#a8683f" d="M-41-33H41V-28H-41Z"/><path d="M-30-22H30V-12H-30ZM0-22 6-17 0-12-6-17Z" fill="none" stroke="#e8b95c" stroke-width="1.8"/></g>`, 43, .35),
+  // A cheeky cartoon bomb
+  hybrid: figure(`<path d="M15-80Q22-104 38-98" stroke="#f2d9a8" stroke-width="5" fill="none" stroke-linecap="round"/><path fill="#ff8a2a" d="${burst(41, -99, 17, 8)}"/><path fill="#ffe14d" d="${burst(41, -99, 10, 5)}"/>
+    <circle cy="-40" r="40" fill="#6a4df0"/><path fill="#4b31c4" d="M27-69.5A40 40 0 1 1-37-24Q-8-6 18-26 36-42 27-69.5Z"/><path fill="#8f9bd8" d="M3-83 22-76 18-65-1-72Z"/><path d="M-28-52Q-24-64-13-69" stroke="#cfc4ff" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="-11" cy="-44" r="8.5" fill="#fff"/><circle cx="12" cy="-44" r="8.5" fill="#fff"/><circle cx="-8.5" cy="-43" r="4" fill="#15183c"/><circle cx="14.5" cy="-43" r="4" fill="#15183c"/><path d="M-21-57-6-53M22-57 7-53" stroke="#15183c" stroke-width="4" stroke-linecap="round"/><path fill="#15183c" d="M-13-29Q1-24 16-30 14-14 1-14-11-15-13-29Z"/><path fill="#ff6b81" d="M-6-18.5Q1-24 9-19 5-14.5 1-14.5-3-14.5-6-18.5Z"/>`, 36, .45),
+  // A neon flamingo
+  contemporary: figure(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${neon('M-30-2A30 5 0 1 0 30-2 30 5 0 1 0-30-2Z', '#29c4ff')}${neon('M-5-37V-5M5-39 17-25-2-17', '#ff9a5f')}${neon('M-42-46Q-24-72 6-68 24-60 16-46 2-32-18-36-32-40-42-46ZM-22-50Q-8-58 4-48', '#ff5fc8')}${neon('M16-54Q36-66 24-82 10-98 19-110 30-122 39-108', '#ff5fc8')}${neon('M39-108Q49-105 46-94 42-99 37-100', '#ffd45e')}</g><circle cx="29" cy="-107" r="2.2" fill="#fff"/>`, 0, 0),
+  // A toadstool cottage
+  forest: figure(`<path fill="#f3e4c3" d="M-25-60Q-27-14-35 0H35Q27-14 25-60Z"/><path fill="#d3bd92" d="M10-60H25Q27-14 35 0H18Q16-30 10-60Z"/><path fill="#b98f6a" d="M-46-55Q0-70 46-55 28-42 0-42-28-42-46-55Z"/><path fill="#e0452f" d="M-54-56Q-50-113 0-114 50-113 54-56 28-50 0-50-28-50-54-56Z"/><path fill="#000" opacity=".14" d="M24-108Q51-96 54-56 40-52 22-51 38-78 24-108Z"/>
+    <g fill="#fff6e6"><ellipse cx="-8" cy="-94" rx="11" ry="8"/><ellipse cx="-33" cy="-74" rx="8" ry="9"/><ellipse cx="22" cy="-76" rx="10" ry="9"/><ellipse cx="43" cy="-64" rx="5" ry="6"/><ellipse cx="-7" cy="-62" rx="8" ry="5"/><ellipse cx="24" cy="-101" rx="5" ry="3.5"/></g>
+    <path fill="#5c3a20" d="M-19 0V-20Q-19-33-8-33T3-20V0Z"/><path fill="#8d5c34" d="M-16 0V-20Q-16-30-8-30T0-20V0Z"/><path d="M-10.5 0V-29.5M-5.5 0V-29.5" stroke="#6b4425" stroke-width="1.5"/><circle cx="-3" cy="-13" r="1.8" fill="#ffd45e"/><circle cx="16" cy="-24" r="8.5" fill="#5c3a20"/><circle cx="16" cy="-24" r="6.2" fill="#ffd76a"/><path d="M16-30V-18M10-24H22" stroke="#5c3a20" stroke-width="1.8"/>
+    <path fill="#6aa544" d="M-46 2Q-46-12-38-16-38-8-34-4-32-14-26-16-28-6-24 2ZM22 2Q24-10 31-14 30-6 34-4 38-12 45-13 42-4 46 2Z"/>`, 48, .35),
+  // A knight on guard
+  castle: figure(`${both('<path fill="#99a2b8" d="M2-30H17V-6H2Z"/><path fill="#5d6680" d="M2 1V-9H13Q21-8 21 1Z"/>')}<path d="M-17-60-30-42M17-60 35-44" stroke="#aeb6ca" stroke-width="12" stroke-linecap="round"/>
+    <path fill="#eef2fa" d="M32-52V-104L36-112 40-104V-52Z"/><path fill="#b9c2d6" d="M36-52V-112L40-104V-52Z"/><path d="M36-46V-32" stroke="#6b4425" stroke-width="5" stroke-linecap="round"/><path d="M26-50H46" stroke="#ecc061" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="-42" r="6.5" fill="#7a849e"/>
+    <path fill="#3f74de" d="M-20-60Q-20-70-8-70H8Q20-70 20-60L23-20H-23Z"/><path fill="#2a55b4" d="M9-70Q20-70 20-60L23-20H8Q14-44 9-70Z"/><path d="M-21.5-36H21.5" stroke="#6b4425" stroke-width="5"/><path fill="#ecc061" d="M-4-40H5V-32H-4Z"/>
+    <path fill="#e23b45" d="M-2-112Q-4-134 16-133 32-130 33-112 26-122 14-119 6-117 6-110Z"/><path fill="#d5dceb" d="M-23-74V-92Q-22-117 0-117T23-92V-74Q0-62-23-74Z"/><path fill="#a4adc3" d="M8-116Q23-112 23-92V-74Q16-70 8-68.5 14-92 8-116Z"/><path fill="#1b1d2b" d="M-17-95H18V-87H-17Z"/><path d="M0-117V-68" stroke="#ecc061" stroke-width="4"/><g fill="#1b1d2b"><circle cx="-12" cy="-79" r="1.7"/><circle cx="-7" cy="-79" r="1.7"/><circle cx="8" cy="-79" r="1.7"/><circle cx="13" cy="-79" r="1.7"/></g>
+    <g transform="translate(-31 -40)"><path fill="#ecc061" d="M-18-21H18V2Q17 21 0 29-17 21-18 2Z"/><path fill="#c92f3a" d="M-14-17H14V2Q13 17 0 24-13 17-14 2Z"/><path fill="#ecc061" d="M-9 6-11-8-4.5-2 0-11 4.5-2 11-8 9 6Z"/></g>`, 40, .5),
+  // A penguin dressed for the weather
+  snow: figure(`${both('<path fill="#f08a24" d="M4 1Q4-8 14-8T25 1Z"/><path fill="#17305c" d="M28-62Q50-46 45-22 36-24 29-36Z"/>')}<path fill="#1d3d73" d="M-34-38Q-36-100 0-100T34-38Q33-3 0-3T-34-38Z"/><path fill="#fff" d="M-23-34Q-24-52-20-60-26-82-10-82-3-82 0-76 3-82 10-82 26-82 20-60 24-52 23-34 21-8 0-8T-23-34Z"/><path fill="#c9dbee" d="M20-60Q24-52 23-34 21-8 0-8 16-20 14-60Z"/>
+    <circle cx="-9" cy="-73" r="3.4" fill="#14213d"/><circle cx="9" cy="-73" r="3.4" fill="#14213d"/><circle cx="-8" cy="-74.2" r="1.1" fill="#fff"/><circle cx="10" cy="-74.2" r="1.1" fill="#fff"/><path fill="#f08a24" d="M-7-68Q0-72 7-68L0-60Z"/>
+    <path fill="#d2283a" d="M-31-58Q0-46 31-58L32-48Q0-35-32-48Z"/><path fill="#a81a2b" d="M10-48 22-51 25-24 13-22Z"/><path d="M13.5-28 24.5-30" stroke="#fff" stroke-width="3"/>
+    <path fill="#d2283a" d="M-25-88Q-22-114 0-114T25-88Z"/><path d="M-9-111-12-90M9-111 12-90M0-113V-90" stroke="#a81a2b" stroke-width="2.5"/><path d="M-24-87Q0-94 24-87" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M-20-84Q0-90 24-84" stroke="#b9cde4" stroke-width="2" stroke-linecap="round" fill="none"/><circle cy="-116" r="8" fill="#fff"/><path fill="#b9cde4" d="M5-122A8 8 0 0 1-4-109Q6-112 5-122Z"/>`, 38, .22),
+  // A snowman with fairy lights
+  christmas: figure(`<path d="M-24-44-44-62M-37-56-46-55M-37-56-38-66M24-44 44-62M37-56 46-55M37-56 38-66" stroke="#6b4425" stroke-width="4" stroke-linecap="round"/><path fill="#fff" d="M-32-28A32 30 0 0 1 32-28Q32 0 14 0H-14Q-32 0-32-28Z"/><path fill="#c4d6ee" d="M20-51Q32-43 32-28 32 0 14 0H-6Q30-12 20-51Z"/><circle cy="-70" r="22" fill="#fff"/><path fill="#c4d6ee" d="M12-88.5A22 22 0 0 1-4-48.5Q22-58 12-88.5Z"/>
+    <path d="M-30-37Q-8-16 31-30M-27-14Q0 2 29-12" stroke="#1f5a3c" stroke-width="2.5" fill="none"/>${[['#ffd23f', -22, -28], ['#e23b45', -7, -23], ['#39b7ff', 9, -23], ['#ffd23f', 23, -26], ['#39b7ff', -16, -7], ['#ffd23f', 0, -4], ['#e23b45', 17, -7]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" opacity=".3"/><circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`).join('')}
+    <path fill="#2f9a57" d="M-20-57Q0-46 20-57L22-49Q0-37-22-49Z"/><path fill="#217542" d="M-17-50-6-46-9-27-20-30Z"/><circle cx="-8" cy="-75" r="2.8" fill="#1b2136"/><circle cx="8" cy="-75" r="2.8" fill="#1b2136"/><path fill="#ff8a2a" d="M-2-70.5 18-65-1-64Z"/><path d="M-9-62Q-5-57 1-57.5" stroke="#1b2136" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path fill="#262b45" stroke="#262b45" stroke-width="3" stroke-linejoin="round" d="${HAT}"/><path fill="#c9252d" d="M-15.5-98H15.5V-91H-15.5Z"/><path d="M-9-110V-101" stroke="#59628a" stroke-width="3" stroke-linecap="round"/><path fill="#3f9a55" d="M4-95Q8-103 15-101 13-95 5-94ZM3-94Q-3-101-9-98-6-92 3-92Z"/><circle cx="4" cy="-94" r="2.6" fill="#ff5a5f"/>`, 38, .25),
+};
 const SCENES = {
   pixel: platform, coffee: cafe, matilda: bush, quilt: quilting, code: coding,
   footy: ground,
@@ -528,6 +567,8 @@ const SCENES = {
       ${range(26).map(i => `<circle cx="${spot(i, 41, 1600)}" cy="${862 + i % 4 * 9}" r="6" fill="#c3262f"/>`).join('')}${lights}`;
   },
 };
+// Drawn over the scene's dimming, so it keeps its full colour, and only on the game table
+export const figureArt = id => FIGURES[id] && `<svg viewBox="700 710 200 160" width="200" height="160">${FIGURES[id]}</svg>`;
 export const scene = id => `<svg viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">${SCENES[id]()}</svg>`;
 const glint = (n, place, r, fill, gap) => range(n).map(i => dot('firefly', ...place(i), r, `background:${fill}`, i * gap)).join('');
 const BITS = {

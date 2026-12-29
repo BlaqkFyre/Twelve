@@ -1,7 +1,7 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
-import { THEMES, lookFor, scene, bits, backArt, motif, emblem } from './themes.js';
+import { THEMES, lookFor, scene, figureArt, bits, backArt, motif, emblem } from './themes.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
 import { esc, num, wait, readJSON, writeJSON } from './util.js';
@@ -87,7 +87,7 @@ function applyPrefs() {
   document.documentElement.dataset.theme = prefs.theme;
   document.documentElement.toggleAttribute('data-calm', prefs.calm);
   if ($('#scene').dataset.id !== prefs.theme) {
-    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div>`; $('#scene').dataset.id = prefs.theme;
+    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div>${figureArt(prefs.theme) ? `<div class="bits bright"><img src="${picture('figure', figureArt)}" alt=""></div>` : ''}`; $('#scene').dataset.id = prefs.theme;
     useBack(prefs.theme);
   }
   $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
