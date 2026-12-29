@@ -155,6 +155,8 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .nudge.ring::before, .nudge.ring::after { animation: ripple .8s ease-out infinite; } .nudge.ring::after { animation-delay: .4s; }
 @keyframes rattle { from { transform: rotate(-13deg) translateX(-1.5px); } to { transform: rotate(13deg) translate(1.5px, -3px); } } @keyframes hammer { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } } @keyframes ripple { from { opacity: .9; } to { opacity: 0; transform: scale(2.1); } }
 .nudge.rest { opacity: .5; } [data-calm] .nudge.ring { box-shadow: 0 0 0 4px var(--accent), 0 0 16px 4px var(--accent); }
+/* Hidden for now: still there to tap, just not seen. Remove these two lines to bring the clock back. */
+.nudge, .nudge.rest { opacity: 0; cursor: default; -webkit-tap-highlight-color: transparent; } .nudge svg, .nudge::before, .nudge::after { display: none; }
 .label { text-align: center; font-size: .82rem; font-weight: 600; line-height: 1.2; }
 .in-hand { display: inline-block; white-space: nowrap; padding: 3px 9px; border-radius: 12px; background: rgb(8 12 24 / .72); color: #fff; } /* it sits over the theme's little figure */
 .pile { padding: 0; position: relative; text-align: center; color: var(--ink); font-size: .78rem; }
