@@ -87,7 +87,7 @@ function applyPrefs() {
   document.documentElement.dataset.theme = prefs.theme;
   document.documentElement.toggleAttribute('data-calm', prefs.calm);
   if ($('#scene').dataset.id !== prefs.theme) {
-    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div>${figureArt(prefs.theme) ? `<div class="bits bright"><img src="${picture('figure', figureArt)}" alt=""></div>` : ''}`; $('#scene').dataset.id = prefs.theme;
+    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div><div class="bits bright"><img src="${picture('figure', figureArt)}" alt=""></div>`; $('#scene').dataset.id = prefs.theme;
     useBack(prefs.theme);
   }
   $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
