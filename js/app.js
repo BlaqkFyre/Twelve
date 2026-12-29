@@ -10,7 +10,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const app = $('#app');
 const GAME_KEY = 'twelve-game-v1', ROOM_KEY = 'twelve-room-v1', PREFS_KEY = 'twelve-prefs-v1', NAMES_KEY = 'twelve-names-v1', SKIP_KEY = 'twelve-unsaved-v1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const prefs = { theme: 'refined', sound: true, calm: reduced.matches, pass: true, ...readJSON(PREFS_KEY) };
+const prefs = { theme: 'refined', sound: true, calm: reduced.matches, pass: true, full: true, ...readJSON(PREFS_KEY) };
 if (prefs.theme === 'footynight') prefs.theme = 'footy'; // the night footy theme was folded into this one
 if (!THEMES.some(t => t.id === prefs.theme)) prefs.theme = 'refined';
 const names = () => ({ a: '', b: '', me: '', ...readJSON(NAMES_KEY) });
@@ -115,7 +115,17 @@ function smallBoard(grid, cleared = []) {
 
 /* ---------- Pages ---------- */
 let page = 'home';
-function show(name, html) { page = name; app.innerHTML = html; app.scrollTop = 0; wireCharts(app); }
+function show(name, html) { page = name; app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
+// On phones and tablets the game table fills the screen, hiding the browser's bars. Browsers only allow
+// it just after a tap, so when a game opens by itself the next tap does it. Computers are left alone.
+const canFill = matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
+function fullScreen() {
+  if (!canFill) return;
+  const want = page === 'game' && prefs.full;
+  if (want === !!document.fullscreenElement) return;
+  if (!want) document.exitFullscreen().catch(() => {});
+  else if (navigator.userActivation?.isActive !== false) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
 const pageHead = title => `<div class="head"><button class="round-btn" data-act="home" aria-label="Back">${I.back}</button><h1>${title}</h1></div>`;
 
 function home() {
@@ -625,7 +635,7 @@ const RULES = `<div class="rules">
 function settingsHTML() {
   const sw = (k, label, note) => `<label class="switch"><span>${label}${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
   return `<div class="themes"><button class="surprise" data-act="theme" aria-pressed="${!!prefs.random}">${I.dice}<span>Surprise me <small>· a new look each round</small></span></button>${THEMES.map(t => `<button data-act="theme" data-id="${t.id}" data-theme="${t.id}" title="${t.note}" aria-pressed="${!prefs.random && prefs.theme === t.id}"><span class="mini"><span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span></span>${t.name}</button>`).join('')}</div>
-    <div class="switches">${sw('sound', 'Sound')}${sw('calm', 'Reduce motion')}${sw('pass', 'Pass screen between turns', 'When sharing one device')}</div>`;
+    <div class="switches">${sw('sound', 'Sound')}${sw('calm', 'Reduce motion')}${canFill ? sw('pass', 'Pass screen') : sw('pass', 'Pass screen between turns', 'When sharing one device')}${canFill ? sw('full', 'Full screen') : ''}</div>`;
 }
 
 /* ---------- Taps and typing ---------- */
@@ -686,9 +696,10 @@ document.addEventListener('click', e => {
   e.preventDefault(); // buttons inside a form shouldn't also submit it
   ACTIONS[el.dataset.act](el);
 });
+document.addEventListener('click', fullScreen);
 document.addEventListener('change', e => {
   const k = e.target.dataset.pref;
-  if (k) { prefs[k] = e.target.checked; savePrefs(); if (k === 'sound') play$('flip'); }
+  if (k) { prefs[k] = e.target.checked; savePrefs(); if (k === 'sound') play$('flip'); if (k === 'full') fullScreen(); }
   if (e.target.id === 'pair') { const all = loadHistory().sort((a, b) => a.date.localeCompare(b.date)); pairShown = [...new Set(all.map(pairKey))][+e.target.value]; statsPage(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'code') e.target.value = cleanCode(e.target.value); });

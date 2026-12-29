@@ -12,3 +12,4 @@ Personal two-player card game. Plain HTML/CSS/JS, no build step. See README.md f
 - Two-phone play is live on Firebase project `twelve-game-fb3b2` (Firestore, anonymous sign-in). Simultaneous writes are refused by the rules as `permission-denied`, so `retryClash()` in `js/room.js` must stay.
 - A two-phone player named Luke gets a hurry-up clock on the other player's turn (`nudgeInRoom`). The button is invisible for now but still works. It rides inside `state`, so it needs no rules change.
 - To test real Firebase with two players on one computer, use `localhost:8793` and `127.0.0.1:8793` in two tabs: they count as separate devices.
+- On touch screens the game table goes full screen (`fullScreen()` in `js/app.js`). Browsers only allow that just after a tap, so it's tried on every tap in a game. Computers are left alone.
