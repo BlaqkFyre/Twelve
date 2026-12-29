@@ -195,7 +195,7 @@ const fill = id => `<rect width="1600" height="900" fill="url(#${id})"/>`;
 const cabin = (x, y, s, wall, roof, light) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${wall}" d="M-60 0V-55L0-105 60-55V0Z"/><path fill="${roof}" d="M-76-46 0-116 76-46 66-38 0-98-66-38Z"/><path fill="${roof}" d="M28-118h16v26l-16-14z"/><g fill="${light}"><path d="M-42-40h24v24h-24zM18-40h24v24H18zM-10-34H10V0H-10zM-10-74H10v18H-10z"/></g></g>`;
 // Moving bits sit on top of the scenery as small dots of their own, so the browser never has to redraw the picture.
 // Positions are in the scene's 1600x900 space. Dots beyond the sides of an upright screen are left out there.
-const dot = (kind, x, y, r, look, delay, time) => `<i class="${kind}${Math.abs(x - 800) > 340 ? ' edge' : ''}" style="--y:${+(y / 9).toFixed(1)};left:${+(x / 16).toFixed(2)}%;width:${r / 8}%;${look};animation-delay:${-delay.toFixed(1)}s${time ? `;animation-duration:${time}s` : ''}"></i>`;
+const dot = (kind, x, y, r, look, delay, time) => `<i class="${kind}${Math.abs(x - 800) > 340 ? ' edge' : ''}" style="--y:${+(y / 9).toFixed(1)};left:${+(x / 16).toFixed(2)}%;width:${r / 8}%;${look};animation-delay:${-delay.toFixed(1)}s${time ? `;animation-duration:${time}s;animation-timing-function:steps(${time * 30})` : ''}"></i>`;
 const snowfall = n => range(n).map(i => dot('fall', spot(i, 7, 1600), spot(i, 11, 900), 1.5 + i % 3, `background:#fff;opacity:${(.35 + i % 4 * .13).toFixed(2)}`, i * 1.7, 12 + i % 5 * 3)).join('');
 
 // Bubbles drift up; the same slow loop as falling snow, run backwards
