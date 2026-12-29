@@ -294,7 +294,7 @@ function paint(v, grid = v.grids[game.persp]) {
   if (clock) clock.hidden = !waiting;
   const choose = mine && v.phase === 'turn', holding = mine && v.phase === 'held', left = `${v.drawCount} left`;
   $('.actions').innerHTML = (choose ? mv('draw', 'alt', I.draw, 'Draw', left, turn) : label('Draw pile', left))
-    + (v.held && !(clock && waiting) ? label(mine ? 'In your hand' : 'In hand') : '<span></span>')
+    + (v.held ? `<span class="label"><span class="in-hand">In hand</span></span>` : '<span></span>')
     + (choose ? mv('take', 'main', I.take, `Take ${num(top)}`, 'Discard pile', turn)
       : holding && v.held.from === 'draw' ? mv('discardHeld', 'main', I.drop, `Discard ${num(v.held.v)}`)
       : holding ? mv('putBack', 'alt', I.undo, 'Put it back') : label('Discard pile'));
