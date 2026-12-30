@@ -51,14 +51,14 @@
 }
 [data-theme="contemporary"] {
   --numbers: "contemporary numbers", serif; --numbers-weight: 400; --numbers-stroke: .025em;
-  --veil: rgb(8 6 28 / .25); --line: rgb(120 130 255 / .4); --muted: #b9b8e2;
-  --panel: #15113a; --panel2: #221c57; --panel-muted: #b9b8e2; --chip: rgb(14 11 42 / .85); --chart: #100c2e;
-  --p1: #3fd4ff; --p2: #d987ff; --accent: #7b8cff; --accent-ink: #080622;
-  --btn-a: linear-gradient(#1c70d8, #0f47a0); --btn-a-ink: #fff; --btn-b: linear-gradient(#9a3fe0, #6420a8); --btn-b-ink: #fff;
-  --back: linear-gradient(145deg, #1d1a55, #0c0a2b); --back-ink: #cfe2ff; --edge: #5b62d8;
-  --f-neg: linear-gradient(150deg, #0f5f95, #0a2c55); --f-zero: linear-gradient(150deg, #4c4a94, #26235c); --f-low: linear-gradient(150deg, #0b7a4e, #073c2a); --f-mid: linear-gradient(150deg, #8d6a0e, #483008); --f-high: linear-gradient(150deg, #b01f42, #520c22);
-  --fi-neg: #d9f8ff; --fi-zero: #f1edff; --fi-low: #d6fff2; --fi-mid: #fff6cf; --fi-high: #ffe2e8;
-  --num: 0.58; --score-pop: 0 0 .35em currentColor;
+  --veil: rgb(10 6 8 / .2); --line: rgb(226 179 108 / .32); --muted: #d3c5b6;
+  --panel: #1d1519; --panel2: #2d2025; --panel-muted: #cfc1b3; --chip: rgb(16 11 13 / .88); --chart: #140e11;
+  --p1: #e6b872; --p2: #a5c6cd; --accent: #d9a35c; --accent-ink: #1b100a;
+  --btn-a: linear-gradient(#2f5560, #1d3841); --btn-a-ink: #fff; --btn-b: linear-gradient(#8a3038, #5c1a24); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #2a1d21, #120c0f); --back-ink: #c99a5e; --edge: #7a5a3a; --edge-face: rgb(236 208 166 / .38);
+  --f-neg: linear-gradient(150deg, #345a75, #14222f); --f-zero: linear-gradient(150deg, #625a5c, #2b2628); --f-low: linear-gradient(150deg, #37634c, #152a20); --f-mid: linear-gradient(150deg, #86632a, #3c2a0e); --f-high: linear-gradient(150deg, #87303a, #370f17);
+  --fi-neg: #dcebf0; --fi-zero: #f5ede0; --fi-low: #dcefdf; --fi-mid: #fbe7bd; --fi-high: #fadbd2;
+  --num: 0.58; --score-pop: 0 0 .4em rgb(226 170 100 / .35);
 }
 [data-theme="space"] {
   --numbers: "space numbers", serif; --numbers-weight: 400;
@@ -246,10 +246,10 @@
   --pop: .036em 0 0 #fff, .031em .018em 0 #fff, .018em .031em 0 #fff, 0 .036em 0 #fff, -.018em .031em 0 #fff, -.031em .018em 0 #fff, -.036em 0 0 #fff, -.031em -.018em 0 #fff, -.018em -.031em 0 #fff, 0 -.036em 0 #fff, .018em -.031em 0 #fff, .031em -.018em 0 #fff, .05em .06em 0 #dca63a, .05em .1em .04em rgb(60 30 10 / .3);
 }
 /* Where the finish changes with the tile's own colour */
-[data-theme="contemporary"] .face { --pop: 0 0 .03em #fff, 0 0 .12em var(--neon, #3fd4ff), 0 0 .3em var(--neon, #3fd4ff); }
+[data-theme="contemporary"] .face { --pop: 0 .03em .05em rgb(0 0 0 / .55), 0 0 .3em var(--neon, transparent); } [data-theme="contemporary"] .face::before { opacity: .4; }
 [data-theme="footy"] .face { --pop: .04em 0 0 var(--in, #fff), .035em .02em 0 var(--in, #fff), .02em .035em 0 var(--in, #fff), 0 .04em 0 var(--in, #fff), -.02em .035em 0 var(--in, #fff), -.035em .02em 0 var(--in, #fff), -.04em 0 0 var(--in, #fff), -.035em -.02em 0 var(--in, #fff), -.02em -.035em 0 var(--in, #fff), 0 -.04em 0 var(--in, #fff), .02em -.035em 0 var(--in, #fff), .035em -.02em 0 var(--in, #fff), .078em 0 0 var(--out, #d42a3c), .072em .03em 0 var(--out, #d42a3c), .055em .055em 0 var(--out, #d42a3c), .03em .072em 0 var(--out, #d42a3c), 0 .078em 0 var(--out, #d42a3c), -.03em .072em 0 var(--out, #d42a3c), -.055em .055em 0 var(--out, #d42a3c), -.072em .03em 0 var(--out, #d42a3c), -.078em 0 0 var(--out, #d42a3c), -.072em -.03em 0 var(--out, #d42a3c), -.055em -.055em 0 var(--out, #d42a3c), -.03em -.072em 0 var(--out, #d42a3c), 0 -.078em 0 var(--out, #d42a3c), .03em -.072em 0 var(--out, #d42a3c), .055em -.055em 0 var(--out, #d42a3c), .072em -.03em 0 var(--out, #d42a3c), .05em .12em .04em rgb(10 18 44 / .35); }
 [data-theme="castle"] .face { --pop: -.012em -.014em 0 var(--in, rgb(255 255 255 / .8)), .032em .036em 0 var(--out, #b8862e), .05em .085em .04em rgb(12 10 20 / .4); }
-[data-theme="contemporary"] .g-neg { --neon: #19c2ff; } [data-theme="contemporary"] .g-zero { --neon: #9a8cff; } [data-theme="contemporary"] .g-low { --neon: #1cf09a; } [data-theme="contemporary"] .g-mid { --neon: #ffc52e; } [data-theme="contemporary"] .g-high { --neon: #ff3d6e; }
+[data-theme="contemporary"] .g-neg { --neon: rgb(130 190 215 / .45); } [data-theme="contemporary"] .g-zero { --neon: rgb(235 215 185 / .35); } [data-theme="contemporary"] .g-low { --neon: rgb(140 205 160 / .4); } [data-theme="contemporary"] .g-mid { --neon: rgb(245 190 95 / .45); } [data-theme="contemporary"] .g-high { --neon: rgb(240 120 105 / .45); }
 [data-theme="footy"] .g-neg { --in: #0c1834; --out: #d42a3c; } [data-theme="footy"] .g-high { --out: #13234b; } [data-theme="footy"] .g-mid { --out: #d42a3c; }
 [data-theme="castle"] :is(.g-neg, .g-high) { --in: rgb(255 250 225 / .9); --out: rgb(20 10 20 / .75); }
 

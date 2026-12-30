@@ -4,7 +4,7 @@
 export const THEMES = [
   { id: 'refined', name: 'Swanky', note: 'Navy and warm gold', bar: '#0b1626' },
   { id: 'hybrid', name: 'Kaboom', note: 'A comic book with a short fuse', bar: '#31207f' },
-  { id: 'contemporary', name: 'Afterglow', note: 'Dark with city glow', bar: '#0a0820' },
+  { id: 'contemporary', name: 'Afterglow', note: 'A jazz bar after midnight', bar: '#0e0b10' },
   { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
   { id: 'sea', name: 'Mermazing', note: 'Underwater kingdom', bar: '#0a4a63' },
   { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
@@ -51,7 +51,7 @@ const HELMET = '<path fill="#ff7a1f" d="M3 23Q1 5 18 4 34 4 35.5 18L35 20.5H25Q2
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
   refined: corners + spin(36, 50, 54, '<path d="M50 24v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>') + '<circle cx="50" cy="54" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/>' + twelve(62, 23),
-  contemporary: '<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".4"/><circle cx="50" cy="54" r="29" fill="none" stroke="#d987ff" stroke-width="2.4" stroke-dasharray="120 63" transform="rotate(20 50 54)"/><circle cx="50" cy="54" r="24" fill="none" stroke="#3fd4ff" stroke-width="1.6" stroke-dasharray="90 61" transform="rotate(190 50 54)"/>' + twelve(62, 23),
+  contemporary: '<rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="50" cy="54" r="37" fill="#0c0a0d" stroke="#4a3d38" stroke-width="1.2"/><g fill="none" stroke="#3a3034" stroke-width="1"><circle cx="50" cy="54" r="32.5"/><circle cx="50" cy="54" r="28"/><circle cx="50" cy="54" r="23.5"/></g><path d="M50 54 24 28A37 37 0 0 1 37 19.5ZM50 54 76 80A37 37 0 0 1 63 88.5Z" fill="#fff" opacity=".07"/><circle cx="50" cy="54" r="17" fill="#a8743a"/><circle cx="50" cy="54" r="14.5" fill="none" stroke="#2a1a10" stroke-width=".8" opacity=".6"/><g color="#1d120c">' + twelve(60, 17) + '</g>',
   forest: `<path d="M8 26H92M8 54H30M70 54H92M8 82H92" stroke="#000" opacity=".25" stroke-width="1.5"/>${spin(16, 50, 54, '<path d="M50 27q6-8 2-14-8 5-2 14" fill="#9cc56a"/>')}<circle cx="50" cy="54" r="26" fill="none" stroke="#7fa653" stroke-width="1.5"/>${twelve(62, 23)}`,
   castle: `<path d="M7 7H93V83L50 101 7 83Z" fill="none" stroke="currentColor" stroke-width="2"/>${crown(50, 48, 1.05)}`,
   snow: corners + flake(50, 54, 31, 3),
@@ -182,14 +182,14 @@ MOTIFS.refined = { // a night out: champagne, a pocket watch, a bow tie, a gramo
   mid: line('<path fill="#d9a441" d="M19 24Q22 15 15 15 9 16 3 21 1 9 9 3 18 6 20 11 30 13 25 24Z"/><path fill="#7a3f1d" d="M9 26H33V34H9Z"/><path fill="#5a2c12" d="M6 34H36V37H6Z"/>', '#4a2a0c') + '<path d="M9 5Q6 12 5 18M10 5Q12 11 13 14" stroke="#fbe3a6" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
   high: line('<path fill="#1c2b40" d="M11 6Q20 3 29 6L27.5 28H12.5Z"/><path fill="#d9a441" d="M12 21.5H28L27.5 27.5H12.5Z"/><path fill="#1c2b40" d="M3 26.5Q7 31 12 28 20 30 28 28 33 31 37 26.5 36 35 20 35T3 26.5Z"/>', '#0a1422') + '<path d="M15 9 15.5 18" stroke="#6f87a8" stroke-width="2" stroke-linecap="round"/>',
 };
-// Bent glass tubing: a wide soft line under a bright thin one
-const tube = (d, c) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${c}" stroke-width="6" opacity=".35"/><path d="${d}" stroke="${c}" stroke-width="3.2"/><path d="${d}" stroke="#fff" stroke-width="1.2" opacity=".9"/></g>`;
-MOTIFS.contemporary = { // signs along the strip: a cocktail, sunglasses, a palm, a cassette and a flame
-  neg: tube('M6 9H32L19 23ZM19 23V34M12 34.5H26', '#46d8ff') + tube('M24 15 34 4', '#ff6ad0'),
-  zero: tube('M4 14H17V20Q17 26 10.5 26T4 20ZM23 14H36V20Q36 26 29.5 26T23 20ZM17 16Q20 14 23 16', '#c9a6ff'),
-  low: tube('M20 13Q23 25 18 35', '#ffb35c') + tube('M20 13Q12 5 5 12M20 13Q11 12 8 21M20 13Q28 4 35 11M20 13Q30 12 32 21', '#3df5a8'),
-  mid: tube('M4 9H36V31H4ZM11 31 14 25H26L29 31', '#ffd23f') + tube('M13 15.5A2.5 2.5 0 1 0 13.1 15.5M27 15.5A2.5 2.5 0 1 0 27.1 15.5', '#ff8ad8'),
-  high: tube('M20 36C10 36 6 28 9 20 11 22 12 23 14 23 12 14 16 8 22 4 21 11 32 15 32 26 32 32 27 36 20 36Z', '#ff5a4a') + tube('M20 31Q15 28 20 21 25 27 20 31', '#ffc53f'),
+// Small bar signs with the dimmer turned down: one colour each, a thin tube and barely any halo
+const tube = (d, c, more = '') => `<g fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke-width="6" opacity=".16"/><path d="${d}" stroke-width="2.2"/>${more}</g>`;
+MOTIFS.contemporary = { // a martini, the moon, a tune, a saxophone and a stranger's hat
+  neg: tube('M6 8H34L20 23ZM20 23V34M12 35H28', '#bfe0ea', '<path d="M25 5 18 15" stroke-width="1.6"/><circle cx="17.5" cy="15.5" r="2" fill="#bfe0ea" stroke="none"/>'),
+  zero: tube('M27 5A16 16 0 1 0 35 26 13 13 0 0 1 27 5Z', '#e6dccb'),
+  low: tube('M14 30V9L32 5V26', '#bfe0c4', '<ellipse cx="10" cy="30.5" rx="4.2" ry="3.2" fill="#bfe0c4"/><ellipse cx="28" cy="26.5" rx="4.2" ry="3.2" fill="#bfe0c4"/>'),
+  mid: tube('M5 8 11 4Q14 3 14.5 7L15 26Q15 36 24 36 33 36 33 26V20L37 14H25L28 20V26Q28 30 24.5 30 21 30 21 26L19 7Q18 3 14 3.5', '#f3d391', '<path d="M17.5 13H18M18 19H18.5M18.5 25H19" stroke-width="2.6"/>'),
+  high: tube('M3 26Q11 30 20 30T37 26Q34 34 20 34T3 26ZM9 27.5Q9 9 14 8 17 7.5 20 10.5 23 7.5 26 8 31 9 31 27.5', '#f0b9ac', '<path d="M9.5 22Q20 26 30.5 22" stroke-width="2.6"/>'),
 };
 MOTIFS.castle = { // a shield, the gate key, a watchtower, crossed swords and a dragon
   neg: line('<path fill="#d63a44" d="M5 5H35V18Q34 30 20 37 6 30 5 18Z"/><path fill="#f7d989" stroke="none" d="M17 6H23V15H34V21H23V35L20 36.3 17 35V21H6V15H17Z"/>', '#fff0c8', 2.2),
@@ -229,7 +229,7 @@ export function emblem(id) {
     space: `<g transform="rotate(40 60 21) translate(40 1)">${ROCKET}</g>`,
     sea: `<g transform="translate(40 2)">${SHELL}</g>`,
     christmas: `<g transform="translate(40 2)">${STAR}</g>`,
-    contemporary: '<path d="M22 38Q60-8 98 38" fill="none" stroke="var(--p1)" stroke-width="3" stroke-linecap="round"/><path d="M60 15Q82 17 98 38" fill="none" stroke="var(--p2)" stroke-width="3" stroke-linecap="round"/>',
+    contemporary: '<g fill="none" stroke="#e2b36c" stroke-width="1.8" stroke-linejoin="round"><path d="M32 12H88V38H32ZM40 28V38M48 28V38M56 12V38M64 28V38M72 28V38M80 28V38"/></g><path fill="#e2b36c" d="M37 12h6v16h-6zM45 12h6v16h-6zM61 12h6v16h-6zM69 12h6v16h-6zM77 12h6v16h-6z"/>',
   }[id] || range(13).map(i => `<path d="M60 4v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" transform="rotate(${(i - 6) * 12} 60 56)"/>`).join('');
   return `<svg class="emblem" viewBox="0 0 120 42" aria-hidden="true">${art}</svg>`;
 }
@@ -514,7 +514,6 @@ const cafe = () => {
     `;
 };
 // Every theme's figure
-const neon = (d, c) => [[13, .13], [8, .25], [3.6, 1]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="1.2" opacity=".85"/>`;
 const HAT = 'M-21-90H21V-85H-21ZM-14-114H14V-88H-14Z';
 const spring = (x, y) => pixels(['kkkkkkkkkk', 'krrrrrrrsk', 'kkkkkkkkkk', '..kwwwwk..', '.kwk..kwk.', '..kwwwwk..', '.kwk..kwk.', 'kkkkkkkkkk', 'kggggggghk', 'kkkkkkkkkk'], { k: '#241538', r: '#ff5b77', s: '#b9264b', w: '#e9eefb', g: '#5a7fd6', h: '#3a56a0' }, 7, x, y - 70);
 const cup = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="33" rx="52" ry="10" fill="#cdb48f"/><ellipse cx="0" cy="30" rx="52" ry="10" fill="#fffaf0"/><ellipse cx="0" cy="29" rx="32" ry="5" fill="#dccbb0"/><path d="M34-12Q58-16 55 3 50 18 27 17" fill="none" stroke="#fffaf0" stroke-width="7"/><path fill="#fffaf0" d="M-38-20H38Q38 28 12 30H-12Q-38 28-38-20Z"/><path fill="#dccbb0" d="M18-20H38Q38 28 12 30H4Q22 18 18-20Z"/><ellipse cx="0" cy="-20" rx="38" ry="12.5" fill="#fffdf7"/><ellipse cx="0" cy="-19" rx="33" ry="9.5" fill="#9c5d30"/><path fill="#fff1d8" d="M0-12Q-25-17-20-22-13-27 0-22.5 13-27 20-22 25-17 0-12Z"/><path fill="#9c5d30" d="M0-15Q-13-18-10-20.5-6-22 0-19.5 6-22 10-20.5 13-18 0-15Z"/></g>`;
@@ -538,8 +537,12 @@ export const FIGURES = {
   hybrid: figure(`<path d="M15-80Q22-104 38-98" stroke="#170d3a" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15-80Q22-104 38-98" stroke="#f2d9a8" stroke-width="5" fill="none" stroke-linecap="round"/><g class="spark"><path fill="#ff8a2a" stroke="#170d3a" stroke-width="4" stroke-linejoin="round" d="${burst(41, -99, 17, 8)}"/><path fill="#ffe14d" d="${burst(41, -99, 10, 5)}"/></g>
     <circle cy="-40" r="40" fill="#6a4df0" stroke="#170d3a" stroke-width="7"/><path fill="#4b31c4" d="M27-69.5A40 40 0 1 1-37-24Q-8-6 18-26 36-42 27-69.5Z"/><path fill="#a9b2e8" stroke="#170d3a" stroke-width="4" stroke-linejoin="round" d="M3-83 22-76 18-65-1-72Z"/><path d="M-28-52Q-24-64-13-69" stroke="#cfc4ff" stroke-width="6" stroke-linecap="round" fill="none"/>
     <circle cx="-11" cy="-44" r="8.5" fill="#fff"/><circle cx="12" cy="-44" r="8.5" fill="#fff"/><circle cx="-8.5" cy="-43" r="4" fill="#15183c"/><circle cx="14.5" cy="-43" r="4" fill="#15183c"/><path d="M-21-57-6-53M22-57 7-53" stroke="#15183c" stroke-width="4" stroke-linecap="round"/><path fill="#15183c" d="M-13-29Q1-24 16-30 14-14 1-14-11-15-13-29Z"/><path fill="#ff6b81" d="M-6-18.5Q1-24 9-19 5-14.5 1-14.5-3-14.5-6-18.5Z"/>`, 36, .45),
-  // A neon flamingo
-  contemporary: figure(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${neon('M-30-2A30 5 0 1 0 30-2 30 5 0 1 0-30-2Z', '#29c4ff')}${neon('M-5-37V-5M5-39 17-25-2-17', '#ff9a5f')}${neon('M-42-46Q-24-72 6-68 24-60 16-46 2-32-18-36-32-40-42-46ZM-22-50Q-8-58 4-48', '#ff5fc8')}<g class="neck">${neon('M16-54Q36-66 24-82 10-98 19-110 30-122 39-108', '#ff5fc8')}${neon('M39-108Q49-105 46-94 42-99 37-100', '#ffd45e')}<circle cx="29" cy="-107" r="2.2" fill="#fff" stroke="none"/></g></g>`, 0, 0),
+  // A little upright piano, with a lamp and somebody's drink on top
+  contemporary: figure(`<g transform="scale(.88)"><path fill="#3a1519" d="M-54-6H-42V0H-54ZM42-6H54V0H42Z"/><path fill="#6b2a2e" d="M-52-88H52V-6H-52Z"/><path fill="#8a3b3c" d="M-52-88H52V-82H-52Z"/><path fill="#4b1c21" d="M-45-76H45V-46H-45ZM-45-24H45V-9H-45Z"/><path fill="none" stroke="#c98f4e" stroke-width="1.5" opacity=".75" d="M-41-72H41V-50H-41ZM-41-20H41V-12H-41Z"/><path fill="#823438" d="M-58-93H58V-87H-58Z"/><path fill="#d9a05c" opacity=".7" d="M-58-93H58V-91.5H-58Z"/>
+    <g><path fill="#f3e7cd" d="M-19-73Q-9-77 0-72 9-77 19-73V-49Q9-53 0-48-9-53-19-49Z"/><path d="M0-72V-48M-15-67Q-9-69-4-66M-15-61Q-9-63-4-60M4-66Q9-69 15-67M4-60Q9-63 15-61" stroke="#a58a63" stroke-width="1.5" fill="none"/></g>
+    <path fill="#54201f" d="M-58-36H58V-22H-58Z"/><path fill="#8a3b3c" d="M-60-44H-51V-24H-60ZM51-44H60V-24H51Z"/><g class="keys"><path fill="#f6ecd8" d="M-51-42H51V-31H-51Z"/><path d="M${range(13).map(i => `${(-43.7 + i * 7.3).toFixed(1)}-42V-31`).join('M')}" stroke="#b9a583" stroke-width="1.1"/><path fill="#17100f" d="M${[0, 1, 3, 4, 5, 7, 8, 10, 11, 12].map(i => `${(-45.9 + i * 7.3).toFixed(1)}-42h4.4v6.5h-4.4z`).join('M')}"/></g>
+    <g class="lamp"><circle cx="33" cy="-108" r="25" fill="#ffc67a" opacity=".07"/><circle cx="33" cy="-108" r="20" fill="#ffc67a" opacity=".08"/><circle cx="33" cy="-108" r="15" fill="#ffc67a" opacity=".1"/><path d="M33-93V-104" stroke="#c98f4e" stroke-width="3"/><path fill="#c98f4e" d="M25-95.5H41V-93H25Z"/><path fill="#ffd796" d="M25-118H41L47-102H19Z"/><path fill="#fff0cb" d="M27.5-115H34L35-105H24Z"/></g>
+    <g><path fill="none" stroke="#cfe0e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M-42-112H-24L-33-102ZM-33-102V-94M-38-93.5H-28"/><circle cx="-34" cy="-108.5" r="2" fill="#9fb06a"/></g></g>`, 55, .45),
   // A toadstool cottage
   forest: figure(`<path fill="#f3e4c3" d="M-25-60Q-27-14-35 0H35Q27-14 25-60Z"/><path fill="#d3bd92" d="M10-60H25Q27-14 35 0H18Q16-30 10-60Z"/><path fill="#b98f6a" d="M-46-55Q0-70 46-55 28-42 0-42-28-42-46-55Z"/><g class="cap"><path fill="#e0452f" d="M-54-56Q-50-113 0-114 50-113 54-56 28-50 0-50-28-50-54-56Z"/><path fill="#000" opacity=".14" d="M24-108Q51-96 54-56 40-52 22-51 38-78 24-108Z"/>
     <g fill="#fff6e6"><ellipse cx="-8" cy="-94" rx="11" ry="8"/><ellipse cx="-33" cy="-74" rx="8" ry="9"/><ellipse cx="22" cy="-76" rx="10" ry="9"/><ellipse cx="43" cy="-64" rx="5" ry="6"/><ellipse cx="-7" cy="-62" rx="8" ry="5"/><ellipse cx="24" cy="-101" rx="5" ry="3.5"/></g></g>
@@ -648,11 +651,26 @@ const SCENES = {
       ${tnt(578, 850, .95)}${tnt(1024, 850, .95)}${tnt(60, 868, 1.2)}${tnt(1540, 868, 1.2)}
       <g transform="translate(300 330)">${blast(226, 150, 15, '#ffe14d', 1)}</g>${word('KABOOM!', 300, 336, .8, -9, '#ff4b4b')}<g transform="translate(1350 700)">${blast(168, 108, 13, '#46e0ea', 2)}</g>${word('POW!', 1350, 704, .74, 8, '#fff')}`;
   },
+  // A jazz bar after midnight: light through the blinds, rain on the window, one quiet sign, and a pool of light for the piano
   contemporary: () => {
-    const lines = [['#29c4ff', 'M560 0Q700 240 600 520T760 900'], ['#a44bff', 'M1040 0Q900 220 1005 470T860 900'], ['#5b6bff', 'M0 620Q420 380 620 640T1100 860'], ['#d64bff', 'M1600 240Q1180 460 1010 250T640 40']];
-    return `<defs>${grad('a', [[0, '#130c36'], [.5, '#090719'], [1, '#0c0a2a']])}${glow('g', '#3a2bd0')}${glow('h', '#0a7cc4')}</defs>${fill('a')}
-      <circle cx="1040" cy="120" r="420" fill="url(#g)" opacity=".55"/><circle cx="560" cy="800" r="420" fill="url(#h)" opacity=".42"/>
-      ${lines.map(([c, d]) => [[46, .05], [22, .09], [8, .2], [2, .9]].map(([w, o]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('')).join('')}`;
+    const sign = (d, c, w = 5) => [[w * 6, .05], [w * 3, .1], [w, .85]].map(([k, o]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + `<path d="${d}" fill="none" stroke="#fff3da" stroke-width="${w * .3}" opacity=".6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const bricks = range(22).map(r => `M0 ${40 + r * 32}H1600${range(21).map(i => `M${i * 80 + r % 2 * 40} ${8 + r * 32}V${40 + r * 32}`).join('')}`).join('');
+    const pendant = (x, y) => `<path d="M${x} 0V${y}" stroke="#0a0709" stroke-width="4"/><ellipse cx="${x}" cy="${y + 40}" rx="170" ry="130" fill="url(#w)" opacity=".5"/><path fill="#2c1c1c" d="M${x - 9} ${y - 8}H${x + 9}L${x + 38} ${y + 22}H${x - 38}Z"/><path d="M${x - 38} ${y + 22}H${x + 38}" stroke="#a8743a" stroke-width="3"/><ellipse cx="${x}" cy="${y + 24}" rx="21" ry="6" fill="#ffd9a0"/>`;
+    const table = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="-128" rx="150" ry="110" fill="url(#w)" opacity=".7"/><path fill="#0b0809" d="M-7-84H7V-6H-7ZM-44-6H44V2H-44Z"/><ellipse cy="-86" rx="98" ry="15" fill="#3b2220"/><ellipse cy="-89" rx="98" ry="14" fill="#57322b"/><ellipse cx="-8" cy="-91" rx="42" ry="7" fill="#d69a5a" opacity=".45"/><path d="M-10-92V-116" stroke="#a8743a" stroke-width="5"/><path fill="#e9b26a" d="M-24-150H4L16-114H-36Z"/><path fill="#ffe0a8" d="M-19-146H-6L-4-118H-29Z"/><path d="M42-126H70L56-108ZM56-108V-94M47-93H65" fill="none" stroke="#b9c9c9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/></g>`;
+    const bottle = (x, h, c) => `<path fill="${c}" d="M${x} 0V${-h * .62}Q${x} ${-h * .72} ${x + 8} ${-h * .76}V${-h}H${x + 16}V${-h * .76}Q${x + 24} ${-h * .72} ${x + 24} ${-h * .62}V0Z"/><path d="M${x + 5}-6V${-h * .58}" stroke="#ffe0a8" stroke-width="2.5" opacity=".35"/>`;
+    const skyline = 'M0 390V214H48V170H92V236H128V120H152V96H168V120H196V262H236V188H290V236H320V390Z';
+    return `<defs>${grad('a', [[0, '#120d13'], [.55, '#21161b'], [1, '#160e11']])}${grad('f', [[0, '#3c2320'], [1, '#170d0e']])}${grad('n', [[0, '#0e1a26'], [1, '#2a3a45']])}${grad('b', [[0, '#e2b27a', 0], [.3, '#e2b27a'], [.7, '#e2b27a'], [1, '#e2b27a', 0]], false)}${glow('w', '#e8a860')}${glow('m', '#cfd9d2')}<clipPath id="p"><path d="M0 0H320V390H0Z"/></clipPath></defs>${fill('a')}
+      <path d="${bricks}" stroke="#000" stroke-width="3" opacity=".22" fill="none"/>
+      <g transform="translate(500 140) skewY(-9)" fill="url(#b)" opacity=".1">${range(11).map(i => `<path d="M0 ${i * 52}H620V${i * 52 + 25}H0Z"/>`).join('')}</g>
+      <ellipse cx="800" cy="800" rx="560" ry="330" fill="url(#w)" opacity=".4"/>
+      <g transform="translate(112 118)"><path fill="#0a0709" d="M-18-18H338V414H-18Z"/><path fill="url(#n)" d="M0 0H320V390H0Z"/><g clip-path="url(#p)"><circle cx="236" cy="78" r="92" fill="url(#m)" opacity=".4"/><circle cx="236" cy="78" r="29" fill="#dfe3d6"/><path fill="#0b131b" d="${skyline}"/><path fill="#d9a35c" opacity=".75" d="${[[14, 240], [30, 262], [62, 196], [74, 226], [138, 150], [138, 186], [152, 222], [210, 284], [250, 214], [270, 246], [250, 284], [102, 268]].map(([x, y]) => `M${x} ${y}h8v11h-8z`).join('')}"/><path d="${range(30).map(i => `M${spot(i, 7, 330).toFixed(0)} ${spot(i, 3, 370).toFixed(0)}l-6 24`).join('')}" stroke="#a9c0c8" stroke-width="1.6" opacity=".3"/><g fill="#0a0709" opacity=".6">${range(8).map(i => `<path d="M0 ${i * 17}H320V${i * 17 + 9}H0Z"/>`).join('')}</g></g><path d="M160 0V390M0 208H320" stroke="#0a0709" stroke-width="9"/><path fill="#2a1a1a" d="M-26 402H346V420H-26Z"/></g>
+      <g transform="translate(1262 196)">${sign('M-104-48H-62M-76-48V18Q-78 42-100 40-114 38-116 24M-38 40-14-50 12 40M-29 12H4M32-48H78L32 40H80M100-48H146L100 40H148', '#d98f4e', 5)}${sign('M-116 74Q16 98 148 74', '#a8566a', 3.5)}</g>
+      ${pendant(612, 34)}${pendant(988, 34)}
+      <g transform="translate(1120 640)"><path fill="#0b0809" d="M-14 0H270V12H-14Z"/><ellipse cx="128" cy="-30" rx="190" ry="80" fill="url(#w)" opacity=".35"/>${bottle(4, 92, '#3d2a20')}${bottle(38, 112, '#23352e')}${bottle(74, 84, '#5a2a24')}${bottle(110, 118, '#4a3218')}${bottle(148, 96, '#1f2c36')}${bottle(184, 108, '#4b2020')}${bottle(222, 88, '#3b331c')}</g>
+      <path fill="url(#f)" d="M0 742H1600V900H0Z"/><path fill="#0b0708" d="M0 730H1600V744H0Z"/>${sign('M0 746H1600', '#a8566a', 3)}<path d="M0 786H1600M0 838H1600M300 744 230 786M700 744 680 786M1120 744 1150 786M480 786 420 838M900 786 910 838M1330 786 1400 838M160 838 60 900M660 838 630 900M1080 838 1120 900" stroke="#000" stroke-width="3" opacity=".3"/>
+      <ellipse cx="800" cy="858" rx="250" ry="40" fill="#e8a860" opacity=".2"/><ellipse cx="800" cy="858" rx="160" ry="25" fill="#ffd9a0" opacity=".2"/>
+      <g transform="translate(1410 860) rotate(6) scale(.92)"><path fill="#1c0f0f" d="M-9-470H9V-250H-9Z"/><path fill="#3a201b" d="M-13-496Q0-514 13-496L9-462H-9Z"/><path d="M-20-484H20M-19-472H19" stroke="#8a6a4a" stroke-width="5" stroke-linecap="round"/><path fill="#6e3a26" d="M0-300Q46-300 60-262 66-232 48-204 42-186 58-164 92-120 78-62 62-14 0-14T-78-62Q-92-120-58-164-42-186-48-204-66-232-60-262-46-300 0-300Z"/><path fill="#8d4f31" d="M-6-290Q-46-286-52-256-54-230-40-206-32-184-48-160-78-118-68-68-58-34-20-26-50-70-38-130-26-170-28-208-34-256-6-290Z"/><path fill="#1c0f0f" d="M-8-300H8L11-150H-11ZM-12-62H12L6-24H-6Z"/><path d="M-33-150Q-22-140-28-122-33-106-24-98M33-150Q22-140 28-122 33-106 24-98" stroke="#1c0f0f" stroke-width="5" fill="none" stroke-linecap="round"/><path fill="#c99a62" d="M-20-112H20V-106H-20Z"/><path d="M-5-470V-60M0-470V-60M5-470V-60" stroke="#d9c39a" stroke-width="1.3" opacity=".8"/><path d="M0-14V4" stroke="#8a6a4a" stroke-width="5"/></g>
+      ${table(300, 836, 1.15)}`;
   },
   forest: () => {
     const trunk = (x, w, c) => `<path fill="${c}" d="M${x - w} 900Q${x - w * .5} 500 ${x - w * .7} 0H${x + w * .7}Q${x + w * .5} 500 ${x + w * 1.1} 900Z"/>`;
