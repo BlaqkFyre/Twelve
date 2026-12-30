@@ -285,13 +285,13 @@ function drawGame(v) {
   const them = 1 - game.persp;
   const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
   show('game', `<section class="game" aria-label="Game table">
-    <header class="score"><div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}<span>TWELVE</span></div>
+    <header class="score"><div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}<span>TWELVE</span></div>${canNudge(v) ? `<button class="nudge" data-act="nudge" aria-label="Hurry ${esc(v.players[them].name)} up" hidden>${I.clock}</button>` : ''}
       <div class="names">${nameTag(v, order[0])}<button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button>${nameTag(v, order[1])}</div>
       <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1})"></button></header>
     <p class="status" role="status"></p>
     <div class="board"><div class="grid12">${v.grids[game.persp].map((_, i) => `<button class="tile" data-act="tile" data-i="${i}"></button>`).join('')}</div></div>
     <div class="deck"><div class="piles"><button class="pile" data-act="draw"></button><div class="held"></div><button class="pile" data-act="take"></button></div>
-      <div class="actions"></div>${canNudge(v) ? `<button class="nudge" data-act="nudge" aria-label="Hurry ${esc(v.players[them].name)} up" hidden>${I.clock}</button>` : ''}</div>
+      <div class="actions"></div></div>
     <aside class="opp panel"><h2></h2><div data-opp></div></aside></section>`);
   paint(v);
 }
@@ -792,7 +792,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', fullScreen);
 // The figure can be tapped. It isn't a button, as it does nothing in the game; Luke's hidden clock still gets its own taps.
 document.addEventListener('click', e => {
-  if (page !== 'game' || $('dialog[open]') || $('.held .tile') || e.target.closest('[data-act]:not(.nudge), .tile')) return;
+  if (page !== 'game' || $('dialog[open]') || $('.held .tile') || e.target.closest('[data-act], .tile')) return;
   const b = $('#figure .all').getBoundingClientRect();
   if (e.clientX > b.left - 8 && e.clientX < b.right + 8 && e.clientY > b.top - 8 && e.clientY < b.bottom + 8) react('tap');
 });
