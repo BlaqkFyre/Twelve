@@ -90,12 +90,13 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 /* Shaped tiles: --shape cuts them out, and --rim draws the edge that runs around a face-up one */
 .back, .face { clip-path: var(--shape, none); }
 [data-theme="castle"] .face b { margin-bottom: 10%; }
-:is([data-theme="pixel"], [data-theme="coffee"]) .face { box-shadow: none; }
+:is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .face { box-shadow: none; }
 :is([data-theme="castle"], [data-theme="pixel"], [data-theme="coffee"]) .tile.match { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px var(--accent)); }
-:is([data-theme="pixel"], [data-theme="coffee"]) .face::after { content: ""; position: absolute; inset: 0; background: var(--rim) 0 0 / 100% 100%; }
+:is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .face::after { content: ""; position: absolute; inset: 0; background: var(--rim) 0 0 / 100% 100%; }
 :is([data-theme="pixel"], [data-theme="coffee"]) .face b { font-size: calc(var(--t) * .52); }
 [data-theme="pixel"] .face b { top: 3%; text-shadow: 0 .045em 0 #fff, .045em 0 0 #fff, -.045em 0 0 #fff, 0 -.045em 0 #fff, .045em .09em 0 rgb(34 26 72 / .3); } [data-theme="pixel"] .mot { right: 8%; bottom: 7%; width: 26%; height: 26%; z-index: 2; }
 [data-theme="coffee"] .face b { left: -2%; top: 1%; text-shadow: 0 .035em 0 rgb(255 255 255 / .65); } [data-theme="coffee"] .mot { right: 41%; bottom: 8.5%; width: 22%; height: 22%; z-index: 2; }
+[data-theme="hybrid"] .face::before { display: none; } [data-theme="hybrid"] .face b { top: -2%; z-index: 2; text-shadow: .035em .045em 0 rgb(255 255 255 / .8); } [data-theme="hybrid"] .mot { right: 7%; bottom: 8%; width: 28%; height: 28%; z-index: 2; }
 .tile.gone { box-shadow: inset 0 0 0 1.5px var(--line); opacity: .45; }
 .tile.gone .flipper { display: none; }
 .tile.can { cursor: pointer; }
@@ -175,7 +176,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .in-hand { display: inline-block; white-space: nowrap; padding: 3px 9px; border-radius: 12px; background: rgb(8 12 24 / .72); color: #fff; } /* it sits over the theme's little figure */
 .pile { padding: 0; position: relative; text-align: center; color: var(--ink); font-size: .78rem; }
 .pile .tile { box-shadow: 0 3px 0 #d9c9a6, 0 6px 0 #9c8a66, 0 9px 0 #d9c9a6, 0 14px 14px rgb(0 0 0 / .4); margin-bottom: 9px; }
-:is([data-theme="pixel"], [data-theme="coffee"]) .pile .tile { box-shadow: none; filter: drop-shadow(0 5px 0 var(--stack)) drop-shadow(0 6px 6px rgb(0 0 0 / .5)); }
+:is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .pile .tile { box-shadow: none; filter: drop-shadow(0 5px 0 var(--stack)) drop-shadow(0 6px 6px rgb(0 0 0 / .5)); }
 [data-theme="castle"] .pile .tile { box-shadow: none; filter: drop-shadow(0 5px 0 #57503f) drop-shadow(0 6px 6px rgb(0 0 0 / .5)); }
 .pile.can { cursor: pointer; } .pile .tile.can { cursor: inherit; }
 .held { min-height: calc(var(--t) * 1.08); }

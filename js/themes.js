@@ -3,7 +3,7 @@
 // The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
   { id: 'refined', name: 'Swanky', note: 'Navy and warm gold', bar: '#0b1626' },
-  { id: 'hybrid', name: 'Kaboom', note: 'Bold and bright', bar: '#101436' },
+  { id: 'hybrid', name: 'Kaboom', note: 'A comic book with a short fuse', bar: '#31207f' },
   { id: 'contemporary', name: 'Afterglow', note: 'Dark with city glow', bar: '#0a0820' },
   { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
   { id: 'sea', name: 'Mermazing', note: 'Underwater kingdom', bar: '#0a4a63' },
@@ -27,6 +27,7 @@ const spin = (n, cx, cy, shape) => range(n).map(i => `<g transform="rotate(${360
 
 const flake = (cx, cy, r, w) => `<g fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${spin(6, cx, cy,
   `<path d="M${cx} ${cy}V${cy - r}M${cx - r * .24} ${cy - r * .92}L${cx} ${cy - r * .68}L${cx + r * .24} ${cy - r * .92}M${cx - r * .26} ${cy - r * .62}L${cx} ${cy - r * .38}L${cx + r * .26} ${cy - r * .62}"/>`)}</g>`;
+const burst = (x, y, out, inn, n = 9) => 'M' + range(n * 2).map(i => { const r = i % 2 ? inn : out, a = i * Math.PI / n; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; }).join('L') + 'Z';
 const twelve = (y, size) => `<text x="50" y="${y}" text-anchor="middle" font-size="${size}" fill="currentColor" font-family="Palatino Linotype, Palatino, Book Antiqua, Noto Serif, serif" font-weight="700">12</text>`;
 const crown = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="currentColor" d="M-20 12 -24-12-11-2 0-19 11-2 24-12 20 12ZM-20 15H20V20H-20Z"/>`;
 
@@ -63,7 +64,6 @@ BACKS.gridiron = `<g stroke="currentColor"><rect x="6" y="6" width="88" height="
 BACKS.matilda = corners + `<g>${[1, -1].map(s => `<g transform="translate(50 54) scale(${s * .84} .84) rotate(-14)"><path fill="#8fc0a0" d="M4 4Q16-8 28-4 40 2 44 18 30 12 20 14 10 14 4 4Z"/></g>`).join('')}<path fill="#b7d9bf" d="M46 66Q40 82 50 98 60 82 54 66Z"/><path fill="#8fc0a0" d="M36 60Q22 66 16 84 32 82 42 70ZM64 60Q78 66 84 84 68 82 58 70Z"/></g><g transform="translate(16 13) scale(1.7)">${PINK_BLOOM}</g>`;
 BACKS.space = `<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".45"/><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".7"><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(-28 50 54)"/><ellipse cx="50" cy="54" rx="38" ry="15" transform="rotate(38 50 54)" stroke-dasharray="3 4"/></g><g fill="#ffe27a"><circle cx="20" cy="22" r="1.8"/><circle cx="80" cy="26" r="1.3"/><circle cx="24" cy="88" r="1.3"/><circle cx="77" cy="89" r="1.9"/><circle cx="50" cy="17" r="1.2"/></g><g transform="rotate(32 50 54) translate(24 27) scale(1.3)">${ROCKET}</g>`;
 BACKS.sea = corners + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 78H57L60 71Q82 58 78 41 73 37 68 39 65 27 57 29 50 20 43 29 35 27 32 39 27 37 22 41 18 58 40 71Z"/><path d="M50 70V31M45.5 70 33 41M54.5 70 67 41M41.5 69 24 47M58.5 69 76 47"/><path d="M26 89q6-5 12 0t12 0 12 0 12 0" opacity=".7"/></g>';
-BACKS.hybrid = BACKS.refined;
 BACKS.christmas = BACKS.snow;
 // "Surprise me" deals the looks out like tiles: every one turns up once before any repeats. The order comes from
 // the match's id, so it survives a reload, and two phones that both use it see the same look without sharing anything.
@@ -163,12 +163,23 @@ const MOTIFS = {
 };
 export const motif = (id, group) => (MOTIFS[id] ? `<svg class="mot" viewBox="0 0 40 40" aria-hidden="true">${MOTIFS[id][group]}</svg>` : '');
 
+// Comic-book things with a thick ink line: a bomb, a bang, a bolt, a firework and a stick of dynamite
+const inked = (art, w = 2.2) => `<g stroke="#170d3a" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
+const BANG = inked(`<path fill="#ff4b4b" d="${burst(20, 20, 18.5, 11.5, 9)}"/><path fill="#ffe14d" stroke-width="1.6" d="${burst(20, 20.5, 11.5, 6.5, 8)}"/>`);
+const BOMB = inked('<path fill="none" stroke-width="5" d="M25 11Q28 4 34 6"/><path fill="none" stroke="#f2d9a8" stroke-width="2" d="M25 11Q28 4 34 6"/><circle cx="18" cy="24" r="13" fill="#6a4df0"/><path fill="#a9b2e8" d="M20 9 29 13 27 18 18 13Z"/><path fill="none" stroke="#d9d0ff" stroke-width="2.6" d="M9.5 21Q11 16 15 14.5"/>') + inked(`<path fill="#ffe14d" d="${burst(34.5, 6.5, 5.2, 2.6, 7)}"/>`, 1.4);
+MOTIFS.hybrid = {
+  neg: inked('<path fill="#46e0ea" d="M23 3 7 23H17L13 37 33 16H22L29 3Z"/>'), zero: inked('<path fill="#fff" d="M8 31Q1 25 7 19 7 11 15 12 20 4 27 10 35 10 34 18 40 26 32 31Z"/><path fill="none" stroke="#b7a9ee" d="M13 26Q18 22 23 26"/>'),
+  low: inked('<path fill="#ff4b4b" d="M20 2 28 14H12Z"/><path fill="#fff" d="M13 14H27V31H13Z"/><path fill="#46e0ea" stroke-width="1.4" d="M13 19H27V25H13Z"/><path fill="none" d="M20 31V38"/>'), mid: BANG,
+  high: inked('<path fill="#ff4b4b" d="M8 13H17V37H8ZM17 13H26V37H17Z"/><path fill="#d42b3f" d="M26 13H34V37H26Z"/><path fill="#ffe14d" d="M6 20H36V29H6Z"/><path fill="none" d="M21 13Q21 4 29 5"/>') + inked(`<path fill="#ffe14d" d="${burst(31, 6, 5.5, 2.6, 7)}"/>`, 1.4),
+};
+BACKS.hybrid = `<path fill="#4a33c4" d="M0 0H100V108H0Z"/><path d="${range(7).map(r => range(8 - r).map(i => `M${7 + i * 11 + r % 2 * 5.5} ${7 + r * 10}h.01`).join('')).join('')}" stroke="#6a50ea" stroke-width="6" stroke-linecap="round"/><path fill="#ff4b4b" stroke="#170d3a" stroke-width="3.5" stroke-linejoin="round" d="${burst(50, 55, 43, 28, 12)}"/><path fill="#ffc83a" d="${burst(50, 55, 32, 22, 11)}"/><g transform="translate(26.5 29) scale(1.24)">${BOMB}</g><rect x="2.5" y="2.5" width="95" height="103" rx="12" fill="none" stroke="#170d3a" stroke-width="5"/>`;
+
 /* ---------- Emblem above the name ---------- */
 
 export function emblem(id) {
   const art = {
     forest: `<g transform="translate(40 4) scale(1)">${LEAF}</g><g transform="translate(80 4) scale(-1 1)">${LEAF}</g>`,
-    castle: crown(60, 24, .8),
+    castle: crown(60, 24, .8), hybrid: `<g transform="translate(40 1)">${BOMB}</g>`,
     pixel: `<g transform="translate(40 1)">${COIN}</g>`, coffee: `<g transform="translate(40 1)">${LATTE}</g>`,
     matilda: `<g transform="translate(40 1)">${PINK_BLOOM}</g>`, quilt: `<g transform="translate(40 1)">${SPOOL}</g>`, code: `<g transform="translate(40 1)">${DUCK}</g>`,
     footy: `<g transform="translate(40 1)">${BADGE}</g>`, gridiron: `<g transform="translate(40 1)">${HELMET}</g>`,
@@ -205,7 +216,6 @@ const bubbles = n => range(n).map(i => dot('fall rise', spot(i, 7, 1600), spot(i
 // The little figure between the two piles stands on the same spot in every theme. Its art is drawn upwards from 0 0,
 // and stays within 55 or so of the middle near the ground, so the buttons don't cover it.
 const figure = (art, shadow, dark = .3) => `<g transform="translate(800 862)"><ellipse cy="1" rx="${shadow}" ry="8" fill="#000" opacity="${dark}"/><g class="all">${art}</g></g>`;
-const burst = (x, y, out, inn, n = 9) => 'M' + range(n * 2).map(i => { const r = i % 2 ? inn : out, a = i * Math.PI / n; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; }).join('L') + 'Z';
 const spin8 = (x, y, r) => { const at = i => [x + Math.cos((i + .5) * Math.PI / 4) * r, y + Math.sin((i + .5) * Math.PI / 4) * r].map(n => n.toFixed(1)).join(' '), k = (r * .42).toFixed(1); return `M${at(0)}${range(8).map(i => `A${k} ${k} 0 0 1 ${at(i + 1)}`).join('')}Z`; }; // a scalloped disc
 const both = shape => shape + `<g transform="scale(-1 1)">${shape}</g>`; // the same on the left and right
 const ASTRONAUT = `<rect x="-24" y="-75" width="48" height="42" rx="10" fill="#8d97bd"/>${both('<path fill="#e4e9f8" d="M1.5-38H16V-8H1.5Z"/><path fill="#8d97bd" d="M1.5 1V-10H11Q19-9 19 1Z"/>')}
@@ -483,8 +493,8 @@ export const FIGURES = {
     <ellipse cx="0" cy="-33" rx="35" ry="6" fill="#10131c"/><ellipse cx="0" cy="-34" rx="33" ry="5" fill="#2c3140"/><ellipse cx="0" cy="-34" rx="10" ry="1.8" fill="#e8b95c"/><g class="crank"><path d="M39-17H49V-8" stroke="#e8b95c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
     <path fill="#8a5232" d="M-38-31H38V-6H-38Z"/><path fill="#6b3c22" d="M20-31H38V-6H20Z"/><path fill="#5a311b" d="M-43-7H43V0H-43Z"/><path fill="#a8683f" d="M-41-33H41V-28H-41Z"/><path d="M-30-22H30V-12H-30ZM0-22 6-17 0-12-6-17Z" fill="none" stroke="#e8b95c" stroke-width="1.8"/></g>`, 43, .35),
   // A cheeky cartoon bomb
-  hybrid: figure(`<path d="M15-80Q22-104 38-98" stroke="#f2d9a8" stroke-width="5" fill="none" stroke-linecap="round"/><g class="spark"><path fill="#ff8a2a" d="${burst(41, -99, 17, 8)}"/><path fill="#ffe14d" d="${burst(41, -99, 10, 5)}"/></g>
-    <circle cy="-40" r="40" fill="#6a4df0"/><path fill="#4b31c4" d="M27-69.5A40 40 0 1 1-37-24Q-8-6 18-26 36-42 27-69.5Z"/><path fill="#8f9bd8" d="M3-83 22-76 18-65-1-72Z"/><path d="M-28-52Q-24-64-13-69" stroke="#cfc4ff" stroke-width="6" stroke-linecap="round" fill="none"/>
+  hybrid: figure(`<path d="M15-80Q22-104 38-98" stroke="#170d3a" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15-80Q22-104 38-98" stroke="#f2d9a8" stroke-width="5" fill="none" stroke-linecap="round"/><g class="spark"><path fill="#ff8a2a" stroke="#170d3a" stroke-width="4" stroke-linejoin="round" d="${burst(41, -99, 17, 8)}"/><path fill="#ffe14d" d="${burst(41, -99, 10, 5)}"/></g>
+    <circle cy="-40" r="40" fill="#6a4df0" stroke="#170d3a" stroke-width="7"/><path fill="#4b31c4" d="M27-69.5A40 40 0 1 1-37-24Q-8-6 18-26 36-42 27-69.5Z"/><path fill="#a9b2e8" stroke="#170d3a" stroke-width="4" stroke-linejoin="round" d="M3-83 22-76 18-65-1-72Z"/><path d="M-28-52Q-24-64-13-69" stroke="#cfc4ff" stroke-width="6" stroke-linecap="round" fill="none"/>
     <circle cx="-11" cy="-44" r="8.5" fill="#fff"/><circle cx="12" cy="-44" r="8.5" fill="#fff"/><circle cx="-8.5" cy="-43" r="4" fill="#15183c"/><circle cx="14.5" cy="-43" r="4" fill="#15183c"/><path d="M-21-57-6-53M22-57 7-53" stroke="#15183c" stroke-width="4" stroke-linecap="round"/><path fill="#15183c" d="M-13-29Q1-24 16-30 14-14 1-14-11-15-13-29Z"/><path fill="#ff6b81" d="M-6-18.5Q1-24 9-19 5-14.5 1-14.5-3-14.5-6-18.5Z"/>`, 36, .45),
   // A neon flamingo
   contemporary: figure(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${neon('M-30-2A30 5 0 1 0 30-2 30 5 0 1 0-30-2Z', '#29c4ff')}${neon('M-5-37V-5M5-39 17-25-2-17', '#ff9a5f')}${neon('M-42-46Q-24-72 6-68 24-60 16-46 2-32-18-36-32-40-42-46ZM-22-50Q-8-58 4-48', '#ff5fc8')}<g class="neck">${neon('M16-54Q36-66 24-82 10-98 19-110 30-122 39-108', '#ff5fc8')}${neon('M39-108Q49-105 46-94 42-99 37-100', '#ffd45e')}<circle cx="29" cy="-107" r="2.2" fill="#fff" stroke="none"/></g></g>`, 0, 0),
@@ -566,19 +576,35 @@ const SCENES = {
       ${arch(262, -40, .9, 9)}${arch(240, -14, .75, 4)}${arch(224, 6, .4, 2)}${[330, 1270].map(lamp).join('')}${[70, 520, 1080, 1530].map(pillar).join('')}
       <path fill="url(#f)" d="M0 770H1600V900H0Z"/>${range(15).map(i => `<path d="M${800 + (i - 7) * 74} 770 ${800 + (i - 7) * 250} 900" stroke="#e6b75c" stroke-width="2" opacity=".28"/>`).join('')}<path d="M0 796H1600M0 836H1600" stroke="#e6b75c" stroke-width="2" opacity=".28"/><path fill="#d9a94f" d="M0 766H1600V773H0Z"/><ellipse cx="800" cy="850" rx="330" ry="56" fill="url(#g)" opacity=".34"/>`;
   },
-  // A comic-book panel: rays, dots and one enormous bang behind the bomb
+  // A comic-book city at sundown: inked rooftops, dotted sky, and something going off behind the bomb
   hybrid: () => {
-    const ray = (i, n, r) => { const at = k => `${(800 + Math.sin(k * 2 * Math.PI / n) * r).toFixed(0)} ${(830 - Math.cos(k * 2 * Math.PI / n) * r).toFixed(0)}`; return `<path d="M800 830L${at(i)}L${at(i + .5)}Z"/>`; };
-    const bang = (r, inn, n, c, k = 0) => `<path fill="${c}" d="M${range(n * 2).map(i => { const q = (i % 2 ? inn : r * (.86 + (i * 7 + k) % 5 * .07)), a = (i + k) * Math.PI / n; return `${(800 + Math.sin(a) * q).toFixed(0)} ${(842 - Math.cos(a) * q * .8).toFixed(0)}`; }).join('L')}Z"/>`;
-    const dots = (x, y, dx, dy, c, n = 13) => `<g fill="${c}">${range(9).map(r => range(Math.max(0, n - r)).map(i => `<circle cx="${x + dx * (i * 34 + r % 2 * 17)}" cy="${y + dy * r * 30}" r="${Math.max(1.5, 14 - r * 1.15 - i * .7).toFixed(1)}"/>`).join('')).join('')}</g>`;
-    const puff = (x, y, s, c, d) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${d}" d="M-92 34Q-128 8-96-22-98-62-54-60-34-96 6-74 48-92 62-50 106-48 98-6 122 26 84 46Z"/><path fill="${c}" d="M-84 26Q-112 4-84-20-84-52-48-50-30-82 4-62 42-78 54-42 88-40 82-8 100 16 72 30Z"/></g>`;
-    const word = (t, x, y, a, size, c) => `<g transform="translate(${x} ${y}) rotate(${a})" font-family="Impact, Haettenschweiler, Arial Black, sans-serif" font-size="${size}" text-anchor="middle" font-weight="900"><text x="8" y="9" fill="#0a0d2c">${t}</text><text fill="${c}" stroke="#0a0d2c" stroke-width="8" paint-order="stroke">${t}</text></g>`;
-    const star = (x, y, r, c, k) => `<g transform="translate(${x - 800} ${y - 842})">${bang(r * 1.12, r * .72, 13, '#0a0d2c', k)}${bang(r, r * .66, 13, c, k)}</g>`;
-    return `<defs>${grad('a', [[0, '#1d1f6b'], [1, '#2c2a92']])}${glow('g', '#ff5c8a')}</defs>${fill('a')}<g fill="#34329f">${range(20).map(i => ray(i, 20, 1500)).join('')}</g>
-      ${dots(0, 0, 1, 1, '#17b8c4')}${dots(1600, 0, -1, 1, '#ff4f8b')}${dots(548, 0, 1, 1, '#17b8c4', 8)}${dots(1052, 0, -1, 1, '#ff4f8b', 8)}
-      <circle cx="800" cy="842" r="470" fill="url(#g)" opacity=".5"/>${bang(350, 226, 17, '#0a0d2c', 1)}${bang(334, 214, 17, '#ff4b3a', 1)}${bang(262, 172, 15, '#ff9a2e', 2)}${bang(196, 132, 13, '#ffd83d', 3)}
-      ${star(306, 330, 206, '#ffd83d', 1)}${word('KABOOM!', 306, 352, -9, 84, '#ff4b3a')}${star(1320, 676, 158, '#24d3d8', 2)}${word('POW!', 1320, 700, 8, 88, '#fff')}
-      ${puff(130, 850, 1.5, '#fff', '#b9c0ff')}${puff(400, 880, 1.2, '#dfe3ff', '#9aa3f0')}${puff(1470, 850, 1.5, '#fff', '#b9c0ff')}${puff(1200, 884, 1.2, '#dfe3ff', '#9aa3f0')}${puff(585, 906, .62, '#fff', '#b9c0ff')}${puff(1015, 906, .62, '#fff', '#b9c0ff')}`;
+    const INK = '#170d3a', ink = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+    // Each band of sky breaks into the next through rows of growing dots, like old newsprint
+    const band = (y, c) => `<path fill="${c}" d="M0 ${y}H1600V900H0Z"/>${range(5).map(r => `<path d="${range(46).map(i => `M${i * 36 + r % 2 * 18 - 10} ${y - 4 - r * 17}h.01`).join('')}" stroke="${c}" stroke-width="${25 - r * 5}" stroke-linecap="round"/>`).join('')}`;
+    const rays = range(18).map(i => { const at = k => `${(800 + Math.sin(k * Math.PI / 9) * 1500).toFixed(0)} ${(790 - Math.cos(k * Math.PI / 9) * 1500).toFixed(0)}`; return `M800 790L${at(i)}L${at(i + .42)}Z`; }).join('');
+    const blast = (r, inn, n, c, k, w = 8) => `<path fill="${c}" ${ink(w)} d="M${range(n * 2).map(i => { const q = i % 2 ? inn : r * (.84 + (i * 7 + k) % 5 * .08), a = (i + k * .5) * Math.PI / n; return `${(Math.sin(a) * q).toFixed(0)} ${(-Math.cos(a) * q).toFixed(0)}`; }).join('L')}Z"/>`;
+    const lit = ['#ffe14d', '#ffe14d', '#46e0ea', '#ff9a4a'];
+    const block = (x, y, w, c, d, k, cols = 3) => { const gap = w / (cols * 2 + 1), rows = Math.floor((770 - y - 30) / 46); return `<path fill="${c}" ${ink(7)} d="M${x} 790V${y}H${x + w}V790Z"/><path fill="${d}" d="M${x + w * .72} ${y + 3}H${x + w - 3}V790H${x + w * .72}Z"/><path fill="${c}" ${ink(6)} d="M${x - 7} ${y - 13}H${x + w + 7}V${y + 6}H${x - 7}Z"/>${range(rows).map(r => range(cols).map(i => `<rect x="${(x + gap * (i * 2 + 1)).toFixed(0)}" y="${y + 28 + r * 46}" width="${gap.toFixed(0)}" height="25" fill="${(r * 5 + i * 3 + k) % 4 === 0 ? '#2a1a66' : lit[(r * 3 + i + k) % 4]}" ${ink(3.5)}/>`).join('')).join('')}`; };
+    const tank = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-26 0-20-44M26 0 20-44M-24-8 22-36M24-8-22-36" ${ink(6)} fill="none"/><path fill="#ff7a4a" ${ink(6)} d="M-32-44H32V-96H-32Z"/><path fill="#d94a3a" d="M10-47H29V-93H10Z"/><path fill="#ffd23f" ${ink(6)} d="M-38-96 0-128 38-96Z"/></g>`;
+    const far = 'M0 700V560H70V500H150V580H210V470H250V440H290V470H330V600H400V520H480V450H540V560H640V600H700V540H760V610H850V560H910V600H970V540H1060V480H1120V430H1160V480H1200V590H1280V510H1360V560H1420V460H1500V540H1600V790H0Z';
+    // Our own chunky lettering, so it looks the same on every device
+    const GLYPH = { K: ['M0 0H21V27L38 0H62L39 38 64 80H39L21 49V80H0Z', 66], A: ['M18 0H43L62 80H41L38 64H24L21 80H0ZM27 47H35L31 24Z', 63], B: ['M0 0H36Q57 2 55 22 54 34 45 39 58 44 58 60 57 80 34 80H0ZM20 17V31H32Q37 24 32 17ZM20 48V63H33Q39 55 33 48Z', 61], O: ['M31 0Q62 0 62 40T31 80 0 40 31 0ZM31 21Q21 21 21 40T31 59 41 40 31 21Z', 65], M: ['M0 80V0H23L36 34 49 0H72V80H52V38L41 62H31L20 38V80Z', 76], P: ['M0 0H36Q58 2 57 26T34 52H20V80H0ZM20 17V35H33Q38 26 33 17Z', 60], W: ['M0 0H21L27 48 34 10H47L54 48 60 0H81L67 80H47L40.5 44 34 80H14Z', 84], '!': ['M4 0H27L22 53H9ZM6 60H25V80H6Z', 30] };
+    const word = (t, x, y, k, turn, c) => { let at = 0; const parts = [...t].map(l => { const [d, w] = GLYPH[l], out = `<path transform="translate(${at} ${at % 3 ? 3 : -3})" d="${d}"/>`; at += w; return out; }).join(''); return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k}) translate(${-at / 2} -40)" fill-rule="evenodd"><g transform="translate(6 7)" fill="${INK}" ${ink(10)}>${parts}</g><g fill="${INK}" ${ink(12)}>${parts}</g><g fill="${c}">${parts}</g></g>`; };
+    const firework = (x, y, r, c, d) => `<g transform="translate(${x} ${y})" stroke-linecap="round" fill="none"><path d="${range(12).map(i => { const a = i * Math.PI / 6; return `M${(Math.sin(a) * r * .35).toFixed(0)} ${(-Math.cos(a) * r * .35).toFixed(0)}L${(Math.sin(a) * r).toFixed(0)} ${(-Math.cos(a) * r).toFixed(0)}`; }).join('')}" stroke="${c}" stroke-width="${r * .09}"/><path d="${range(12).map(i => { const a = (i + .5) * Math.PI / 6; return `M${(Math.sin(a) * r * .72).toFixed(0)} ${(-Math.cos(a) * r * .72).toFixed(0)}h.01`; }).join('')}" stroke="${d}" stroke-width="${r * .15}"/></g>`;
+    const puff = (x, y, k, c, d) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="${c}" ${ink(9)} d="M-104 40Q-138 8-100-20-100-62-56-58-34-96 8-72 50-92 64-50 108-46 100-4 126 24 92 44Z"/><path fill="${d}" d="M-98 36Q-60 22-34 32 0 12 30 28 66 8 98 4 112 26 90 39Z"/></g>`;
+    const tnt = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${range(3).map(i => `<rect x="${-39 + i * 26}" y="-84" width="26" height="84" rx="5" fill="${i === 2 ? '#d42b3f' : '#ff4b4b'}" ${ink(6)}/>`).join('')}<path fill="#ffe14d" ${ink(6)} d="M-43-58H43V-26H-43Z"/><path d="M-30-49H-14M-22-49V-34M-7-34V-49L7-34V-49M14-49H30M22-49V-34" stroke="${INK}" stroke-width="5" fill="none"/><path d="M0-86Q2-112 24-108" ${ink(6)} fill="none"/><path fill="#ffe14d" ${ink(4)} d="${burst(30, -108, 17, 8, 7)}"/></g>`;
+    return `<rect width="1600" height="900" fill="#31207f"/><path fill="#3b2891" d="${rays}"/>${band(270, '#6f2ba0')}${band(420, '#d23a8e')}${band(545, '#ff6a55')}${band(655, '#ffb03f')}
+      <circle cx="972" cy="62" r="41" fill="#ffe9a0" ${ink(6)}/><path d="M982 34h.01M996 50h.01M990 72h.01M970 86h.01" stroke="#f7b84a" stroke-width="11" stroke-linecap="round"/>
+      ${firework(620, 66, 48, '#46e0ea', '#fff')}${firework(200, 130, 96, '#ffe14d', '#ff8fb8')}${firework(1340, 130, 104, '#46e0ea', '#ffe14d')}${firework(1510, 280, 60, '#ff8fb8', '#fff')}
+      <path fill="#8a2f92" d="${far}"/>
+      ${[[-20, 420, 130, '#4b36b8', '#38268f', 1], [130, 560, 120, '#2a9fc0', '#1f7ba0', 2], [270, 500, 116, '#4b36b8', '#38268f', 3], [404, 600, 96, '#e8447f', '#b92e66', 1], [1100, 590, 100, '#e8447f', '#b92e66', 2], [1216, 490, 120, '#4b36b8', '#38268f', 0], [1352, 570, 116, '#2a9fc0', '#1f7ba0', 3], [1484, 430, 140, '#4b36b8', '#38268f', 2]].map(b => block(...b)).join('')}${tank(190, 546, 1)}${tank(1410, 556, 1)}
+      ${block(500, 230, 124, '#5a41d6', '#4330aa', 2)}${block(976, 300, 124, '#2a9fc0', '#1f7ba0', 1)}${tank(562, 218, .9)}<path d="M1040 286V200M1022 226H1058M1028 210H1052" ${ink(6)} fill="none"/><circle cx="1040" cy="196" r="8" fill="#ff4b4b" ${ink(4)}/>
+      <g transform="translate(800 770)">${blast(330, 200, 17, '#ff4b4b', 1)}${blast(262, 160, 15, '#ff9a2e', 2, 6)}${blast(196, 124, 13, '#ffe14d', 3, 6)}</g>
+      ${puff(610, 760, .82, '#fff', '#c9bdf5')}${puff(990, 760, .82, '#fff', '#c9bdf5')}
+      <path fill="#4a3a9e" d="M0 790H1600V900H0Z"/><path fill="#3a2c86" d="M0 846H1600V900H0Z"/><path d="M800 800 800 900M560 800 480 900M1040 800 1120 900M320 800 160 900M1280 800 1440 900M0 846H1600" stroke="${INK}" stroke-width="4" opacity=".45"/><ellipse cx="800" cy="856" rx="190" ry="34" fill="#7c62ea" opacity=".7"/>
+      <path fill="#ffe14d" ${ink(6)} d="M-10 772H1610V798H-10Z"/><path fill="${INK}" d="${range(41).map(i => `M${i * 40} 774h18l-14 22h-18Z`).join('')}"/>
+      ${tnt(578, 850, .95)}${tnt(1024, 850, .95)}${tnt(60, 868, 1.2)}${tnt(1540, 868, 1.2)}
+      <g transform="translate(300 330)">${blast(226, 150, 15, '#ffe14d', 1)}</g>${word('KABOOM!', 300, 336, .8, -9, '#ff4b4b')}<g transform="translate(1350 700)">${blast(168, 108, 13, '#46e0ea', 2)}</g>${word('POW!', 1350, 704, .74, 8, '#fff')}`;
   },
   contemporary: () => {
     const lines = [['#29c4ff', 'M560 0Q700 240 600 520T760 900'], ['#a44bff', 'M1040 0Q900 220 1005 470T860 900'], ['#5b6bff', 'M0 620Q420 380 620 640T1100 860'], ['#d64bff', 'M1600 240Q1180 460 1010 250T640 40']];
