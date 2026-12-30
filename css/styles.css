@@ -263,12 +263,13 @@ th:first-child, td:first-child { text-align: left; } td.lead { font-weight: 700;
 .switch:last-child:nth-child(odd) { grid-column: span 2; }
 .switch { justify-content: space-between; padding-left: 12px; background: var(--panel2); }
 .switch:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; } .switch input:focus-visible { outline: 0; }
+#install-row:empty { display: none; } #install-row .switch { width: 100%; margin: 0; justify-content: flex-start; background: var(--panel2); } #install-row svg { width: 22px; height: 22px; flex: none; } #install-row span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } #install-row small { font-weight: 400; } #install-row p { cursor: default; }
 .switch input { width: 44px; height: 26px; appearance: none; border-radius: 13px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--panel-muted); position: relative; flex: none; margin: 0; cursor: pointer; }
 .switch input::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--panel-muted); left: 5px; top: 5px; transition: transform .15s; }
 .switch input:checked { background: var(--accent); box-shadow: none; } .switch input:checked::after { transform: translateX(18px); background: var(--accent-ink); }
 @media (max-width: 389px) { .themes button, .switch { font-size: .9rem; } .switch { padding: 4px 7px 4px 9px; gap: 4px; } .switch input { width: 38px; } .switch input:checked::after { transform: translateX(12px); } }
 @media (max-width: 339px) { .surprise small { display: none; } .themes button { gap: 8px; padding-right: 4px; font-size: .84rem; } .switch { font-size: .8rem; } }
-@media (max-height: 800px) { .settings > .panel { gap: 11px; padding: 14px 18px; } .opts { gap: 6px; } .themes button, .switch { min-height: 45px; } }
+@media (max-height: 800px) { .settings > .panel { gap: 8px; padding: 10px 18px 12px; } .opts { gap: 5px; } .themes button, .switch { min-height: 44px; } }
 @media (max-height: 700px) { .settings > .panel { gap: 7px; padding: 8px 14px 11px; } .opts { gap: 5px; } .themes button, .switch { min-height: 44px; } }
 @media (min-width: 700px) { dialog.settings { max-width: 47rem; } .opts { --cols: 4; } }
 .rules { display: grid; gap: 14px; } .rules h3 { font-size: 1rem; margin-bottom: 3px; } .rules p { text-wrap: pretty; }
@@ -296,5 +297,5 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 #pull { display: none; position: fixed; left: 50%; top: -20px; z-index: 40; width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--panel); color: var(--panel-ink); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .45); pointer-events: none; transform: translate(-50%, 0); }
 #pull.on { display: block; opacity: .75; } #pull.ready { opacity: 1; background: var(--accent); color: var(--accent-ink); } #pull svg { display: block; width: 26px; height: 26px; }
 #pull.going svg { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
-.round-btn.mini { margin-left: auto; margin-right: 6px; background: none; box-shadow: none; opacity: .8; } .round-btn.mini svg { width: 20px; height: 20px; }
+.round-btn.mini { color: var(--panel-ink); margin-left: auto; margin-right: 6px; background: none; box-shadow: none; opacity: .8; } .round-btn.mini svg { width: 20px; height: 20px; }
 .sums b, .big-score b { text-shadow: var(--score-pop, none); }

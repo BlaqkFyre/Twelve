@@ -26,6 +26,7 @@ const I = {
   up: icon('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'), close2: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), star: icon('<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.3 9z"/>'),
   clock: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 33 6.5 37.5M30 33 33.5 37.5" stroke="#5b2b1a" stroke-width="3" stroke-linecap="round"/><path fill="#ffc94a" stroke="#7a3f12" stroke-width="1.3" d="M4.5 14A7 7 0 0 1 15 6.5ZM35.5 14A7 7 0 0 0 25 6.5Z"/><g class="hammer"><path d="M20 9V4" stroke="#7a3f12" stroke-width="2"/><circle cx="20" cy="3.5" r="2.2" fill="#7a3f12"/></g><circle cx="20" cy="23" r="14" fill="#e2474f"/><circle cx="20" cy="23" r="14" fill="none" stroke="#8f1f2c" stroke-width="1.3"/><circle cx="20" cy="23" r="10.5" fill="#fffaf0"/><path d="M20 14.5V16M20 30V31.5M11.5 23H13M27 23H28.5" stroke="#8a7a6a" stroke-width="1.4" stroke-linecap="round"/><path d="M20 23 24.5 25.5" stroke="#2b2030" stroke-width="2.2" stroke-linecap="round"/><path class="hand" d="M20 23V16" stroke="#e2474f" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="23" r="1.7" fill="#2b2030"/></svg>',
   refresh: icon('<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 3.5v5h-5"/>'),
+  done: icon('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   dice: icon('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
   double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
 };
@@ -140,14 +141,17 @@ function fullScreen() {
   else if (navigator.userActivation?.isActive !== false) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
 // Installing puts TWELVE on the Home screen as an app. Browsers that can do it hand over their own prompt;
-// for the rest, phones and tablets get the steps. The button goes once it's installed.
+// for the rest, phones and tablets get the steps.
 const APP_KEY = 'twelve-app-v1', inApp = installed || matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
 let offer = null;
-const canInstall = () => !inApp && (!!offer || (matchMedia('(pointer: coarse)').matches && !localStorage[APP_KEY]));
-const lastRow = () => canInstall()
-  ? `<button class="btn" data-act="settings"><span>Themes<small>and settings</small></span></button><button class="btn" data-act="install"><span>Install app<small>to Home screen</small></span></button>`
-  : '<button class="btn" data-act="settings">Themes and settings</button>';
-function offerChanged() { const row = $('#last-row'); if (row) { row.innerHTML = lastRow(); makeRoom(); } }
+// Its row at the end of the settings: a button, or a note that you're in the app already. A computer only gets it if the browser offers.
+function installRow() {
+  if (inApp) return `<p class="switch">${I.done}<span>App installed<small>You’re using it now</small></span></p>`;
+  if (!offer && !matchMedia('(pointer: coarse)').matches) return '';
+  const done = !offer && localStorage[APP_KEY];
+  return `<button class="switch" data-act="install">${done ? I.done : I.take}<span>${done ? 'App installed' : 'Install app'}<small>${done ? 'Open it from your Home screen' : 'Opens full screen'}</small></span></button>`;
+}
+function offerChanged() { const row = $('#install-row'); if (row) row.innerHTML = installRow(); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; localStorage.removeItem(APP_KEY); offerChanged(); });
 addEventListener('appinstalled', () => { offer = null; localStorage[APP_KEY] = 1; $('dialog.install')?.close(); offerChanged(); toast('Installed. Open TWELVE from your Home screen.'); });
 async function install() {
@@ -198,7 +202,7 @@ function home() {
       <button class="btn ${saved || room ? 'alt' : 'main'}" data-act="setup"><span>Share this device<small>Pass it between turns</small></span></button>
       <button class="btn alt" data-act="online"><span>Play on two phones<small>Live, each on your own</small></span></button>
       <div class="row"><button class="btn" data-act="stats">Statistics</button><button class="btn" data-act="rules">How to play</button></div>
-      <div class="row" id="last-row">${lastRow()}</div>
+      <button class="btn" data-act="settings">Themes and settings</button>
     </div></div>`);
   makeRoom();
 }
@@ -698,7 +702,8 @@ function settingsHTML() {
   const pick = (attrs, on, picture, text) => `<button data-act="theme" ${attrs} aria-pressed="${on}"><span class="mini">${picture}</span><span>${text}</span></button>`;
   return `<div class="opts themes" role="group" aria-label="Theme">${pick('class="surprise"', !!prefs.random, I.dice, 'Surprise me <small>New look each round</small>')}
     ${THEMES.map(t => pick(`data-id="${t.id}" data-theme="${t.id}" title="${t.note}"`, !prefs.random && prefs.theme === t.id, `<span class="tile"><span class="flipper"><span class="back">${backArt(t.id)}</span></span></span>`, t.name)).join('')}</div>
-    <div class="opts switches" role="group" aria-label="Settings">${sw('sound', 'Sound')}${sw('calm', 'Less motion')}${sw('pass', canFill ? 'Pass screen' : 'Pass screen between turns')}${canFill ? sw('full', 'Full screen') : ''}</div>`;
+    <div class="opts switches" role="group" aria-label="Settings">${sw('sound', 'Sound')}${sw('calm', 'Less motion')}${sw('pass', canFill ? 'Pass screen' : 'Pass screen between turns')}${canFill ? sw('full', 'Full screen') : ''}</div>
+    <div id="install-row">${installRow()}</div>`;
 }
 
 /* ---------- Taps and typing ---------- */
@@ -709,7 +714,7 @@ const ACTIONS = {
   rules: () => dialog(RULES, { title: 'How to play' }),
   install,
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
-  menu: () => $('.dlg-head h2', dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
+  menu: () => $('.dlg-head h2', dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button><button class="btn" data-act="settings">Themes and settings</button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
   skip: async el => {
     const id = game.state.id;
     el.closest('dialog').close();
