@@ -5,14 +5,14 @@
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "background_color": "#0d1b33",
+  "background_color": "#0e1d37",
   "theme_color": "#0b1626",
   "icons": [
-    {"src": "icons/icon-192-469346d9.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512-b8fa59de.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/maskable-192-bd7cde29.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/maskable-512-c0db7e8f.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/icon-4ef7f26b.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {"src": "icons/icon-192-a5c6a65c.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512-dcb1bdb0.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192-43f31e03.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512-378f8709.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-52760e35.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ],
   "display_override": ["fullscreen", "standalone"],
   "categories": ["games"],
