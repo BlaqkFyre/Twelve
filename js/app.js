@@ -556,7 +556,7 @@ function resultSide(v, r, p) {
 }
 const doubleNote = (players, r) => (r.doubled ? `<p class="note">${esc(players[r.ender].name)} ended the round without the lowest score outright, so ${num(r.raw[r.ender])} is doubled to ${num(r.scores[r.ender])}.</p>` : '');
 // The final scores. If the last round's score was doubled, that player's outer corner gets the ribbon.
-const bigScore = ({ players, totals, winner, rounds }) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${rounds.at(-1).doubled && rounds.at(-1).ender === p ? ribbon(!p) : ''}<span class="who">${esc(players[p].name)}</span><b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
+const bigScore = ({ players, totals, winner, rounds }) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${rounds.at(-1).doubled && rounds.at(-1).ender === p ? ribbon(!p) : ''}<span class="who${players[p].name.length > 8 ? ' long' : ''}">${esc(players[p].name)}</span><b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
 
 // The round end uses the same table as the one above the board: names, a big row, a smaller row. The winner's name is lit up.
 function scoreCard(v, r, [l, rt]) {
