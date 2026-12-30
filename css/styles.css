@@ -76,7 +76,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .fan .tile { margin: 0 -5px; transform: rotate(calc(var(--n) * 7deg)) translateY(calc(var(--n) * var(--n) * 3px)); }
 
 /* ---------- Tiles ---------- */
-.tile { width: var(--t); height: calc(var(--t) * 1.08); padding: 0; position: relative; perspective: 600px; border-radius: calc(var(--t) * .14); flex: none; display: block; cursor: default; }
+.tile { width: var(--t); height: calc(var(--t) * 1.08); padding: 0; position: relative; perspective: 600px; border-radius: var(--round, calc(var(--t) * .14)); flex: none; display: block; cursor: default; }
 .flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .42s cubic-bezier(.3, 1.3, .5, 1); }
 .tile.up .flipper { transform: rotateY(180deg); }
 .back, .face { position: absolute; inset: 0; border-radius: var(--round, calc(var(--t) * .14)); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
@@ -101,7 +101,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .tile.gone { box-shadow: inset 0 0 0 1.5px var(--line); opacity: .45; }
 .tile.gone .flipper { display: none; }
 .tile.can { cursor: pointer; }
-.tile.can::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--t) * .14); box-shadow: 0 0 0 2px var(--accent), 0 0 9px var(--accent); animation: beckon 1.6s steps(8) infinite; pointer-events: none; }
+.tile.can::after { content: ""; position: absolute; inset: 0; border-radius: var(--round, calc(var(--t) * .14)); box-shadow: 0 0 0 2px var(--accent), 0 0 9px var(--accent); animation: beckon 1.6s steps(8) infinite; pointer-events: none; }
 @keyframes beckon { 50% { opacity: .35; } }
 .tile.can:hover { transform: translateY(-3px); }
 .tile.away .flipper { visibility: hidden; }
