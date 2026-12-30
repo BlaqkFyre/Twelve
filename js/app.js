@@ -535,7 +535,7 @@ function handover(v, next) {
   const text = v.last.start ? startLine(v) : v.phase === 'setup' ? `${n} turns over two tiles next.` : lastMove(v);
   play$('turn');
   return new Promise(done => {
-    const d = dialog(`<div class="scenic" aria-hidden="true">${backdrop()}</div><div class="handover">${tile({ up: false })}<h2>Pass to ${n}</h2><p>${text}</p>${v.ender !== null ? `<p><b>${esc(v.players[v.ender].name)} has revealed every tile. This is your last turn.</b></p>` : ''}<button class="btn main" data-act="close" autofocus>I’m ${n}</button></div>`, { cls: 'full', locked: true, title: `Pass to ${v.players[next].name}` });
+    const d = dialog(`<div class="scenic" aria-hidden="true">${backdrop()}</div><div class="handover">${tile({ up: false })}<div class="note"><h2>Pass to ${n}</h2><p>${text}</p>${v.ender !== null ? `<p><b>${esc(v.players[v.ender].name)} has revealed every tile. This is your last turn.</b></p>` : ''}</div><button class="btn main" data-act="close" autofocus>I’m ${n}</button></div>`, { cls: 'full', locked: true, title: `Pass to ${v.players[next].name}` });
     d.closed.then(done);
   });
 }

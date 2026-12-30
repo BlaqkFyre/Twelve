@@ -66,6 +66,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 
 /* ---------- Welcome ---------- */
 .logo { text-align: center; letter-spacing: .24em; text-indent: .24em; font-weight: 300; line-height: 1.1; }
+/* The name is lettered like the theme's numbers. --mark evens out how big each face looks */
 .emblem { display: block; margin: 0 auto; color: var(--accent); }
 .home { justify-content: center; gap: 18px; padding-bottom: 22vh; }
 .home .logo { font-size: 3rem; }
@@ -205,7 +206,7 @@ dialog[open] > .panel { animation: rise .28s ease-out; }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 dialog.full { max-width: none; max-height: none; width: 100vw; height: 100dvh; background: var(--panel); }
 dialog.full > .handover { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; }
-.handover { --t: 92px; } .handover h2 { font-size: 2rem; margin: 0; } .handover .btn { min-width: 240px; } .handover p { max-width: 26rem; }
+.handover { --t: 92px; } .handover h2 { font-size: 2rem; margin: 0; } .handover .btn { min-width: 240px; } .handover .note { max-width: 27rem; padding: 16px 22px; display: grid; gap: 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 22px; } .handover p { line-height: 1.95; text-wrap: balance; } /* room between lines for the number dots */
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .dlg-head h2 { font-size: 1.3rem; margin: 0; }
 .results > .panel { gap: 18px; padding: 22px 20px 20px; }
 .result { text-align: center; display: grid; justify-items: center; } .result .emblem { width: 132px; margin-bottom: 6px; }
