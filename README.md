@@ -43,7 +43,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/sounds/` | Voices, instruments and everyday noises (credits below) |
 
 ### Sound credits
-Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!", "Order up!", "Hurry up!", "Any day now!", "Tick tock!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
+Voices (touchdown, "It works on my machine!", "Ho ho ho!", "Sew good!", "Order up!", "Hurry up!", "Any day now!", "Tick tock!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
 - Touchdown crowd: "cheering and clapping crowd" 1 and 2 by AlaskaRobotics
 - Sewing machine (410616) by tutenchwimse
 - Sewing Pin Through Fabric (456772) by WavJunction.com

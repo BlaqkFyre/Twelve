@@ -235,7 +235,7 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
   gridiron: ['touchdown', 'grid-band'], footy: ['footy-song'], code: ['itworks'],
-  castle: ['huzzah', 'fort-clear', 'fort-call', 'fort-rise', 'fort-march', 'fort-ohno'],
+  castle: ['fort-clear', 'fort-call', 'fort-rise', 'fort-march', 'fort-ohno'],
   forest: ['elf-clear', 'elf-flourish', 'elf-skip', 'elf-call', 'elf-ohno'],
   christmas: ['hoho', 'xmas-jingle', 'xmas-wish', 'xmas-joy'], snow: ['snow-deck', 'snow-king', 'snow-tree'],
   sea: ['sea-clear', 'sea-harp', 'sea-dance'], matilda: ['gum-clear', 'gum-waltz', 'gum-shears'],
@@ -304,14 +304,13 @@ const enchanted = () => {
   [1175, 1319, 1175, 1319].forEach((f, i) => flute(f, .46 + i * .07, .08, .1)); flute(1480, .74, .55, .12); flute(1175, .74, .55, .07);
   [2349, 2960, 3520, 4435, 3520, 4699].forEach((f, i) => tone(f, .8 + i * .08, .35, { gain: .028 }));
 };
-// Swords clash, the gate comes down, the trumpets sound and the garrison cheers "Huzzah!"
+// Swords clash, the gate comes down and the trumpets sound the win
 const clang = (at, gain = .1) => [1244, 1873, 2790, 4105].forEach((f, i) => tone(f, at, .42 - i * .08, { type: 'triangle', gain: gain / (1 + i * .5) }));
-const hurrah = () => { if (clip('fort-clear', 0, .8)) { clip('huzzah', 1.24, .8); return; } inStadium(() => {
+const gateHeld = () => inStadium(() => {
   clang(0, .11); clang(.15, .09); brush(0, .03, 5000, 4000, .3); brush(.15, .03, 5000, 4000, .3);
   boom(.38, .5); brush(.38, .25, 400, 150, .7);
-if (!clip('huzzah', .6, .75)) { voices(.62, .15, [420, 950], { gain: .7, rise: .03, low: 100, high: 200, people: 14 }); voices(.79, .55, [760, 1180], { gain: .95, rise: .05, low: 125, high: 250, people: 18 }); }
-  boom(.79, .3); chord([523, 392, 330], .79, .55);
-}); };
+  horn(392, .62, .1); horn(392, .75, .1); boom(.9, .3); chord([523, 392, 330], .9, .7);
+});
 // Three snowballs, one for each tile, then icicles tinkling down
 const snowballs = () => {
   [0, .2, .4].forEach((at, i) => { brush(at, .1, 900, 2600, .22); brush(at + .1, .09, 1500 - i * 200, 450, .75); tone(150, at + .1, .09, { gain: .28, to: 60 }); });
@@ -463,7 +462,7 @@ export const OHNO = {
 export const CLEAR = {
   pixel: levelClear, coffee: orderUp,
   refined: cheers, hybrid: kaboom, contemporary: dimGlow, jazz: encore, mobile: sweetDreams, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
-  quilt: sewGood, code: itWorks, matilda: comeAWaltzing, forest: recorded('elf-clear', enchanted), castle: hurrah, snow: snowballs, christmas: hoHoHo,
+  quilt: sewGood, code: itWorks, matilda: comeAWaltzing, forest: recorded('elf-clear', enchanted), castle: recorded('fort-clear', gateHeld), snow: snowballs, christmas: hoHoHo,
 };
 
 // Three versions per theme, so passing the device doesn't get repetitive
