@@ -17,8 +17,16 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 .bits i { position: absolute; top: calc(var(--y) * 1%); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; }
 @media (max-aspect-ratio: 3/4) { .bits .edge { display: none; } }
 #scene::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
-.bits.bright { z-index: 1; } #scene .bright img { position: absolute; left: 43.75%; top: 73.333%; width: 12.5%; height: 26.667%; } /* 700 660 200 240 in the scene's own units */
-body:not(:has(.game)) .bright { display: none; }
+/* The figure has a layer of its own above the scenery, which only comes forward while it moves */
+#figure { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; } #figure.front { z-index: 3; }
+body:not(:has(.game)) #figure { display: none; }
+#figure .spot { position: absolute; left: 43.75%; top: 73.333%; width: 12.5%; height: 26.667%; will-change: transform; } /* 700 660 200 240 in the scene's own units */
+.mascot { display: block; width: 100%; height: 100%; overflow: visible; }
+.bit { position: absolute; aspect-ratio: 1; pointer-events: none; will-change: transform; } .bit svg { display: block; width: 100%; height: 100%; }
+.bit b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 650 14px/1 system-ui, sans-serif; padding: 6px 9px; border-radius: 12px; white-space: nowrap; }
+.result .spot { position: relative; width: 130px; height: 122px; } .won-match h2 { font-size: 1.6rem; line-height: 1.2; margin: 0; } .result .spot .mascot { position: absolute; bottom: 0; height: 156px; }
+[data-theme="pixel"] .result .spot .mascot { height: 118px; } /* room for its bounce */
+.sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 @keyframes fall { from { transform: translateY(calc((-5 - var(--y)) * 1cqh)); } to { transform: translateY(calc((105 - var(--y)) * 1cqh)); } }
 @keyframes blink { 50% { opacity: .1; } }
 .fall { animation: fall 20s linear infinite; }
@@ -213,7 +221,6 @@ dialog.full > .handover { min-height: 100%; display: flex; flex-direction: colum
 .hl { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .hl li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; background: var(--panel2); border-radius: 12px; padding: 8px 12px; }
 .hl svg { width: 28px; height: 28px; color: var(--accent); } .hl span { display: block; font-size: .92rem; }
-.confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 5; pointer-events: none; }
 
 /* ---------- Statistics ---------- */
 .cols { display: grid; gap: 16px; align-items: start; }

@@ -319,7 +319,7 @@ const spray = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${fli
   ${gumnut(124, 78, 8, .9)}${gumnut(104, 74, 24, .8)}${bloom(62, 34, 1.7)}${bloom(100, 126, 1.45, CORAL_BLOOM)}${bloom(28, 40, 1.25, CORAL_BLOOM)}</g>`;
 // Perched, about 100 x 92, feet at (44, 90)
 const KOOKABURRA = `<path fill="#6b4630" d="M22 66 3 83Q1 91 10 93L33 80Z"/><path d="M14.5 76.5 21 84.5M8.5 81.5 14.5 89" stroke="#e9d7bd" stroke-width="2.8"/><path d="M38 78V89M50 77V89" stroke="#8a7a66" stroke-width="4" stroke-linecap="round"/><path fill="#f6eddc" d="M18 72Q12 44 38 32 62 28 69 46 73 67 53 79 32 86 18 72Z"/><path fill="#6b4630" d="M15 73Q11 45 38 37 52 44 48 59 40 77 15 73Z"/><path fill="#6cb8d8" d="M23 58Q31 48 45 50L43 57Q33 57 24 64Z"/><path d="M20 69Q32 69 41 61" stroke="#8d6547" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <g class="head"><path fill="#f6eddc" d="M34 26Q34 6 56 5 76 6 77 24 76 42 56 43 35 42 34 26Z"/><path fill="#7a5238" d="M36 18Q42 3 60 5 68 6 72 12 58 10 50 14 42 17 37 27Z"/><path fill="#6b4630" d="M41 28Q55 17 76 21L76 27Q58 25 44 36Z"/><circle cx="63" cy="22" r="4.2" fill="#1d1613"/><circle cx="64.5" cy="20.5" r="1.4" fill="#fff"/><path fill="#3d3a40" d="M75 15Q94 17 104 26L76 28Z"/><path fill="#d8b48a" d="M76 28.5 101 28Q92 36 75 36Z"/></g>`;
+  <g class="crest"><path fill="#f6eddc" d="M34 26Q34 6 56 5 76 6 77 24 76 42 56 43 35 42 34 26Z"/><path fill="#7a5238" d="M36 18Q42 3 60 5 68 6 72 12 58 10 50 14 42 17 37 27Z"/><path fill="#6b4630" d="M41 28Q55 17 76 21L76 27Q58 25 44 36Z"/><circle cx="63" cy="22" r="4.2" fill="#1d1613"/><circle cx="64.5" cy="20.5" r="1.4" fill="#fff"/><path fill="#3d3a40" d="M75 15Q94 17 104 26L76 28Z"/><path fill="#d8b48a" d="M76 28.5 101 28Q92 36 75 36Z"/></g>`;
 // Cuddling a branch, about 90 x 100
 const KOALA = `<path fill="#8d939c" d="M20 60Q14 98 42 102 74 104 76 78 76 52 50 50 28 48 20 60Z"/><path fill="#dfe1e3" d="M34 70Q32 94 46 96 60 94 58 70Z"/>${KOALA_FACE}`;
 const bush = () => {
@@ -605,7 +605,6 @@ const SCENES = {
   },
 };
 // Drawn over the scene's dimming, so it keeps its full colour, and only on the game table
-export const figureArt = id => `<svg viewBox="700 660 200 240" width="200" height="240">${FIGURES[id]}</svg>`;
 export const scene = id => `<svg viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">${SCENES[id]()}</svg>`;
 const glint = (n, place, r, fill, gap) => range(n).map(i => dot('firefly', ...place(i), r, `background:${fill}`, i * gap)).join('');
 const BITS = {

@@ -59,8 +59,8 @@ export const MOVES = {
     cheer: [['all', '50% 55%', ['none', 'translateY(-52px) rotate(170deg)', 'translateY(-42px) rotate(360deg)', 'translateY(0) rotate(360deg) scale(1.16,.82)', 'rotate(360deg)'], 1050]],
     out: [BALL, BIT('#fff'), BIT('#ff7a1f')], wait: 620, rain: [BALL, BIT('#fff'), BIT('#ff9340')] },
   matilda: { say: ['Throws its head back and laughs', 'A proper belly laugh, with blossom falling'],
-    tap: [['head', '35% 100%', ['none', 'rotate(-20deg)', 'rotate(-12deg)', 'rotate(-22deg)', 'rotate(-12deg)', 'none'], 900]],
-    cheer: [['head', '35% 100%', ['none', 'rotate(-26deg)', 'rotate(-12deg)', 'none'], 400, { times: 4 }], ['all', '50% 100%', ['none', 'scale(1.05,.94)', 'translateY(-7px)', 'none'], 400, { times: 4 }]],
+    tap: [['crest', '35% 100%', ['none', 'rotate(-20deg)', 'rotate(-12deg)', 'rotate(-22deg)', 'rotate(-12deg)', 'none'], 900]],
+    cheer: [['crest', '35% 100%', ['none', 'rotate(-26deg)', 'rotate(-12deg)', 'none'], 400, { times: 4 }], ['all', '50% 100%', ['none', 'scale(1.05,.94)', 'translateY(-7px)', 'none'], 400, { times: 4 }]],
     up: [SAY('ha', '#fff4dc', '#5b2a1c')], few: 3, out: [HEART('#ff86ac'), LEAF('#5f9c78')], rain: [HEART('#ff86ac'), LEAF('#7db592'), DOT('#ffd27a')] },
   quilt: { say: ['Squishes like a cushion and the pins jiggle', 'Pins spring up as buttons burst out'],
     tap: [squash(), ['pin', '60% 100%', ['none', 'rotate(16deg)', 'rotate(-12deg)', 'rotate(6deg)', 'none'], 620, { step: 70 }]],
@@ -116,20 +116,24 @@ function bits(box, looks, n, path) {
 }
 const turn = () => rnd(-160, 160).toFixed(0) + 'deg';
 const upward = (n, w = 0) => i => ({ size: '19%', left: 50 + (i - (n - 1) / 2) * 17, top: 34, ms: 1300, wait: w + i * 130,
-  frames: [{ transform: 'translate(-50%,40%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${rnd(-110, 10).toFixed(0)}%,-330%) rotate(${rnd(-16, 16).toFixed(0)}deg) scale(1)`, opacity: 0 }] });
+  frames: [{ transform: 'translate(-50%,40%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .9 }, { transform: `translate(${rnd(-110, 10).toFixed(0)}%,-330%) rotate(${rnd(-16, 16).toFixed(0)}deg) scale(1)`, opacity: 0 }] });
 const outward = (n, w = 0) => i => { const a = -Math.PI * (.06 + .88 * i / (n - 1)), r = rnd(300, 430); return { size: '19%', left: 50, top: 56, ms: 1100, wait: w,
-  frames: [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 }, { transform: `translate(${(Math.cos(a) * r - 50).toFixed(0)}%,${(Math.sin(a) * r - 30).toFixed(0)}%) rotate(${turn()}) scale(1)`, opacity: 0 }] }; };
+  frames: [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .9 }, { transform: `translate(${(Math.cos(a) * r - 50).toFixed(0)}%,${(Math.sin(a) * r - 30).toFixed(0)}%) rotate(${turn()}) scale(1)`, opacity: 0 }] }; };
 const falling = (rise, h) => i => { const y0 = rise ? h + 20 : -30, y1 = rise ? -40 : h + 30; return { size: `${rnd(13, 22).toFixed(0)}px`, left: (i * 37 + 6) % 97, top: 0, ms: rnd(1900, 2900), wait: rnd(0, 900),
   frames: [{ transform: `translateY(${y0}px)` }, { transform: `translate(${rnd(-40, 40).toFixed(0)}px,${y1}px) rotate(${rise ? '0deg' : turn()})` }] }; };
 
+// Stops everything at once, so a tile in hand or a new move never waits for a figure
+export function rest(box) {
+  box.querySelectorAll('.mascot *').forEach(e => e.getAnimations().forEach(a => a.cancel()));
+  box.querySelectorAll('.bit').forEach(e => e.remove());
+}
 // what: 'tap', 'clear', 'win' or 'ohno'. sky is the box the winning shower falls through.
 export function play(box, id, what, sky) {
   const m = MOVES[id], w = m.wait || 0;
-  box.querySelectorAll('.mascot *').forEach(e => e.getAnimations().forEach(a => a.cancel()));
-  box.querySelectorAll('.bit').forEach(e => e.remove());
+  rest(box);
   if (what === 'ohno') return move(box, ['all', '50% 100%', ['none', 'scale(1.08,.8)', 'scale(1.08,.8) rotate(-4deg)', 'scale(1.08,.8) rotate(4deg)', 'scale(1.08,.8)', 'none'], 1300]);
   if (what === 'tap') { m.tap.forEach(x => move(box, x)); if (m.up) bits(box, m.up, m.few || 3, upward(m.few || 3)); return; }
   m.cheer.forEach(x => move(box, what === 'win' ? [x[0], x[1], x[2], x[3], { ...x[4], times: (x[4]?.times || 1) * 2 }] : x));
   bits(box, m.out || m.up, 8, m.out ? outward(8, w) : upward(8));
-  if (what === 'win' && sky) { sky.querySelectorAll('.bit').forEach(e => e.remove()); bits(sky, m.rain, 26, falling(m.rise, sky.clientHeight)); }
+  if (what === 'win' && sky) { sky.querySelectorAll('.bit').forEach(e => e.remove()); bits(sky, m.rain, sky.clientWidth > 700 ? 44 : 26, falling(m.rise, sky.clientHeight)); }
 }

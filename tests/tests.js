@@ -2,7 +2,8 @@
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
-import { THEMES, lookFor, scene, backArt, motif, emblem } from '../js/themes.js';
+import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
+import { MOVES } from '../js/mascots.js';
 import { TURN, CLEAR, OHNO } from '../js/sound.js';
 
 const tests = [];
@@ -308,6 +309,16 @@ test('scenery and tile backs are complete pictures the browser can load', () => 
     for (const [, close, name, rest] of svg.matchAll(/<(\/?)([a-zA-Z]+)((?:\s+[\w:-]+="[^"<]*")*\s*\/?)>/g)) { if (close) same(open.pop(), name, `${id} closes`); else if (!rest.endsWith('/')) open.push(name); }
     same(open.length, 0, `${id} has an open shape`); same(svg.split('<').length, svg.match(/<\/?[a-zA-Z]+(?:\s+[\w:-]+="[^"<]*")*\s*\/?>/g).length + 1, `${id} has a mistake in a shape`);
     ok(!/var\(|class=|&(?!amp;|lt;|#)/.test(svg), `${id} relies on the page`);
+  }
+});
+test('every theme’s figure can react, moving only parts it has, in ways that are cheap to draw', () => {
+  for (const { id } of THEMES) {
+    const m = MOVES[id]; ok(m?.rain.length && (m.up || m.out), `${id} has nothing to throw`); same(m.say.length, 2, id);
+    for (const [part, , frames, ms, more] of [...m.tap, ...m.cheer]) {
+      ok(new RegExp(`class="${part}"`).test(FIGURES[id]), `${id} has no ${part}`);
+      ok(frames ? frames.every(f => f === 'none' || /^((translate[XY]?|rotate|scale)\([^()]+\) ?)+$/.test(f)) : more.fade, `${id} ${part} moves in a costly way`);
+      ok(ms * (more?.times || 1) + (more?.step || 0) * 3 <= 2400, `${id} ${part} is cut short`);
+    }
   }
 });
 test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {

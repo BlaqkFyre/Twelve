@@ -1,7 +1,8 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
-import { THEMES, lookFor, scene, figureArt, bits, backArt, motif, emblem } from './themes.js';
+import { THEMES, lookFor, scene, bits, backArt, motif, emblem } from './themes.js';
+import { mascot, play as cheer, rest } from './mascots.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
 import { esc, num, wait, readJSON, writeJSON } from './util.js';
@@ -87,11 +88,20 @@ function applyPrefs() {
   document.documentElement.dataset.theme = prefs.theme;
   document.documentElement.toggleAttribute('data-calm', prefs.calm);
   if ($('#scene').dataset.id !== prefs.theme) {
-    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div><div class="bits bright"><img src="${picture('figure', figureArt)}" alt=""></div>`; $('#scene').dataset.id = prefs.theme;
+    $('#scene').innerHTML = `${backdrop()}<div class="bits">${bits(prefs.theme)}</div>`; $('#scene').dataset.id = prefs.theme;
+    $('#figure').innerHTML = `<div class="bits"><div class="spot">${mascot(prefs.theme)}</div></div>`;
     useBack(prefs.theme);
   }
   $('meta[name=theme-color]').content = THEMES.find(t => t.id === prefs.theme).bar;
 }
+// The figure between the piles joins in. While it plays it comes in front of the tiles, but taps go straight through it.
+let settle;
+function react(what) {
+  if (prefs.calm || document.hidden) return;
+  cheer($('#figure .spot'), prefs.theme, what);
+  $('#figure').classList.add('front'); clearTimeout(settle); settle = setTimeout(calmDown, 2400);
+}
+function calmDown() { clearTimeout(settle); $('#figure').classList.remove('front'); const spot = $('#figure .spot'); if (spot) rest(spot); }
 // With "Surprise me" on, each round gets its own look. Reopening a round keeps the one it had.
 function dress(v) {
   const id = prefs.random && lookFor(v.id, v.round);
@@ -313,6 +323,7 @@ function paint(v, grid = v.grids[game.persp]) {
   [dp, xp].forEach(p => { p.classList.toggle('can', turn); p.setAttribute('aria-disabled', !turn); });
   xp.setAttribute('aria-label', top === null ? 'Discard pile, empty' : `Discard pile, showing ${say({ up: true, v: top })}`);
   const h = $('.held'), hk = v.held ? `${v.held.from}${v.held.v}` : '';
+  if (v.held) calmDown(); // the tile in hand sits where the figure stands
   if (h.dataset.k !== hk) {
     h.dataset.k = hk; h.className = `held ${v.held ? `in-${v.held.from}` : ''}`;
     h.innerHTML = v.held ? `${tile(v.held.v === null ? { up: false } : { up: true, v: v.held.v })}` : '';
@@ -360,12 +371,12 @@ async function present(g, v, inOrder) {
     const els = [...app.querySelectorAll('.board .tile')].filter((_, i) => mine.some(x => x.c === i % 4));
     els.forEach(e => e.classList.remove('can'));
     await wait(prefs.calm ? 500 : 480); if (!live(g)) return;
-    els.forEach(e => e.classList.add('match')); play$('column');
+    els.forEach(e => e.classList.add('match')); play$('column'); react('clear');
     await wait(380); if (!live(g)) return;
     els.forEach(e => e.classList.add('clearing'));
     await wait(prefs.calm ? 200 : 540); if (!live(g)) return;
     els.forEach(e => e.classList.remove('match', 'clearing'));
-  } else if (cleared.length) play$(g.mode === 'online' ? 'ohno' : 'column'); // the reward belongs to the player who cleared it
+  } else if (cleared.length) { play$(g.mode === 'online' ? 'ohno' : 'column'); react(g.mode === 'online' ? 'ohno' : 'clear'); } // the reward belongs to the player who cleared it
   paint(v);
   if (cleared.length) toast(cleared.map(x => `${v.players[x.p].name} cleared three ${num(x.v)}s`).join('. '));
 }
@@ -500,12 +511,13 @@ function showResults(v) {
   }
   const rec = loadHistory().find(m => m.id === v.id) || recordFrom(game.state, game.mode);
   play$('win');
-  const d = dialog(`${bigScore(v.players, v.totals, v.winner)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
-    ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div><button class="btn" data-skip ${isSkipped(v.id) ? 'disabled' : ''}>${isSkipped(v.id) ? 'This match isn’t saved' : 'Don’t save this match'}</button>`, { locked: true, title: v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!` });
+  const result = v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!`;
+  const d = dialog(`<header class="result"><div class="spot" aria-hidden="true">${mascot(prefs.theme)}</div><h2>${esc(result)}</h2></header>${bigScore(v.players, v.totals, v.winner)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
+    ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div><button class="btn" data-skip ${isSkipped(v.id) ? 'disabled' : ''}>${isSkipped(v.id) ? 'This match isn’t saved' : 'Don’t save this match'}</button>`, { cls: 'won-match', locked: true, title: result, bare: true });
   $('[data-again]', d).onclick = () => { d.close(); rematch(v); };
   const skip = $('[data-skip]', d);
   skip.onclick = async () => { if (await dontSave(v.id)) { skip.disabled = true; skip.textContent = 'This match isn’t saved'; } };
-  if (v.winner >= 0) confetti(d);
+  if (v.winner >= 0 && !prefs.calm) celebrate(d, game.mode === 'online' && v.winner !== game.seat ? 'ohno' : 'win');
   if (game.mode === 'shared') localStorage.removeItem(GAME_KEY);
 }
 
@@ -520,13 +532,10 @@ async function rematch(v) {
   try { const doc = await rematchInRoom(g.net, g.code, v.id); if (game === g) g.receive(doc); } catch (e) { problem(e); resultsFor = null; if (game === g) showResults(v); }
 }
 
-function confetti(root) {
-  if (prefs.calm) return;
-  const colours = ['var(--p1)', 'var(--p2)', 'var(--accent)', '#fff', '#ef6f5b'];
-  for (let i = 0; i < 46; i++) {
-    const c = document.createElement('i'); c.className = 'confetti'; c.style.left = `${Math.random() * 100}vw`; c.style.background = colours[i % 5]; root.append(c);
-    c.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 160 - 80}px, 110vh) rotate(${Math.random() * 1200}deg)` }], { duration: 1900 + Math.random() * 1700, delay: Math.random() * 500, easing: 'ease-in', fill: 'both' }).finished.then(() => c.remove(), () => {});
-  }
+// Winning brings the figure to the result, with its own things falling. On two phones, the other player's one slumps.
+function celebrate(d, what) {
+  const sky = document.createElement('div'); sky.className = 'sky'; d.append(sky);
+  cheer($('.spot', d), prefs.theme, what, sky);
 }
 
 /* ---------- Two phones ---------- */
@@ -699,6 +708,12 @@ document.addEventListener('click', e => {
   ACTIONS[el.dataset.act](el);
 });
 document.addEventListener('click', fullScreen);
+// The figure can be tapped. It isn't a button, as it does nothing in the game; Luke's hidden clock still gets its own taps.
+document.addEventListener('click', e => {
+  if (page !== 'game' || $('dialog[open]') || $('.held .tile') || e.target.closest('[data-act]:not(.nudge), .tile')) return;
+  const b = $('#figure .all').getBoundingClientRect();
+  if (e.clientX > b.left - 8 && e.clientX < b.right + 8 && e.clientY > b.top - 8 && e.clientY < b.bottom + 8) react('tap');
+});
 document.addEventListener('change', e => {
   const k = e.target.dataset.pref;
   if (k) { prefs[k] = e.target.checked; savePrefs(); if (k === 'sound') play$('flip'); if (k === 'full') fullScreen(); }
