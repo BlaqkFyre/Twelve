@@ -128,8 +128,10 @@ function smallBoard(grid, cleared = []) {
 let page = 'home';
 function show(name, html) { page = name; sessionStorage.twelveIn = name === 'game' ? game.mode : ''; if (name !== 'game') calmDown(); $('#figure').classList.remove('away'); app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
 // On phones and tablets every page fills the screen, hiding the browser's bars. Browsers only allow
-// it just after a tap, so the first tap anywhere does it. Computers are left alone.
-const canFill = matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
+// it just after a tap, so the first tap anywhere does it. Computers are left alone. Opened from a Home
+// screen icon it's full screen already, and asking again would only bring up the browser's notice.
+const installed = matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement;
+const canFill = !installed && matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
 function fullScreen() {
   if (!canFill) return;
   const want = prefs.full; // on every page; it starts with the first tap, as browsers insist on one
