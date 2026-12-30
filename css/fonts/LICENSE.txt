@@ -1,7 +1,10 @@
-The number fonts here are cut-down copies (numerals only, renamed) of these free fonts. All are under the SIL Open Font License 1.1, except Chewy and Luckiest Guy, which are under the Apache License 2.0. Both licences are below.
+The number fonts here are cut-down copies (numerals and a few letters, renamed) of these free fonts. All are under the SIL Open Font License 1.1, except Chewy and Luckiest Guy, which are under the Apache License 2.0. Both licences are below.
 
 pixel-numbers: jersey-10
 Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+
+castle-letters: metamorphous
+Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Name "Metamorphous".
 
 cafe-numbers: lobster
 Copyright 2010 The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name "Lobster".

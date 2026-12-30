@@ -15,6 +15,7 @@
 @font-face { font-family: "code numbers"; src: url("fonts/code-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
 @font-face { font-family: "forest numbers"; src: url("fonts/forest-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 90%; }
 @font-face { font-family: "castle numbers"; src: url("fonts/castle-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 115%; }
+@font-face { font-family: "castle numbers"; src: url("fonts/castle-letters.woff2") format("woff2"); font-display: swap; unicode-range: U+41-5A; }
 @font-face { font-family: "snow numbers"; src: url("fonts/snow-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
 @font-face { font-family: "christmas numbers"; src: url("fonts/christmas-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
 @font-face { font-family: "jazz numbers"; src: url("fonts/jazz-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }

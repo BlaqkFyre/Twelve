@@ -67,6 +67,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 /* ---------- Welcome ---------- */
 .logo { text-align: center; letter-spacing: .24em; text-indent: .24em; font-weight: 300; line-height: 1.1; }
 /* The name is lettered like the theme's numbers. --mark evens out how big each face looks */
+.logo span { font-family: var(--numbers); font-weight: var(--numbers-weight); -webkit-text-stroke: var(--numbers-stroke, 0) currentColor; font-size: calc(1em * var(--mark, 1)); letter-spacing: var(--mark-gap, .1em); margin-right: calc(-1 * var(--mark-gap, .1em)); text-indent: 0; line-height: 1; text-shadow: var(--score-pop); }
 .emblem { display: block; margin: 0 auto; color: var(--accent); }
 .home { justify-content: center; gap: 18px; padding-bottom: 22vh; }
 .home .logo { font-size: 3rem; }
@@ -319,3 +320,4 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 .home .hang-r { right: 42px; } /* the hanging shapes make way for it */
 .round-btn.refresh::after { content: ""; position: absolute; inset: -4px; } .round-btn.refresh svg { width: 21px; height: 21px; } .refresh svg { transition: transform .3s; } .refresh:active svg { transform: rotate(90deg); } .refresh.going svg { animation: spin .8s linear infinite; }
 .sums b, .big-score b { text-shadow: var(--score-pop, none); }
+:root:not([data-theme="snow"], [data-theme="mobile"]) .logo small { text-shadow: 0 1px 3px rgb(0 0 0 / .7); }

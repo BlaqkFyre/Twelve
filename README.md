@@ -39,7 +39,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `manifest.webmanifest`, `icons/` | The app's name, icons and preview pictures for installing it to a Home screen |
 | `tools/icon-diff.mjs` | Checks a new app icon is close enough to the old one for installed phones to accept it |
 | `sw.js`, `tools/build.mjs` | Offline play: the published site keeps a full copy on the device |
-| `css/fonts/` | Each theme's numerals, cut down from free fonts (names and licences in `LICENSE.txt`) |
+| `css/fonts/` | Each theme's numerals and the letters for its TWELVE, cut down from free fonts (names and licences in `LICENSE.txt`) |
 | `js/sounds/` | Voices, instruments and everyday noises (credits below) |
 
 ### Sound credits
