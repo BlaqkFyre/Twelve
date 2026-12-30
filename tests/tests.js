@@ -1,6 +1,6 @@
 // Runs in a browser (tests/index.html) and in Node (tests/run.mjs, used by GitHub Actions).
 import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, faceUp, faceDown, RuleError } from '../js/engine.js';
-import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
+import { recordFrom, saveMatch, loadHistory, removeMatch, importHistory, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
 import { MOVES } from '../js/mascots.js';
@@ -384,6 +384,27 @@ test('damaged history doesn’t break the app', () => {
   const store = memory();
   store.setItem('twelve-history-v1', '{oops'); same(loadHistory(store), []);
   store.setItem('twelve-history-v1', '[null,{"id":"x"},5]'); same(loadHistory(store), []);
+});
+test('an exported file can be imported again without losing or repeating anything', () => {
+  const from = memory(), to = memory(), recs = [1, 2, 3].map(i => ({ ...recordFrom(randomMatch(), 'shared'), id: `m${i}` }));
+  recs.forEach(m => saveMatch(m, from));
+  saveMatch(recs[0], to); saveMatch(match('mine', '2026-01-01', [[10, 100]]), to);
+  const file = JSON.stringify(loadHistory(from), null, 2);
+  same(importHistory(file, to), { added: 2, already: 1, bad: 0 });
+  same(loadHistory(to).filter(m => m.id !== 'mine'), recs, 'every match comes back exactly as it was');
+  same(importHistory(file, to), { added: 0, already: 3, bad: 0 }); same(loadHistory(to).length, 4);
+  removeMatch('m2', to); same(importHistory(file, to).added, 1, 'a removed match can be brought back');
+});
+test('importing the wrong file changes nothing, and damaged matches are left out', () => {
+  const store = memory(), good = match('ok', '2026-01-01', [[10, 100]], ['Ann', 'Bo'], [{ t: 'column', r: 1, p: 0, v: 5 }, { t: 'column', r: 1, p: 7, v: 5 }, null]);
+  for (const text of ['', '{oops', '{}', '"hi"', 'Match,Date']) same(importHistory(text, store), null);
+  same(importHistory('[]', store), { added: 0, already: 0, bad: 0 }); same(loadHistory(store), []);
+  const spoil = change => { const m = structuredClone(good); change(m); return m; };
+  const bad = [null, 5, {}, spoil(m => { m.date = 'soon'; }), spoil(m => { m.rounds[0].ender = 4; }), spoil(m => { m.rounds[0].scores = ['<b>', 1]; }), spoil(m => { m.players[0].name = ' '; }), spoil(m => { m.players[1].name = 'ANN'; }), spoil(m => { m.totals = [1e12, 1]; })];
+  same(importHistory(JSON.stringify([...bad, { ...good, extra: 'x' }]), store), { added: 1, already: 0, bad: bad.length });
+  const [m] = loadHistory(store);
+  same(m.extra, undefined); same(m.log, [{ t: 'column', r: 1, p: 0, v: 5 }]);
+  highlights(m); toCSV([m]); playerStats([m], 'Ann');
 });
 test('player statistics', () => {
   const h = [match('1', '2026-01-01', [[10, 60], [-3, 50]]), match('2', '2026-01-02', [[5, 101]]), match('3', '2026-01-03', [[80, 10, 0, true], [30, 12]]), match('4', '2026-01-04', [[100, 20]], ['bo ', 'Ann'])];

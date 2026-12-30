@@ -39,6 +39,43 @@ export function removeMatch(id, store = localStorage) {
   store.setItem(KEY, JSON.stringify(loadHistory(store).filter(m => m.id !== id)));
 }
 
+/* ---------- Import ---------- */
+
+const pairOf = (a, ok) => Array.isArray(a) && a.length === 2 && a.every(ok);
+const whole = (least, most) => n => Number.isInteger(n) && n >= least && n <= most;
+const seat = whole(0, 1), points = whole(-9999, 9999), count = whole(0, 99);
+
+// A match from a file is rebuilt from the parts we know, so nothing odd in the file reaches the app.
+function cleanRecord(m) {
+  if (!isRecord(m) || !m.id || m.id.length > 80 || Number.isNaN(Date.parse(m.date)) || !pairOf(m.totals, points)) return null;
+  const names = m.players.map(p => p.name.trim().slice(0, 12));
+  if (names.some(n => !n) || nameKey(names[0]) === nameKey(names[1]) || m.rounds.length > 500) return null;
+  if (!m.rounds.every(r => seat(r.ender) && [r.raw, r.scores, r.totals].every(a => pairOf(a, points)) && pairOf(r.columns, count))) return null;
+  return {
+    id: m.id, date: new Date(m.date).toISOString(), mode: m.mode === 'online' ? 'online' : 'shared', players: names.map(name => ({ name })), winner: m.winner, totals: [...m.totals],
+    rounds: m.rounds.map(r => ({ raw: [...r.raw], scores: [...r.scores], ender: r.ender, starter: r.starter === 1 ? 1 : 0, doubled: r.doubled === true, totals: [...r.totals], columns: [...r.columns] })),
+    log: m.log.filter(e => e && ['column', 'ended'].includes(e.t) && count(e.r) && seat(e.p) && (e.t === 'ended' || points(e.v)))
+      .map(({ t, r, p, v }) => (t === 'column' ? { t, r, p, v } : { t, r, p })),
+  };
+}
+
+// Adds the matches in an exported file to the ones already here. Nothing here is changed or lost.
+// Returns how many were added, already here, or unreadable, or null when it isn't a statistics file.
+export function importHistory(text, store = localStorage) {
+  let list;
+  try { list = JSON.parse(text.replace(/^\ufeff/, '')); } catch { return null; }
+  if (!Array.isArray(list)) return null;
+  const here = loadHistory(store), ids = new Set(here.map(m => m.id)), out = { added: 0, already: 0, bad: 0 };
+  for (const item of list) {
+    const m = cleanRecord(item);
+    if (!m) out.bad++;
+    else if (ids.has(m.id)) out.already++;
+    else { ids.add(m.id); here.push(m); out.added++; }
+  }
+  if (out.added) store.setItem(KEY, JSON.stringify(here));
+  return out;
+}
+
 export function clearHistory(store = localStorage) { store.removeItem(KEY); }
 
 /* ---------- Per-player statistics ---------- */

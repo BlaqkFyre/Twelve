@@ -1,5 +1,5 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
-import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
+import { recordFrom, saveMatch, loadHistory, removeMatch, importHistory, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
 import { THEMES, lookFor, scene, bits, backArt, motif, emblem, hangings } from './themes.js';
 import { mascot, play as cheer, rest } from './mascots.js';
@@ -285,7 +285,7 @@ function drawGame(v) {
   const them = 1 - game.persp;
   const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
   show('game', `<section class="game" aria-label="Game table">
-    <header class="score"><div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}<span>TWELVE</span></div>${canNudge(v) ? `<button class="nudge" data-act="nudge" aria-label="Hurry ${esc(v.players[them].name)} up" hidden>${I.clock}</button>` : ''}
+    <header class="score"><div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}TWELVE</div>${canNudge(v) ? `<button class="nudge" data-act="nudge" aria-label="Hurry ${esc(v.players[them].name)} up" hidden>${I.clock}</button>` : ''}
       <div class="names">${nameTag(v, order[0])}<button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button>${nameTag(v, order[1])}</div>
       <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1})"></button></header>
     <p class="status" role="status"></p>
@@ -680,9 +680,22 @@ function matchDetail(m) {
     <div><h2>Round scores</h2><table><tr><th>Round</th><th>${esc(n[0])}</th><th>${esc(n[1])}</th><th>Ended by</th></tr>${m.rounds.map((r, i) => `<tr><td>${i + 1}</td>${[0, 1].map(p => `<td class="${r.scores[p] < r.scores[1 - p] ? 'lead' : ''}">${num(r.scores[p])}${r.doubled && r.ender === p ? ' (×2)' : ''}</td>`).join('')}<td>${esc(n[r.ender])}</td></tr>`).join('')}</table></div>`;
 }
 
+const IMPORT = '<button class="btn" data-act="importStats">Import</button><input type="file" id="importFile" accept=".json,application/json" hidden>';
+async function importStats(input) {
+  const file = input.files[0]; input.value = ''; // so the same file can be chosen again
+  if (!file) return;
+  const games = n => `${n} ${n === 1 ? 'match' : 'matches'}`;
+  let r = null;
+  try { if (file.size < 2e7) r = importHistory(await file.text()); }
+  catch { return toast('Those matches couldn’t be saved. The browser’s storage may be full.'); }
+  if (!r || (r.bad && !r.added && !r.already)) return toast('That isn’t a TWELVE statistics file. Choose the one made by Export JSON.');
+  if (r.added && $('#importFile')) statsPage();
+  toast([r.added ? `Added ${games(r.added)}.` : r.already ? 'Those matches are already here.' : 'There are no matches in that file.', r.added && r.already ? `${games(r.already)} already here.` : '', r.bad ? `${games(r.bad)} couldn’t be read.` : ''].filter(Boolean).join(' '));
+}
+
 function statsPage() {
   const all = loadHistory().sort((a, b) => a.date.localeCompare(b.date));
-  if (!all.length) return show('stats', `<div class="page">${pageHead('Statistics')}<div class="panel stack"><h2>No finished matches yet</h2><p class="muted">Play a match to 100 points and it will appear here, with your averages, streaks and best moments.</p><button class="btn main" data-act="setup">Start a match</button></div></div>`);
+  if (!all.length) return show('stats', `<div class="page">${pageHead('Statistics')}<div class="panel stack"><h2>No finished matches yet</h2><p class="muted">Play a match to 100 points and it will appear here, with your averages, streaks and best moments.</p><button class="btn main" data-act="setup">Start a match</button><p class="muted">Moved from another phone or browser? Import the file you made with Export JSON.</p>${IMPORT}</div></div>`);
   const pairs = [...new Map(all.map(m => [pairKey(m), m.players.map(p => p.name)]))];
   if (!pairs.some(([k]) => k === pairShown)) pairShown = pairKey(all.at(-1));
   const list = all.filter(m => pairKey(m) === pairShown), pair = pairs.find(([k]) => k === pairShown)[1];
@@ -703,7 +716,7 @@ function statsPage() {
     <div class="stack">${recent.length > 1 ? `<div class="panel"><h2>Final scores, lower is better</h2>${lineChart({ names: pair, title: 'Final score in each match', labels: recent.map(m => new Date(m.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })), series: [0, 1].map(i => recent.map(m => m.totals[seat(m, i)])) })}</div>` : ''}
     ${moments.length ? `<div class="panel"><h2>Recent highlights</h2>${hlList(moments)}</div>` : ''}</div></div>
     <div class="panel"><h2>Match history</h2><ul class="matches">${list.slice().reverse().map(m => `<li><button data-act="match" data-id="${esc(m.id)}"><b>${esc(m.players[0].name)} ${num(m.totals[0])} · ${num(m.totals[1])} ${esc(m.players[1].name)}</b><small>${m.winner < 0 ? 'Draw' : `${esc(m.players[m.winner].name)} won`}, ${DATE.format(new Date(m.date))}, ${m.rounds.length} ${m.rounds.length === 1 ? 'round' : 'rounds'}</small></button></li>`).join('')}</ul></div>
-    <div class="row"><button class="btn" data-act="csv">Export CSV</button><button class="btn" data-act="json">Export JSON</button><button class="btn" data-act="reset">Reset</button></div></div>`);
+    <div class="row"><button class="btn" data-act="csv">Export CSV</button><button class="btn" data-act="json">Export JSON</button>${IMPORT}<button class="btn" data-act="reset">Reset</button></div></div>`);
 }
 function download(name, type, text) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
@@ -780,6 +793,7 @@ const ACTIONS = {
   match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
   removeMatch: el => removeSaved(el.dataset.id),
   csv: () => download('twelve-history.csv', 'text/csv', `\ufeff${toCSV(loadHistory())}`),
+  importStats: () => $('#importFile').click(),
   json: () => download('twelve-history.json', 'application/json', JSON.stringify(loadHistory(), null, 2)),
   reset: async () => { if (await ask('Reset statistics?', 'This permanently deletes every saved match on this device. Export a copy first if you might want it.', 'Delete everything')) { clearHistory(); statsPage(); } },
 };
@@ -797,6 +811,7 @@ document.addEventListener('click', e => {
   if (e.clientX > b.left - 8 && e.clientX < b.right + 8 && e.clientY > b.top - 8 && e.clientY < b.bottom + 8) react('tap');
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'importFile') return importStats(e.target);
   const k = e.target.dataset.pref;
   if (k) { prefs[k] = e.target.checked; savePrefs(); if (k === 'sound') play$('flip'); if (k === 'full') fullScreen(); }
   if (e.target.id === 'pair') { const all = loadHistory().sort((a, b) => a.date.localeCompare(b.date)); pairShown = [...new Set(all.map(pairKey))][+e.target.value]; statsPage(); }

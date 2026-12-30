@@ -30,7 +30,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 |---|---|
 | `js/engine.js` | Cards, shuffle, turns, scoring. No screen code. `viewFor()` is the only thing the screen sees |
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
-| `js/stats.js` | Match history, statistics, highlights, export |
+| `js/stats.js` | Match history, statistics, highlights, export and import |
 | `js/app.js` | Screens, taps and animation |
 | `js/themes.js`, `css/themes.css` | The eighteen looks, their tile shapes, and the order "Surprise me" uses them in |
 | `js/mascots.js` | How each theme's figure reacts to a tap, a cleared column, a win and an "oh no" |
@@ -67,4 +67,4 @@ Some of the café clips came ready trimmed from the [timer-coffee](https://githu
 - The match ends when anyone reaches 100. Equal totals are a draw.
 
 ## Where things are saved
-Finished matches, names, settings and an unfinished shared game are kept in the browser on each device. Clearing browser data removes them; export from the Statistics page to keep a copy. A two-phone result is saved on both phones.
+Finished matches, names, settings and an unfinished shared game are kept in the browser on each device. Clearing browser data removes them; choose Export JSON on the Statistics page to keep a copy, and Import to bring it back or move it to another device. A two-phone result is saved on both phones.
