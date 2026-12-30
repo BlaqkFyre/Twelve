@@ -440,6 +440,20 @@ test('two phones: a rematch asked for by both starts only one new match', async 
   ok(first !== old.id); same(second, first);
 });
 
+test('tile colours mean the same in every theme: blue, white, green, yellow, red', async () => {
+  const at = new URL('../css/themes.css', import.meta.url);
+  const css = at.protocol === 'file:' ? await (await import('node:fs/promises')).readFile(at, 'utf8') : await (await fetch(at)).text();
+  const hue = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b); return ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360; };
+  const wanted = { neg: [195, 230], low: [80, 165], mid: [35, 55], high: [335, 375] };
+  for (const { id } of THEMES) if (id !== 'coffee') { // Brewtiful's cups keep their own coffee colours
+    const from = css.search(new RegExp(`\\[data-theme="${id}"\\] \\{\\n`)), block = css.slice(from, css.indexOf('\n}', from));
+    for (const [g, [lo, hi]] of Object.entries(wanted)) {
+      const deep = block.match(new RegExp(`--f-${g}: linear-gradient\\([^;]*(#[0-9a-f]{6})\\);`))?.[1]; ok(deep, `${id} has no ${g} colour`);
+      const h = hue(deep); ok((h >= lo && h <= hi) || (h + 360 >= lo && h + 360 <= hi), `${id} ${g} is ${deep}, hue ${Math.round(h)}`);
+    }
+  }
+});
+
 export async function runAll() {
   const results = [];
   for (const [name, fn] of tests) {

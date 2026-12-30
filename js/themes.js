@@ -168,7 +168,7 @@ const inked = (art, w = 2.2) => `<g stroke="#170d3a" stroke-width="${w}" stroke-
 const BANG = inked(`<path fill="#ff4b4b" d="${burst(20, 20, 18.5, 11.5, 9)}"/><path fill="#ffe14d" stroke-width="1.6" d="${burst(20, 20.5, 11.5, 6.5, 8)}"/>`);
 const BOMB = inked('<path fill="none" stroke-width="5" d="M25 11Q28 4 34 6"/><path fill="none" stroke="#f2d9a8" stroke-width="2" d="M25 11Q28 4 34 6"/><circle cx="18" cy="24" r="13" fill="#6a4df0"/><path fill="#a9b2e8" d="M20 9 29 13 27 18 18 13Z"/><path fill="none" stroke="#d9d0ff" stroke-width="2.6" d="M9.5 21Q11 16 15 14.5"/>') + inked(`<path fill="#ffe14d" d="${burst(34.5, 6.5, 5.2, 2.6, 7)}"/>`, 1.4);
 MOTIFS.hybrid = {
-  neg: inked('<path fill="#46e0ea" d="M23 3 7 23H17L13 37 33 16H22L29 3Z"/>'), zero: inked('<path fill="#fff" d="M8 31Q1 25 7 19 7 11 15 12 20 4 27 10 35 10 34 18 40 26 32 31Z"/><path fill="none" stroke="#b7a9ee" d="M13 26Q18 22 23 26"/>'),
+  neg: inked('<path fill="#ffe14d" d="M23 3 7 23H17L13 37 33 16H22L29 3Z"/>'), zero: inked('<path fill="#fff" d="M8 31Q1 25 7 19 7 11 15 12 20 4 27 10 35 10 34 18 40 26 32 31Z"/><path fill="none" stroke="#b7a9ee" d="M13 26Q18 22 23 26"/>'),
   low: inked('<path fill="#ff4b4b" d="M20 2 28 14H12Z"/><path fill="#fff" d="M13 14H27V31H13Z"/><path fill="#46e0ea" stroke-width="1.4" d="M13 19H27V25H13Z"/><path fill="none" d="M20 31V38"/>'), mid: BANG,
   high: inked('<path fill="#ff4b4b" d="M8 13H17V37H8ZM17 13H26V37H17Z"/><path fill="#d42b3f" d="M26 13H34V37H26Z"/><path fill="#ffe14d" d="M6 20H36V29H6Z"/><path fill="none" d="M21 13Q21 4 29 5"/>') + inked(`<path fill="#ffe14d" d="${burst(31, 6, 5.5, 2.6, 7)}"/>`, 1.4),
 };
