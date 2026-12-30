@@ -1,7 +1,7 @@
 import { createMatch, play, viewFor, faceUp, faceDown, RuleError, TARGET } from './engine.js';
 import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerStats, highlights, toCSV, nameKey } from './stats.js';
 import { connect, onlineReady, createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, cleanCode, CODE_LENGTH } from './room.js';
-import { THEMES, lookFor, scene, bits, backArt, motif, emblem } from './themes.js';
+import { THEMES, lookFor, scene, bits, backArt, motif, emblem, hangings } from './themes.js';
 import { mascot, play as cheer, rest } from './mascots.js';
 import { lineChart, wireCharts } from './charts.js';
 import { sound } from './sound.js';
@@ -190,7 +190,7 @@ function home() {
   document.title = 'TWELVE';
   const saved = readJSON(GAME_KEY), room = readJSON(ROOM_KEY);
   show('home', `<div class="page home">
-    <div class="logo">${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small></div>
+    <div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small></div>
     <div class="fan" aria-hidden="true">${[-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join('')}</div>
     <div class="stack">
       ${saved ? `<button class="btn main" data-act="resume"><span>Resume game<small>${esc(saved.players[0].name)} and ${esc(saved.players[1].name)}, round ${saved.round}</small></span></button>` : ''}
@@ -262,7 +262,7 @@ function drawGame(v) {
   const them = 1 - game.persp;
   const order = game.mode === 'online' ? [game.seat, 1 - game.seat] : [0, 1];
   show('game', `<section class="game" aria-label="Game table">
-    <header class="score"><div class="logo">${emblem(prefs.theme)}<span>TWELVE</span></div>
+    <header class="score"><div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}<span>TWELVE</span></div>
       <div class="names">${nameTag(v, order[0])}<button class="round-btn" data-act="menu" aria-label="Menu">${I.menu}</button>${nameTag(v, order[1])}</div>
       <button class="sums" data-act="peek" style="--l:var(--p${order[0] + 1});--r:var(--p${order[1] + 1})"></button></header>
     <p class="status" role="status"></p>
@@ -747,7 +747,7 @@ const ACTIONS = {
     savePrefs();
     el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
     if (page === 'game') drawGame(viewNow());
-    else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; makeRoom(); }
+    else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${hangings(prefs.theme)}${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; makeRoom(); }
   },
   match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
   removeMatch: el => removeSaved(el.dataset.id),

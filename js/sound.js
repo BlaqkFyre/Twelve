@@ -392,7 +392,7 @@ const steamMilk = () => clip('brew-steam', 0, .5) || (brush(0, .5, 5200, 6000, .
 const shopDoor = () => clip('brew-door', 0, .5) || (ding(0), ding(.14), brush(.35, .7, 900, 1800, .2));
 const orderUp = () => clip('brew-order', 0, .6) || (ding(0), ding(.18), cheers());
 
-// Moodswing: a real upright, double bass, muted trumpet and brushes. Snoozical: a glockenspiel and harp playing old lullabies.
+// Moodswing: a real upright, double bass, muted trumpet and brushes. Fluffaroo: a glockenspiel and harp playing old lullabies.
 // The stand-ins are the same notes on the plain voices above.
 const played = (name, gain, notes, step, opts = {}) => () => clip(name, 0, gain) || tune(notes, step, { gain: .1, type: 'triangle', ...opts });
 const lateSet = played('jazz-piano', .5, [349, 440, 330, 262, 330], .3), stroll = played('jazz-bass', .5, [131, 165, 196, 220, 233, 220], .3, { gain: .2 }), blueNote = played('jazz-trumpet', .5, [392, 466, 523, 622, 587, 523], .2);

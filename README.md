@@ -49,7 +49,7 @@ Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!
 - coffeegrinder (56563) by guitarguy1985, CoffeeMachine (824112) by derjuli, steam wand (538894) by AGFX, Coffee_espresso machine (504961) by Andra4
 - Egg Timer, Ticking, Ringing (468081) and Bicycle Bell Ringing (431320) by Kinoton
 - Shop door bell (494565) by 775noise, pouring boiling water into large cup 1 (740116) by FOSSarts, Stirring Cup Of Coffee (848940) by IENBA, Tea cup set down (460242) by TheHiraHira, MugClinks (547489) by sidequesting, mugs-clinking (835819) by BogumilaMerc
-- Moodswing and Snoozical: played on instruments from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0). The jazz is original; the lullabies are traditional (Brahms, "Twinkle, Twinkle", "Frère Jacques")
+- Moodswing and Fluffaroo: played on instruments from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0). The jazz is original; the lullabies are traditional (Brahms, "Twinkle, Twinkle", "Frère Jacques")
 
 Some of the café clips came ready trimmed from the [timer-coffee](https://github.com/antonkarliner/timer-coffee) (MIT) and [wise-motion](https://github.com/WiseWong6/wise-motion) (Apache 2.0) projects.
 

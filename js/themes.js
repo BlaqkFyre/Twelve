@@ -9,6 +9,7 @@ export const THEMES = [
   { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
   { id: 'code', name: 'Ctrlfreak', note: 'Late-night coding', bar: '#070d0a' },
   { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
+  { id: 'mobile', name: 'Fluffaroo', note: 'A knitted baby mobile', bar: '#efe4d2' },
   { id: 'christmas', name: 'Jingletastic', note: 'Midnight and fairy lights', bar: '#0a1530' },
   { id: 'hybrid', name: 'Kaboom', note: 'A comic book with a short fuse', bar: '#31207f' },
   { id: 'matilda', name: 'Matilda', note: 'Gum blossom bush', bar: '#2f5b7c' },
@@ -16,7 +17,6 @@ export const THEMES = [
   { id: 'jazz', name: 'Moodswing', note: 'A jazz bar after midnight', bar: '#0e0b10' },
   { id: 'pixel', name: 'Pixcellent', note: 'Run, jump and collect', bar: '#1f4fb4' },
   { id: 'quilt', name: 'Sewperb', note: 'Patchwork and thread', bar: '#5a3029' },
-  { id: 'mobile', name: 'Snoozical', note: 'A knitted baby mobile', bar: '#efe4d2' },
   { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
   { id: 'refined', name: 'Swanky', note: 'Navy and warm gold', bar: '#0b1626' },
   { id: 'gridiron', name: 'Touchdown', note: 'Gridiron under lights', bar: '#0a0c13' },
@@ -213,6 +213,16 @@ const FACES = {
 MOTIFS.mobile = { neg: FACES.roo, zero: FACES.cockatoo, low: FACES.koala, mid: FACES.kookaburra, high: FACES.echidna };
 const stitches = (x0, y0, cols, rows, c, o, k = 9) => `<path d="${range(rows).map(r => range(cols).map(i => `M${x0 + i * k} ${y0 + r * k}l${k / 2} ${k * .6}l${k / 2}-${k * .6}`).join('')).join('')}" stroke="${c}" stroke-opacity="${o}" stroke-width="${k * .22}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 BACKS.mobile = `<path fill="#7e9ea0" d="M0 0H100V108H0Z"/>${stitches(0, 2, 11, 12, '#fff', .13)}<circle cx="50" cy="54" r="35" fill="#efe2cb" stroke="#a87a4e" stroke-width="5.5"/><circle cx="50" cy="54" r="35" fill="none" stroke="#d9b080" stroke-width="2"/><g transform="translate(25 27) scale(1.250)">${FACES.cockatoo}</g><rect x="6" y="6" width="88" height="96" rx="17" fill="none" stroke="#f6ecd9" stroke-width="1.8" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".75"/>`;
+const hang = (x, y, face, k, body, belly, turn = 0, more = '') => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><g stroke="#5b4434" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${more}<path fill="${body}" d="M-13 34Q-27 38-25 48-20 52-12 44ZM13 34Q27 38 25 48 20 52 12 44ZM-14 58Q-22 66-18 73-9 75-6 66ZM14 58Q22 66 18 73 9 75 6 66Z"/><path fill="${body}" d="M-15 32H15Q23 50 17 64 9 71 0 71T-17 64Q-23 50-15 32Z"/></g>${stitches(-14, 38, 4, 4, '#5b4434', .16, 7)}<ellipse cy="54" rx="10" ry="12" fill="${belly}"/><g transform="translate(-24 -8) scale(1.2)">${FACES[face]}</g></g>`;
+const wings = c => `<path fill="${c}" d="M-14 34Q-38 34-36 56-24 58-14 48ZM14 34Q38 34 36 56 24 58 14 48Z"/>`;
+const feltStar = (x, y, k, c) => `<path fill="${c}" stroke="#5b4434" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" d="${burst(x, y, 24 * k, 12 * k, 5)}"/>`;
+// Fluffaroo's little friends hang on strings from the top of the screen, down to the corners of the scoreboard
+const string = (x, y) => `<path d="M${x} -900V${y}" stroke="#b08d68" stroke-width="1.6"/>`;
+const HANGINGS = { mobile: [
+  `${string(20, 6)}${string(76, 6)}${hang(20, 9, 'koala', .62, '#b7b5ba', '#efe6dc')}${feltStar(76, 20, .72, '#eec266')}`,
+  `${string(82, 6)}${string(28, 8)}${hang(82, 9, 'cockatoo', .62, '#fffaf0', '#f8e3a2', 0, wings('#f6eedd'))}<path fill="#8fb0ae" stroke="#5b4434" stroke-opacity=".5" stroke-width="1.8" d="M31 4A17 17 0 1 0 42 31 15 15 0 0 1 31 4Z"/>`,
+] };
+export const hangings = id => (HANGINGS[id] || []).map((art, i) => `<svg class="hanging hang-${i ? 'r' : 'l'}" viewBox="0 0 104 58" aria-hidden="true">${art}</svg>`).join('');
 
 MOTIFS.castle = { // a shield, the gate key, a watchtower, crossed swords and a dragon
   neg: line('<path fill="#d63a44" d="M5 5H35V18Q34 30 20 37 6 30 5 18Z"/><path fill="#f7d989" stroke="none" d="M17 6H23V15H34V21H23V35L20 36.3 17 35V21H6V15H17Z"/>', '#fff0c8', 2.2),
@@ -702,21 +712,17 @@ const SCENES = {
   },
   // A sunny nursery: a wooden hoop with knitted friends hanging from it, and a woolly blanket over the cot
   mobile: () => {
-    const hang = (x, y, face, k, body, belly, turn = 0, more = '') => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><g stroke="#5b4434" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${more}<path fill="${body}" d="M-13 34Q-27 38-25 48-20 52-12 44ZM13 34Q27 38 25 48 20 52 12 44ZM-14 58Q-22 66-18 73-9 75-6 66ZM14 58Q22 66 18 73 9 75 6 66Z"/><path fill="${body}" d="M-15 32H15Q23 50 17 64 9 71 0 71T-17 64Q-23 50-15 32Z"/></g>${stitches(-14, 38, 4, 4, '#5b4434', .16, 7)}<ellipse cy="54" rx="10" ry="12" fill="${belly}"/><g transform="translate(-24 -8) scale(1.2)">${FACES[face]}</g></g>`;
-    const wings = c => `<path fill="${c}" d="M-14 34Q-38 34-36 56-24 58-14 48ZM14 34Q38 34 36 56 24 58 14 48Z"/>`;
     const cord = (x, y0, y1) => `<path d="M${x} ${y0}V${y1}" stroke="#b08d68" stroke-width="3"/><circle cx="${x}" cy="${y0 + (y1 - y0) * .42}" r="8" fill="#e0b27c"/><circle cx="${x}" cy="${y0 + (y1 - y0) * .6}" r="6" fill="#8fb0ae"/>`;
-    const star = (x, y, k, c) => `<path fill="${c}" stroke="#5b4434" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" d="${burst(x, y, 24 * k, 12 * k, 5)}"/>`;
     const sprig = (x, y, t) => `<g transform="translate(${x} ${y}) rotate(${t})"><path d="M0 18Q2 0 0-18" stroke="#c9b48f" stroke-width="2.5" fill="none"/><path fill="#cdbb96" d="M0-2Q-14-4-13-14-2-14 0-2ZM1 8Q14 6 14-5 3-5 1 8Z"/></g>`;
     return `<defs>${grad('a', [[0, '#f0e5d2'], [.8, '#f8f0e2']])}${glow('g', '#fff6dc')}${grad('b', [[0, '#a9c3bf'], [1, '#86a7a6']])}</defs>${fill('a')}<ellipse cx="800" cy="420" rx="760" ry="480" fill="url(#g)" opacity=".7"/>
       <g opacity=".5">${range(60).map(i => { const x = i % 12 * 140 + (Math.floor(i / 12) % 2) * 70 + 20, y = Math.floor(i / 12) * 150 + 40; return x > 650 && x < 950 && y < 260 ? '' : sprig(x, y, i * 47 % 60 - 30); }).join('')}</g>
       <path d="M300 0V44M300 44 166 92M300 44 434 92" stroke="#a87a4e" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="300" cy="100" rx="168" ry="25" fill="none" stroke="#8a6240" stroke-width="15"/><ellipse cx="300" cy="98" rx="168" ry="25" fill="none" stroke="#d3a470" stroke-width="9"/>
       ${cord(166, 114, 262)}${cord(300, 124, 372)}${cord(436, 114, 250)}
       ${hang(166, 268, 'koala', 1.55, '#b7b5ba', '#efe6dc', -5)}${hang(300, 378, 'roo', 1.75, '#c6966a', '#f0dcc0', 3)}${hang(436, 256, 'cockatoo', 1.55, '#fffaf0', '#f8e3a2', 5, wings('#f6eedd'))}
-      <path d="M1390 0V96" stroke="#b08d68" stroke-width="3"/><path fill="#8fb0ae" stroke="#5b4434" stroke-opacity=".5" stroke-width="3" d="M1404 96A44 44 0 1 0 1432 164 38 38 0 0 1 1404 96Z"/>${star(1296, 150, 1.2, '#eec266')}<path d="M1296 0V122M1500 0V92" stroke="#b08d68" stroke-width="3"/>${star(1500, 118, 1, '#e0a08c')}
+      <path d="M1390 0V96" stroke="#b08d68" stroke-width="3"/><path fill="#8fb0ae" stroke="#5b4434" stroke-opacity=".5" stroke-width="3" d="M1404 96A44 44 0 1 0 1432 164 38 38 0 0 1 1404 96Z"/>${feltStar(1296, 150, 1.2, '#eec266')}<path d="M1296 0V122M1500 0V92" stroke="#b08d68" stroke-width="3"/>${feltStar(1500, 118, 1, '#e0a08c')}
       <path fill="#c99b6c" stroke="#8a6240" stroke-width="3" d="M1130 640H1540V660H1130Z"/><g transform="translate(1376 536)">${hang(0, -10, 'kookaburra', 1.5, '#8a6242', '#f3e6d0', 0, wings('#7a5538'))}</g>${hang(1474, 548, 'echidna', 1.25, '#7d5a43', '#ecd6b8')}
       <g stroke="#5b4434" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"><path fill="#e9c98f" d="M1150 584H1206V640H1150Z"/><path fill="#9fbcae" d="M1210 584H1266V640H1210Z"/><path fill="#e6ab98" d="M1180 526H1236V582H1180Z"/></g><g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M1170 604 1179 597V627M1228 604Q1230 597 1238 597 1248 598 1247 606 1244 613 1228 627H1248M1208 572V538M1194 547 1222 563M1222 547 1194 563"/></g>
       ${range(21).map(i => `<path fill="#fdf8ee" stroke="#cdb795" stroke-width="2.5" d="M${i * 80 - 11} 690H${i * 80 + 11}V800H${i * 80 - 11}Z"/>`).join('')}<path fill="#fffaf1" stroke="#cdb795" stroke-width="3" d="M-10 672H1610V700H-10Z"/>
-      ${[[640, 0], [960, 1]].map(([x, b]) => `<path d="M${x} 0V${b ? 34 : 30}" stroke="#b08d68" stroke-width="3"/>${b ? '<path fill="#8fb0ae" stroke="#5b4434" stroke-opacity=".5" stroke-width="2.5" d="M964 32A24 24 0 1 0 980 70 21 21 0 0 1 964 32Z"/>' : star(640, 54, 1, '#eec266')}`).join('')}
       <path fill="url(#b)" d="M0 772Q100 756 200 772T400 772 600 772 800 772 1000 772 1200 772 1400 772 1600 772V900H0Z"/>${stitches(0, 790, 80, 6, '#fff', .2, 20)}<path d="M0 784Q100 768 200 784T400 784 600 784 800 784 1000 784 1200 784 1400 784 1600 784" fill="none" stroke="#fbf4e6" stroke-width="4" stroke-dasharray="14 10" stroke-linecap="round"/>`;
   },
   // A jazz bar after midnight: light through the blinds, rain on the window, one quiet sign, and a pool of light for the piano
