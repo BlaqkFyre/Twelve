@@ -686,7 +686,7 @@ const ACTIONS = {
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
-  menu: () => dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="refresh"><span>Refresh<small>Reloads the page and returns to this game</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' }),
+  menu: () => $('.dlg-head h2', dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
   skip: async el => {
     const id = game.state.id;
     el.closest('dialog').close();

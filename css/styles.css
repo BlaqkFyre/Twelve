@@ -285,3 +285,4 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 #pull { display: none; position: fixed; left: 50%; top: -20px; z-index: 40; width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--panel); color: var(--panel-ink); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .45); pointer-events: none; transform: translate(-50%, 0); }
 #pull.on { display: block; opacity: .75; } #pull.ready { opacity: 1; background: var(--accent); color: var(--accent-ink); } #pull svg { display: block; width: 26px; height: 26px; }
 #pull.going svg { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
+.round-btn.mini { margin-left: auto; margin-right: 6px; background: none; box-shadow: none; opacity: .8; } .round-btn.mini svg { width: 20px; height: 20px; }
