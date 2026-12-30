@@ -240,6 +240,8 @@ dialog.full > .handover { min-height: 100%; display: flex; flex-direction: colum
 .results .boards h3 { margin: 0; font-size: .95rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .results .c0 h3 { color: var(--p1); } .results .c1 h3 { color: var(--p2); }
 .peek { --t: min(62px, calc((100vw - 100px) / 4.4)); --gap: 8px; }
 .big-score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+/* The name stays above the ribbon, as on the score card */
+.big-score > div { position: relative; } .big-score .ribbon { border-top-right-radius: 16px; } .big-score .left-side { border-radius: 16px 0 0; } .big-score .who { position: relative; z-index: 3; }
 .big-score > div { background: var(--chip); color: #fff; border-radius: 16px; padding: 10px; } .big-score b { display: block; font-size: 2.6rem; line-height: 1.1; }
 .big-score .c0 b { color: var(--p1); } .big-score .c1 b { color: var(--p2); } .big-score .won { box-shadow: 0 0 0 3px var(--accent); }
 .hl { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }

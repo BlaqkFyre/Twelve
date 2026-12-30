@@ -555,7 +555,8 @@ function resultSide(v, r, p) {
     <p class="sum">Tiles add up to ${num(r.raw[p])}${roundScore(r, p)}</p></div>`;
 }
 const doubleNote = (players, r) => (r.doubled ? `<p class="note">${esc(players[r.ender].name)} ended the round without the lowest score outright, so ${num(r.raw[r.ender])} is doubled to ${num(r.scores[r.ender])}.</p>` : '');
-const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${esc(players[p].name)}<b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
+// The final scores. If the last round's score was doubled, that player's outer corner gets the ribbon.
+const bigScore = ({ players, totals, winner, rounds }) => `<div class="big-score">${[0, 1].map(p => `<div class="c${p} ${winner === p ? 'won' : ''}">${rounds.at(-1).doubled && rounds.at(-1).ender === p ? ribbon(!p) : ''}<span class="who">${esc(players[p].name)}</span><b class="num">${num(totals[p])}</b></div>`).join('')}</div>`;
 
 // The round end uses the same table as the one above the board: names, a big row, a smaller row. The winner's name is lit up.
 function scoreCard(v, r, [l, rt]) {
@@ -591,7 +592,7 @@ function showResults(v) {
   const rec = loadHistory().find(m => m.id === v.id) || recordFrom(game.state, game.mode);
   play$('win');
   const result = v.winner < 0 ? 'It’s a draw' : `${v.players[v.winner].name} wins!`;
-  const d = dialog(`<header class="result"><div class="spot" aria-hidden="true">${mascot(prefs.theme)}</div><h2>${esc(result)}</h2></header>${bigScore(v.players, v.totals, v.winner)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
+  const d = dialog(`<header class="result"><div class="spot" aria-hidden="true">${mascot(prefs.theme)}</div><h2>${esc(result)}</h2></header>${bigScore(rec)}<div class="row"><button class="btn main" data-again autofocus>Rematch</button><button class="btn" data-act="home">Finish</button></div>
     ${matchDetail(rec)}<div><h2>Last round</h2>${boards}</div><button class="btn" data-skip ${isSkipped(v.id) ? 'disabled' : ''}>${isSkipped(v.id) ? 'This match isn’t saved' : 'Don’t save this match'}</button>`, { cls: 'won-match', locked: true, title: result, bare: true });
   $('[data-again]', d).onclick = () => { d.close(); rematch(v); };
   const skip = $('[data-skip]', d);
@@ -790,7 +791,7 @@ const ACTIONS = {
     if (page === 'game') drawGame(viewNow());
     else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${hangings(prefs.theme)}${emblem(prefs.theme)}<span>TWELVE</span><small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; makeRoom(); }
   },
-  match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
+  match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
   removeMatch: el => removeSaved(el.dataset.id),
   csv: () => download('twelve-history.csv', 'text/csv', `\ufeff${toCSV(loadHistory())}`),
   importStats: () => $('#importFile').click(),
