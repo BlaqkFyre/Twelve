@@ -4,7 +4,7 @@ import { recordFrom, saveMatch, loadHistory, removeMatch, clearHistory, playerSt
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
 import { MOVES } from '../js/mascots.js';
-import { TURN, CLEAR, OHNO } from '../js/sound.js';
+import { TURN, CLEAR, OHNO, LEVELS } from '../js/sound.js';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -335,8 +335,8 @@ test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
   ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'jazz', 'mobile'].forEach(id => ok(ids.includes(id), `${id} is missing`));
 });
-test('themes with their own turn tunes have three, shared with no other theme', () => {
-  ['contemporary', 'jazz', 'mobile', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
+test('every theme has three turn tunes, shared with no other theme', () => {
+  THEMES.forEach(({ id }) => same(TURN[id]?.length, 3, id));
   const all = Object.values(TURN).flat(); same(new Set(all).size, all.length, 'repeated tune');
 });
 test('every theme has its own sound for clearing a column', () => {
@@ -346,6 +346,11 @@ test('every theme has its own sound for clearing a column', () => {
 test('every theme has its own "oh no" for when the other player clears one', () => {
   THEMES.forEach(({ id }) => ok(typeof OHNO[id] === 'function', `${id} has none`));
   same(new Set(Object.values(OHNO)).size, THEMES.length, 'repeated sound');
+});
+
+test('no sound is used for two different moments, and each has a level', () => {
+  const all = THEMES.flatMap(({ id }) => [CLEAR[id], OHNO[id], ...TURN[id]]); same(new Set(all).size, THEMES.length * 5, 'used twice');
+  THEMES.forEach(({ id }) => { same(LEVELS[id]?.length, 5, id); ok(LEVELS[id].every(n => n > .2 && n < 5), `${id} is far too loud or quiet`); });
 });
 
 /* ---------- Statistics ---------- */

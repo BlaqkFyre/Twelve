@@ -1,8 +1,14 @@
-// Small sounds made on the spot, so the only audio files to load are a few short voices and some sewing, café, jazz and music box recordings.
+// Small sounds made on the spot, so the only audio files to load are short recordings of voices, instruments and a few everyday noises.
 import { randomInt } from './engine.js';
 
-let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
-const speaker = () => out || ctx.destination;
+let ctx = null, out = null, master = null, volume = 1; // out: what's playing goes here, already at its own volume
+// Everything leaves through one limiter, so sounds that overlap never crackle
+function mainOut() {
+  if (!master) { master = ctx.createDynamicsCompressor(); master.threshold.value = -5; master.knee.value = 3; master.ratio.value = 14; master.attack.value = .002; master.release.value = .14; master.connect(ctx.destination); }
+  return master;
+}
+const speaker = () => out || mainOut();
+function through(node, times, play) { const g = ctx.createGain(), was = out; g.gain.value = times; g.connect(node); out = g; try { play(); } finally { out = was; } }
 function tone(freq, at, length, { type = 'sine', gain = .12, to } = {}) {
   const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -27,9 +33,7 @@ const bell = (f, at, gain = .11) => { tone(f, at, .5, { gain }); tone(f * 2, at,
 const chime = () => { shake(.12); bell(1568, .12, .05); bell(2093, .2, .05); };
 const FESTIVE = ['christmas', 'snow'];
 const tune = (notes, step, opts) => notes.forEach((f, i) => tone(f, i * step, .4, opts));
-// "Your go" for the themes without their own instrument: springy hops, then a bright ding.
 const ding = at => { tone(1047, at, .4, { gain: .13 }); tone(2094, at, .25, { gain: .04 }); };
-const hops = (notes, step) => { notes.forEach((f, i) => tone(f * .8, i * step, .11, { type: 'triangle', gain: .16, to: f * 1.15 })); ding(notes.length * step + .02); };
 
 // Opening lines of traditional (public domain) carols on small bells: [note, beats], seconds per beat, closing chord.
 const N = { c: 523, d: 587, e: 659, f: 698, g: 784, a: 880, b: 988, C: 1047, D: 1175, E: 1319, F: 1397, G: 1568 };
@@ -124,10 +128,9 @@ function inStadium(play) {
     const n = Math.ceil(ctx.sampleRate * 1.1), buf = ctx.createBuffer(2, n, ctx.sampleRate), hall = ctx.createConvolver(), wet = ctx.createGain();
     for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
     room = ctx.createGain(); hall.buffer = buf; wet.gain.value = .45;
-    room.connect(ctx.destination); room.connect(hall).connect(wet).connect(ctx.destination);
+    room.connect(mainOut()); room.connect(hall).connect(wet).connect(mainOut());
   }
-  out = room;
-  try { play(); } finally { out = null; }
+  through(room, volume, play);
 }
 // A crowd calling out one vowel together. The two formants shape the vowel; rise is how quickly it swells.
 function voices(at, length, formants, { gain = .3, rise = .06, low = 120, high = 340, glide = 1.08, people = 16 } = {}) {
@@ -174,12 +177,12 @@ function caw(at, f = 540, length = .27, gain = .5) { // a falling, rattling croa
 }
 const goal = () => inStadium(() => { boom(0, .38); brush(0, .05, 1600, 700, .4); [.1, .19, .28, .37].forEach((at, i) => brush(at, .06, 900, 1500, .2 - i * .035)); roar(.36, 1.15, .95); [.8, .98, 1.16].forEach(at => claps(at, .35)); });
 const ballUp = () => inStadium(() => { whistle(0, .12); whistle(.18, .34); boom(.68, .45); thud(.7, .3); roar(.76, .75, .5); });
-const cheerSquad = () => inStadium(() => { caw(0); caw(.3, 500, .3); [.68, .86, 1.04, 1.13, 1.22].forEach(at => { claps(at, .5); thud(at, .16); }); voices(1.36, .26, [560, 980], { gain: .55 }); });
+const cheerSquad = () => inStadium(() => { caw(0); caw(.3, 500, .3); if (clip('footy-song', .62, .8)) return; [.68, .86, 1.04, 1.13, 1.22].forEach(at => { claps(at, .5); thud(at, .16); }); voices(1.36, .26, [560, 980], { gain: .55 }); });
 
 // Gridiron: a marching band, the snap, and the crowd chanting for its defence.
 const snare = (at, gain = .3) => { brush(at, .075, 2600, 1900, gain); tone(210, at, .05, { type: 'triangle', gain: gain * .4, to: 160 }); };
 const brass = (notes, at, length) => { notes.forEach((f, i) => { horn(f, at, length, i ? .06 : .09); horn(f * 1.004, at + .008, length, .04); }); };
-const marchingBand = () => inStadium(() => { [0, .1, .15, .2, .3].forEach((at, i) => snare(at, i % 2 ? .18 : .32)); boom(0, .4); boom(.4, .45); brass([466, 349, 294], .4, .12); brass([523, 392, 311], .58, .12); boom(.76, .38); brass([698, 587, 466, 233], .76, .55); [.76, .94, 1.03, 1.12].forEach(at => snare(at, .24)); roar(.85, .6, .25); });
+const marchingBand = () => inStadium(() => { if (clip('grid-band', 0, .8)) { roar(1.4, .95, .4); return; } [0, .1, .15, .2, .3].forEach((at, i) => snare(at, i % 2 ? .18 : .32)); boom(0, .4); boom(.4, .45); brass([466, 349, 294], .4, .12); brass([523, 392, 311], .58, .12); boom(.76, .38); brass([698, 587, 466, 233], .76, .55); [.76, .94, 1.03, 1.12].forEach(at => snare(at, .24)); roar(.85, .6, .25); });
 const snap = () => inStadium(() => { [0, .24].forEach(at => voices(at, .12, [620, 1080], { gain: .75, rise: .012, low: 105, high: 150, glide: .92, people: 4 })); brush(.44, .1, 600, 1600, .2); boom(.55, .5); [.55, .59, .66].forEach((at, i) => { brush(at, .05, 2100 - i * 300, 900, .5); tone(330 - i * 60, at, .06, { type: 'square', gain: .05, to: 140 }); }); roar(.62, .85, .75); whistle(1.05, .22, .09); });
 const defence = () => inStadium(() => { voices(0, .24, [330, 2250], { gain: .8, rise: .03 }); boom(0, .35); voices(.29, .32, [580, 1750], { gain: .7, rise: .03, glide: .98 }); boom(.29, .35); [.72, .9].forEach(at => { claps(at, .6); boom(at, .3); }); roar(.92, .5, .28); });
 
@@ -231,7 +234,12 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 }
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
-  gridiron: ['touchdown'], code: ['itworks'], castle: ['huzzah'], christmas: ['hoho'],
+  gridiron: ['touchdown', 'grid-band'], footy: ['footy-song'], code: ['itworks'],
+  castle: ['huzzah', 'fort-clear', 'fort-call', 'fort-rise', 'fort-march', 'fort-ohno'],
+  forest: ['elf-clear', 'elf-flourish', 'elf-skip', 'elf-call', 'elf-ohno'],
+  christmas: ['hoho', 'xmas-jingle', 'xmas-wish', 'xmas-joy'], snow: ['snow-deck', 'snow-king', 'snow-tree'],
+  sea: ['sea-clear', 'sea-harp', 'sea-dance'], matilda: ['gum-clear', 'gum-waltz', 'gum-shears'],
+  refined: ['swank-rag', 'swank-blue', 'swank-waltz'], hybrid: ['boom-gallop', 'boom-cancan', 'boom-king'],
   coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash'],
   quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
   jazz: ['jazz-encore', 'jazz-piano', 'jazz-bass', 'jazz-trumpet', 'jazz-trombone'],
@@ -254,8 +262,6 @@ const touchdown = () => {
 };
 // The final siren: one long blast, and the winners' crowd going up
 const finalSiren = () => inStadium(() => { hooter(0, 1.5, .24); roar(.55, 1.25, .8); });
-// "Coo-EEE!" across the valley, answered by its own echo
-const cooee = () => echo((at, v) => speak(at, [[.02, [350, 1100, 2300], 300, 0, .5, 1500], [.24, [340, 850, 2250], 320, .9], [.07, [310, 1700, 2600], 600, .9], [.24, [310, 2300, 3000], 640, 1]], { gain: .3 * v, grit: 1.6 }), .62, 3);
 // "Ho ho ho!" over sleigh bells
 const hoHoHo = () => {
   [0, .11, .22, .33, .44, .55, .66, .77, .88, .99].forEach((at, i) => shake(at, i % 2 ? .05 : .09));
@@ -285,9 +291,10 @@ const zapped = () => {
   [0, .17, .34].forEach((at, i) => { tone(2600 - i * 200, at, .14, { type: 'sawtooth', gain: .2, to: 220 }); tone(1300, at, .12, { type: 'square', gain: .09, to: 110 }); });
   tone(95, .52, .7, { gain: .45, to: 30 }); brush(.52, .85, 900, 140, .75); echo((at, v) => [1175, 1760, 2349].forEach((f, i) => tone(f, .8 + i * .07 + at, .4, { gain: .06 * v })), .24, 2);
 };
-// A big splash, and mermaids singing as it settles
+// A big splash, and the palace harps and strings rising out of it
 const mermaids = () => {
-  brush(0, .1, 500, 1600, .6); brush(.07, .55, 2400, 700, .5); tone(150, 0, .2, { gain: .3, to: 60 });
+  brush(0, .1, 500, 1600, .3); brush(.07, .55, 2400, 700, .25); tone(150, 0, .2, { gain: .3, to: 60 });
+  if (clip('sea-clear', .08, .9)) return;
   [[466, .2], [587, .34], [698, .48], [932, .62]].forEach(([f, at]) => voices(at, 1.45 - at, [900, 1500, 2900], { gain: .3, rise: .14, low: f, high: f * 1.012, glide: 1, people: 4 }));
   [700, 900, 1150, 1400, 1750].forEach((f, i) => bubble(f, .4 + i * .16, .06));
 };
@@ -297,14 +304,14 @@ const enchanted = () => {
   [1175, 1319, 1175, 1319].forEach((f, i) => flute(f, .46 + i * .07, .08, .1)); flute(1480, .74, .55, .12); flute(1175, .74, .55, .07);
   [2349, 2960, 3520, 4435, 3520, 4699].forEach((f, i) => tone(f, .8 + i * .08, .35, { gain: .028 }));
 };
-// Swords clash, the gate comes down, and the garrison cheers "Huzzah!"
+// Swords clash, the gate comes down, the trumpets sound and the garrison cheers "Huzzah!"
 const clang = (at, gain = .1) => [1244, 1873, 2790, 4105].forEach((f, i) => tone(f, at, .42 - i * .08, { type: 'triangle', gain: gain / (1 + i * .5) }));
-const hurrah = () => inStadium(() => {
+const hurrah = () => { if (clip('fort-clear', 0, .8)) { clip('huzzah', 1.24, .8); return; } inStadium(() => {
   clang(0, .11); clang(.15, .09); brush(0, .03, 5000, 4000, .3); brush(.15, .03, 5000, 4000, .3);
   boom(.38, .5); brush(.38, .25, 400, 150, .7);
 if (!clip('huzzah', .6, .75)) { voices(.62, .15, [420, 950], { gain: .7, rise: .03, low: 100, high: 200, people: 14 }); voices(.79, .55, [760, 1180], { gain: .95, rise: .05, low: 125, high: 250, people: 18 }); }
   boom(.79, .3); chord([523, 392, 330], .79, .55);
-});
+}); };
 // Three snowballs, one for each tile, then icicles tinkling down
 const snowballs = () => {
   [0, .2, .4].forEach((at, i) => { brush(at, .1, 900, 2600, .22); brush(at + .1, .09, 1500 - i * 200, 450, .75); tone(150, at + .1, .09, { gain: .28, to: 60 }); });
@@ -343,7 +350,7 @@ const penny = () => clip('sew-musicbox', 0, .4) || musicBox();
 const sewGood = () => clip('sew-good', 0, .65) || zipUp();
 
 // Brings a gentle sound up to the level of the others
-const louder = (times, play) => () => { const g = ctx.createGain(); g.gain.value = times; g.connect(ctx.destination); out = g; try { play(); } finally { out = null; } };
+const louder = (times, play) => () => through(speaker(), times, play);
 
 // The other player cleared a column: something goes wrong in the theme's own way.
 const mishap = play => () => play(0);
@@ -394,6 +401,7 @@ const orderUp = () => clip('brew-order', 0, .6) || (ding(0), ding(.18), cheers()
 
 // Moodswing: a real upright, double bass, muted trumpet and brushes. Fluffaroo: a glockenspiel and harp playing old lullabies.
 // The stand-ins are the same notes on the plain voices above.
+const recorded = (name, standIn) => () => clip(name, 0, .8) || standIn();
 const played = (name, gain, notes, step, opts = {}) => () => clip(name, 0, gain) || tune(notes, step, { gain: .1, type: 'triangle', ...opts });
 const lateSet = played('jazz-piano', .5, [349, 440, 330, 262, 330], .3), stroll = played('jazz-bass', .5, [131, 165, 196, 220, 233, 220], .3, { gain: .2 }), blueNote = played('jazz-trumpet', .5, [392, 466, 523, 622, 587, 523], .2);
 const encore = played('jazz-encore', .6, [262, 330, 392, 440, 523, 659], .1);
@@ -401,6 +409,13 @@ const cradleSong = played('mobile-brahms', .42, [1319, 1319, 1568, 1319, 1319, 1
 const sweetDreams = played('mobile-sweet', .5, [523, 659, 784, 1047, 1319, 1568, 2093], .09);
 // The neon tunes, turned down to match the signs
 const [slowDrive, slowDrop, slowArcade, dimGlow] = [neonDrive, neonDrop, neonArcade, () => glowUp()].map(f => louder(.6, f));
+
+// Kaboom gets the tunes old cartoons ran on: the William Tell gallop, the can-can and the Mountain King creeping up.
+const gallop = played('boom-gallop', .8, [392, 392, 392, 392, 392, 392, 523, 587, 659], .1), canCan = played('boom-cancan', .8, [523, 587, 698, 659, 587, 784, 784, 880, 659], .12), mountainKing = played('boom-king', .8, [123, 139, 147, 165, 185, 147, 185], .16);
+// Swanky dresses up: Joplin's "The Entertainer", the clarinet that opens "Rhapsody in Blue" and "The Blue Danube".
+const ragtime = played('swank-rag', .8, [587, 622, 659, 1047, 659, 1047, 659, 1047], .12), rhapsody = played('swank-blue', .8, [349, 392, 523, 698, 932, 880, 831, 698], .13), blueDanube = played('swank-waltz', .8, [294, 294, 370, 440, 440], .2);
+// Matilda's bush band: fiddle, whistle, bass and tambourine. Clearing plays the last line of the song.
+const shears = played('gum-shears', .8, [392, 392, 392, 523, 523, 440, 392, 330, 392, 523], .13), comeAWaltzing = played('gum-clear', .8, [392, 523, 587, 659, 698, 587, 523, 494, 587, 523], .14);
 
 export const OHNO = {
   // the trombone says what everyone's thinking
@@ -436,9 +451,9 @@ export const OHNO = {
   // a kookaburra finds it very funny
   matilda: mishap(kookaburra),
   // the flute wilts
-  forest: mishap(at => { flute(880, at, .16, .13); flute(784, at + .17, .16, .13); flute(698, at + .34, .16, .13); tone(622, at + .52, .62, { gain: .15, to: 294 }); tone(311, at + .52, .62, { type: 'triangle', gain: .07, to: 147 }); }),
+  forest: mishap(at => { if (clip('elf-ohno', at, .8)) return; flute(880, at, .16, .13); flute(784, at + .17, .16, .13); flute(698, at + .34, .16, .13); tone(622, at + .52, .62, { gain: .15, to: 294 }); tone(311, at + .52, .62, { type: 'triangle', gain: .07, to: 147 }); }),
   // the drawbridge drops, and the herald cracks his note
-  castle: mishap(at => { [0, .07, .14, .2, .25].forEach(late => brush(at + late, .03, 2400, 1500, .35)); drum(at + .32, .5); boom(at + .32, .45); horn(392, at + .5, .16, .13); horn(370, at + .67, .16, .13); horn(262, at + .84, .42, .13); horn(277, at + .84, .42, .08); }),
+  castle: mishap(at => { if (clip('fort-ohno', at, .8)) return; [0, .07, .14, .2, .25].forEach(late => brush(at + late, .03, 2400, 1500, .35)); drum(at + .32, .5); boom(at + .32, .45); horn(392, at + .5, .16, .13); horn(370, at + .67, .16, .13); horn(262, at + .84, .42, .13); horn(277, at + .84, .42, .08); }),
   // a roof's worth of snow lets go
   snow: mishap(at => { tone(340, at, .3, { type: 'triangle', gain: .13, to: 250 }); brush(at + .22, .5, 2600, 500, .55); tone(120, at + .66, .3, { gain: .5, to: 42 }); brush(at + .66, .28, 700, 200, .75); [2093, 1568, 1047].forEach((f, i) => tone(f, at + .86 + i * .1, .25, { gain: .05 })); }),
   // a bauble bounces off the branches and breaks, and the bells go sour
@@ -447,16 +462,15 @@ export const OHNO = {
 
 export const CLEAR = {
   pixel: levelClear, coffee: orderUp,
-  refined: louder(1.6, cheers), hybrid: kaboom, contemporary: dimGlow, jazz: encore, mobile: sweetDreams, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
-  quilt: sewGood, code: itWorks, matilda: louder(1.6, cooee), forest: louder(1.5, enchanted), castle: hurrah, snow: louder(1.7, snowballs), christmas: hoHoHo,
+  refined: cheers, hybrid: kaboom, contemporary: dimGlow, jazz: encore, mobile: sweetDreams, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
+  quilt: sewGood, code: itWorks, matilda: comeAWaltzing, forest: recorded('elf-clear', enchanted), castle: hurrah, snow: snowballs, christmas: hoHoHo,
 };
 
 // Three versions per theme, so passing the device doesn't get repetitive
-const HOPS = [() => hops([392, 523, 659], .1), () => hops([659, 440, 587], .1), () => hops([392, 392, 523, 784], .08)];
 export const TURN = {
   pixel: [skipAlong, springs, treasure],
   coffee: [grindTamp, steamMilk, shopDoor],
-  matilda: [waltzing, kookaburra, magpie],
+  matilda: [recorded('gum-waltz', waltzing), shears, magpie],
   quilt: [sewMachine, needleThread, penny],
   code: [typing, modem, buildPassed],
   footy: [goal, ballUp, cheerSquad],
@@ -465,18 +479,40 @@ export const TURN = {
   jazz: [lateSet, stroll, blueNote],
   mobile: [cradleSong, littleStar, brotherJohn],
   space: [liftOff, radioCall, stardust],
-  sea: [pearlHarp, whaleHello, bubbleDance],
-  christmas: [jingleBells, weWishYou, joyToTheWorld],
-  snow: [deckTheHalls, goodKing, christmasTree],
-  forest: [elfFlourish, elfSkip, elfCall],
-  castle: [castleCall, castleRise, castleMarch],
+  sea: [recorded('sea-harp', pearlHarp), whaleHello, recorded('sea-dance', bubbleDance)],
+  christmas: [recorded('xmas-jingle', jingleBells), recorded('xmas-wish', weWishYou), recorded('xmas-joy', joyToTheWorld)],
+  snow: [recorded('snow-deck', deckTheHalls), recorded('snow-king', goodKing), recorded('snow-tree', christmasTree)],
+  forest: [recorded('elf-flourish', elfFlourish), recorded('elf-skip', elfSkip), recorded('elf-call', elfCall)],
+  castle: [recorded('fort-call', castleCall), recorded('fort-rise', castleRise), recorded('fort-march', castleMarch)],
+  refined: [ragtime, rhapsody, blueDanube],
+  hybrid: [gallop, canCan, mountainKing],
 };
 let lastTurn = null;
 function turnTune(theme) {
-  const choices = (TURN[theme] || HOPS).filter(f => f !== lastTurn); // random, but never the same one twice running
+  const choices = (TURN[theme] || TURN.refined).filter(f => f !== lastTurn); // random, but never the same one twice running
   lastTurn = choices[randomInt(choices.length)];
-  lastTurn();
+  loud(theme, 2 + TURN[theme]?.indexOf(lastTurn), lastTurn);
 }
+
+// How loud each sound is played, so none is twice as loud as the next: [clear, oh no, turn 1, turn 2, turn 3].
+// Measured above 220 Hz, since phone speakers play little below that.
+export const LEVELS = {
+  castle: [.99, .95, .9, .9, .9], christmas: [1.7, 2, .91, .9, .91], code: [1.2, 2.2, 2.1, 1.5, 2.5],
+  coffee: [1.1, .98, 1.3, 1.1, 1.1], contemporary: [3.1, 2.6, 3.3, 3.5, 3.4], footy: [1.1, 2.3, 1.3, 1.5, .95],
+  forest: [.95, .95, .91, .9, .91], gridiron: [.79, 1.2, .87, 1.5, 2], hybrid: [1.7, 2.2, .91, .91, .91],
+  jazz: [1.3, 1.2, 1.1, 1, .83], matilda: [1, 2, .91, .91, 2.3], mobile: [1, .86, .93, .93, .94],
+  pixel: [2, 2.6, 2.6, 3.3, 2.9], quilt: [1.2, 1.7, 1.4, 1.5, 1], refined: [2.4, 1.9, .91, .9, .91],
+  sea: [.97, 4.5, .9, 2.4, .9], snow: [2.6, 1.7, .9, .91, .9], space: [2.4, 2.1, 2.5, 2.3, 2.1],
+};
+const loud = (theme, i, play) => { volume = LEVELS[theme]?.[i] || 1; try { through(mainOut(), volume, play); } finally { volume = 1; } };
+
+// Putting a tile down, on whatever the theme's table is made of: [pitch, falls to, how long, wave, hiss, hiss pitch]
+const WOOD = [470, 300, .09, 'triangle', .3, 2200], TURF = [230, 130, .11, 'triangle', .5, 900], STONE = [330, 260, .05, 'triangle', .5, 3000];
+const TABLE = {
+  coffee: [1250, 1180, .13, 'sine', .22, 3800], castle: STONE, code: [260, 170, .04, 'triangle', .5, 3600], snow: [300, 190, .07, 'triangle', .55, 4800], footy: TURF, gridiron: TURF,
+  sea: [420, 900, .09, 'sine', .12, 1400], pixel: [330, 660, .07, 'square', .05, 4000], quilt: [260, 170, .07, 'triangle', .35, 1500], space: [620, 410, .1, 'triangle', .12, 5000], contemporary: [560, 280, .11, 'triangle', .12, 5000],
+};
+const tap = theme => { const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
 // The other player rang the hurry-up clock: a real egg timer speeds up, a bell rings, and somebody loses patience
 const HURRY = ['hurry-up', 'hurry-day', 'hurry-tick'];
@@ -484,26 +520,26 @@ let lastHurry = null;
 function hurryUp() {
   const choices = HURRY.filter(n => n !== lastHurry);
   lastHurry = choices[randomInt(choices.length)];
-  if (clip(lastHurry, 0, .7)) return;
+  if (clip(lastHurry, 0, .5)) return;
   [0, .2, .37, .51, .63, .73, .82, .9].forEach(at => { brush(at, .02, 5200, 3600, .5); tone(1900, at, .03, { gain: .1 }); }); [1, 1.2].forEach(at => { bell(1760, at, .16); bell(2217, at + .06, .12); });
 }
 
 let quietUntil = 0; // when the clearing sound ends: the tunes below wait for it
 const WAITS = ['turn', 'round', 'win'];
 const SOUNDS = {
-  flip: () => tone(520, 0, .09, { type: 'triangle', to: 880 }),
+  flip: () => { brush(0, .05, 1800, 4600, .45); tone(620, .045, .07, { type: 'triangle', gain: .34, to: 880 }); brush(.05, .02, 3400, 2200, .35); },
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
-  place: () => { tone(190, 0, .12, { type: 'triangle', gain: .22, to: 110 }); tone(700, .01, .05, { gain: .05 }); },
-  column: theme => { quietUntil = performance.now() + (clips[VOICED[theme]?.[0]] ? 2300 : 1900); (CLEAR[theme] || cheers)(); },
-  ohno: theme => { quietUntil = performance.now() + 2000; (OHNO[theme] || mishap(sorryHorns))(); },
+  place: tap,
+  column: theme => { quietUntil = performance.now() + 2300; loud(theme, 0, CLEAR[theme] || cheers); },
+  ohno: theme => { quietUntil = performance.now() + 2000; loud(theme, 1, OHNO[theme] || mishap(sorryHorns)); },
   turn: turnTune,
   hurry: hurryUp,
-  round: () => tune([392, 494, 587], .13, { type: 'triangle' }),
-  win: () => tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
+  round: () => clip('all-round', 0, .8) || tune([392, 494, 587], .13, { type: 'triangle' }),
+  win: () => clip('all-win', 0, .85) || tune([523, 659, 784, 1047, 784, 1047, 1319], .13, { type: 'triangle', gain: .15 }),
 };
 export function sound(name, on, theme) {
   if (!on) return;
   const early = WAITS.includes(name) ? quietUntil - performance.now() : 0;
   if (early > 0) { setTimeout(sound, early, name, on, theme); return; }
-  try { ctx ||= new AudioContext(); ctx.resume(); [...(VOICED[theme] || []), ...HURRY].forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
+  try { ctx ||= new AudioContext(); ctx.resume(); [...(VOICED[theme] || []), ...HURRY, 'all-round', 'all-win'].forEach(load); SOUNDS[name](theme); } catch { /* no audio available */ }
 }
