@@ -17,6 +17,8 @@
 @font-face { font-family: "castle numbers"; src: url("fonts/castle-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 115%; }
 @font-face { font-family: "snow numbers"; src: url("fonts/snow-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
 @font-face { font-family: "christmas numbers"; src: url("fonts/christmas-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "jazz numbers"; src: url("fonts/jazz-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "mobile numbers"; src: url("fonts/mobile-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 118%; }
 /* Start each theme card fresh, so the theme in use doesn't lend it these colours */
 [data-theme] { --fi-zero: initial; --fi-low: initial; --fi-mid: initial; --pop: none; --num: .56; --score-pop: none; --f-ink: #13233a; --fi-neg: initial; --fi-high: initial; --back: linear-gradient(145deg, #1b3350, #0d1c30); --back-ink: #e3b657; --edge: #c9a04e; --edge-face: rgb(255 255 255 / .75); --shape: initial; --round: initial; --back-edge: initial; --numbers-stroke: initial; }
 :root, [data-theme="refined"] {
@@ -51,6 +53,33 @@
 }
 [data-theme="contemporary"] {
   --numbers: "contemporary numbers", serif; --numbers-weight: 400; --numbers-stroke: .025em;
+  --veil: rgb(8 9 20 / .2); --line: rgb(140 165 205 / .32); --muted: #bcc3d8;
+  --panel: #161a2e; --panel2: #232842; --panel-muted: #bcc3d8; --chip: rgb(12 14 28 / .87); --chart: #101324;
+  --p1: #86c5d3; --p2: #dc9dbc; --accent: #86a9c9; --accent-ink: #0a1020;
+  --btn-a: linear-gradient(#336a80, #1f4659); --btn-a-ink: #fff; --btn-b: linear-gradient(#8f4a6b, #633049); --btn-b-ink: #fff;
+  --back: linear-gradient(145deg, #232743, #10132a); --back-ink: #cfd9ea; --edge: #56688c; --edge-face: rgb(190 210 235 / .4);
+  --f-neg: linear-gradient(150deg, #2c6583, #123047); --f-zero: linear-gradient(150deg, #575a78, #2a2c44); --f-low: linear-gradient(150deg, #28705a, #113a2c); --f-mid: linear-gradient(150deg, #806628, #3d2f10); --f-high: linear-gradient(150deg, #8c3349, #42121f);
+  --fi-neg: #d8f0f6; --fi-zero: #eeedf8; --fi-low: #d8f3e6; --fi-mid: #faedc4; --fi-high: #fbdde2;
+  --num: 0.58; --score-pop: 0 0 .4em currentColor;
+}
+[data-theme="mobile"] {
+  --numbers: "mobile numbers", serif; --numbers-weight: 400;
+  color-scheme: light;
+  --ink: #4a3426; --muted: #6b5240; --veil: rgb(255 250 240 / .22); --line: rgb(138 98 64 / .4);
+  --panel: #fffaf1; --panel2: #f1e5d1; --panel-ink: #4a3426; --panel-muted: #755b48; --chip: #5f4737; --chart: #fffaf1;
+  --p1: #f7cf85; --p2: #a9dcd6; --c1: #a8650c; --c2: #2f7f7c; --accent: #3f7476; --accent-ink: #fff;
+  --btn-a: linear-gradient(#4f8a8b, #366a6c); --btn-a-ink: #fff; --btn-b: linear-gradient(#c4694f, #9f4a34); --btn-b-ink: #fff;
+  --back: #7e9ea0; --back-ink: #fffaf1; --edge: #5f7f82; --back-edge: transparent; --round: 22% / 20.4%;
+  --f-ink: #4a3426; --edge-face: transparent;
+  --f-neg: linear-gradient(160deg, #cfe1f0, #a3c4de); --f-zero: linear-gradient(160deg, #fffdf8, #ece0cd); --f-low: linear-gradient(160deg, #d9ebd2, #aed0a8); --f-mid: linear-gradient(160deg, #fcedbd, #efcf80); --f-high: linear-gradient(160deg, #f9d3ca, #ea9f92);
+  --fi-neg: #23486e; --fi-zero: #5a3f2d; --fi-low: #285334; --fi-mid: #6a4310; --fi-high: #7c2018;
+  --num: 0.56; --score-pop: none;
+  --pop: 0 .035em 0 #fffaf1, .03em 0 0 #fffaf1, -.03em 0 0 #fffaf1, 0 -.03em 0 #fffaf1, 0 .085em .04em rgb(90 60 40 / .28);
+  --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M0 1.5 5 7.5 10 1.5' fill='none' stroke='%23fff' stroke-opacity='.42' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Crect x='7' y='7' width='86' height='94' rx='17' fill='none' stroke='%23fff' stroke-width='2.4' stroke-dasharray='6.5 4.5' stroke-linecap='round' stroke-opacity='.95'/%3E%3Crect x='1.2' y='1.2' width='97.6' height='105.6' rx='22' fill='none' stroke='%238a6a4e' stroke-opacity='.45' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+[data-theme="jazz"] {
+  --numbers: "jazz numbers", serif; --numbers-weight: 400;
   --veil: rgb(10 6 8 / .2); --line: rgb(226 179 108 / .32); --muted: #d3c5b6;
   --panel: #1d1519; --panel2: #2d2025; --panel-muted: #cfc1b3; --chip: rgb(16 11 13 / .88); --chart: #140e11;
   --p1: #e6b872; --p2: #a5c6cd; --accent: #d9a35c; --accent-ink: #1b100a;
@@ -246,10 +275,12 @@
   --pop: .036em 0 0 #fff, .031em .018em 0 #fff, .018em .031em 0 #fff, 0 .036em 0 #fff, -.018em .031em 0 #fff, -.031em .018em 0 #fff, -.036em 0 0 #fff, -.031em -.018em 0 #fff, -.018em -.031em 0 #fff, 0 -.036em 0 #fff, .018em -.031em 0 #fff, .031em -.018em 0 #fff, .05em .06em 0 #dca63a, .05em .1em .04em rgb(60 30 10 / .3);
 }
 /* Where the finish changes with the tile's own colour */
-[data-theme="contemporary"] .face { --pop: 0 .03em .05em rgb(0 0 0 / .55), 0 0 .3em var(--neon, transparent); } [data-theme="contemporary"] .face::before { opacity: .4; }
+[data-theme="contemporary"] .face { --pop: 0 .02em .04em rgb(0 0 0 / .4), 0 0 .1em var(--neon, transparent), 0 0 .32em var(--neon, transparent); } [data-theme="contemporary"] .face::before { opacity: .45; }
+[data-theme="contemporary"] .g-neg { --neon: rgb(95 190 215 / .6); } [data-theme="contemporary"] .g-zero { --neon: rgb(175 170 235 / .5); } [data-theme="contemporary"] .g-low { --neon: rgb(85 205 155 / .55); } [data-theme="contemporary"] .g-mid { --neon: rgb(235 190 90 / .55); } [data-theme="contemporary"] .g-high { --neon: rgb(240 105 135 / .55); }
+[data-theme="jazz"] .face { --pop: 0 .03em .05em rgb(0 0 0 / .55), 0 0 .3em var(--neon, transparent); } [data-theme="jazz"] .face::before { opacity: .4; }
 [data-theme="footy"] .face { --pop: .04em 0 0 var(--in, #fff), .035em .02em 0 var(--in, #fff), .02em .035em 0 var(--in, #fff), 0 .04em 0 var(--in, #fff), -.02em .035em 0 var(--in, #fff), -.035em .02em 0 var(--in, #fff), -.04em 0 0 var(--in, #fff), -.035em -.02em 0 var(--in, #fff), -.02em -.035em 0 var(--in, #fff), 0 -.04em 0 var(--in, #fff), .02em -.035em 0 var(--in, #fff), .035em -.02em 0 var(--in, #fff), .078em 0 0 var(--out, #d42a3c), .072em .03em 0 var(--out, #d42a3c), .055em .055em 0 var(--out, #d42a3c), .03em .072em 0 var(--out, #d42a3c), 0 .078em 0 var(--out, #d42a3c), -.03em .072em 0 var(--out, #d42a3c), -.055em .055em 0 var(--out, #d42a3c), -.072em .03em 0 var(--out, #d42a3c), -.078em 0 0 var(--out, #d42a3c), -.072em -.03em 0 var(--out, #d42a3c), -.055em -.055em 0 var(--out, #d42a3c), -.03em -.072em 0 var(--out, #d42a3c), 0 -.078em 0 var(--out, #d42a3c), .03em -.072em 0 var(--out, #d42a3c), .055em -.055em 0 var(--out, #d42a3c), .072em -.03em 0 var(--out, #d42a3c), .05em .12em .04em rgb(10 18 44 / .35); }
 [data-theme="castle"] .face { --pop: -.012em -.014em 0 var(--in, rgb(255 255 255 / .8)), .032em .036em 0 var(--out, #b8862e), .05em .085em .04em rgb(12 10 20 / .4); }
-[data-theme="contemporary"] .g-neg { --neon: rgb(130 190 215 / .45); } [data-theme="contemporary"] .g-zero { --neon: rgb(235 215 185 / .35); } [data-theme="contemporary"] .g-low { --neon: rgb(140 205 160 / .4); } [data-theme="contemporary"] .g-mid { --neon: rgb(245 190 95 / .45); } [data-theme="contemporary"] .g-high { --neon: rgb(240 120 105 / .45); }
+[data-theme="jazz"] .g-neg { --neon: rgb(130 190 215 / .45); } [data-theme="jazz"] .g-zero { --neon: rgb(235 215 185 / .35); } [data-theme="jazz"] .g-low { --neon: rgb(140 205 160 / .4); } [data-theme="jazz"] .g-mid { --neon: rgb(245 190 95 / .45); } [data-theme="jazz"] .g-high { --neon: rgb(240 120 105 / .45); }
 [data-theme="footy"] .g-neg { --in: #0c1834; --out: #d42a3c; } [data-theme="footy"] .g-high { --out: #13234b; } [data-theme="footy"] .g-mid { --out: #d42a3c; }
 [data-theme="castle"] :is(.g-neg, .g-high) { --in: rgb(255 250 225 / .9); --out: rgb(20 10 20 / .75); }
 

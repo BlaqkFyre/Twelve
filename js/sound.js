@@ -1,4 +1,4 @@
-// Small sounds made on the spot, so the only audio files to load are a few short voices and some sewing and café recordings.
+// Small sounds made on the spot, so the only audio files to load are a few short voices and some sewing, café, jazz and music box recordings.
 import { randomInt } from './engine.js';
 
 let ctx = null, out = null; // out: somewhere other than the plain speaker, such as the echoey stadium below
@@ -234,6 +234,8 @@ const clips = {}, VOICED = {
   gridiron: ['touchdown'], code: ['itworks'], castle: ['huzzah'], christmas: ['hoho'],
   coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash'],
   quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
+  jazz: ['jazz-encore', 'jazz-piano', 'jazz-bass', 'jazz-trumpet', 'jazz-trombone'],
+  mobile: ['mobile-sweet', 'mobile-brahms', 'mobile-twinkle', 'mobile-jacques', 'mobile-sleepy'],
 };
 async function load(name) {
   if (clips[name]) return;
@@ -390,7 +392,21 @@ const steamMilk = () => clip('brew-steam', 0, .5) || (brush(0, .5, 5200, 6000, .
 const shopDoor = () => clip('brew-door', 0, .5) || (ding(0), ding(.14), brush(.35, .7, 900, 1800, .2));
 const orderUp = () => clip('brew-order', 0, .6) || (ding(0), ding(.18), cheers());
 
+// Moodswing: a real upright, double bass, muted trumpet and brushes. Snoozical: a glockenspiel and harp playing old lullabies.
+// The stand-ins are the same notes on the plain voices above.
+const played = (name, gain, notes, step, opts = {}) => () => clip(name, 0, gain) || tune(notes, step, { gain: .1, type: 'triangle', ...opts });
+const lateSet = played('jazz-piano', .5, [349, 440, 330, 262, 330], .3), stroll = played('jazz-bass', .5, [131, 165, 196, 220, 233, 220], .3, { gain: .2 }), blueNote = played('jazz-trumpet', .5, [392, 466, 523, 622, 587, 523], .2);
+const encore = played('jazz-encore', .6, [262, 330, 392, 440, 523, 659], .1);
+const cradleSong = played('mobile-brahms', .42, [1319, 1319, 1568, 1319, 1319, 1568], .22), littleStar = played('mobile-twinkle', .38, [1047, 1047, 1568, 1568, 1760, 1760, 1568], .24), brotherJohn = played('mobile-jacques', .42, [1047, 1175, 1319, 1047], .22);
+const sweetDreams = played('mobile-sweet', .5, [523, 659, 784, 1047, 1319, 1568, 2093], .09);
+// The neon tunes, turned down to match the signs
+const [slowDrive, slowDrop, slowArcade, dimGlow] = [neonDrive, neonDrop, neonArcade, () => glowUp()].map(f => louder(.6, f));
+
 export const OHNO = {
+  // the trombone says what everyone's thinking
+  jazz: mishap(at => { if (clip('jazz-trombone', at, .55)) return; [233, 220, 208].forEach((f, i) => horn(f, at + i * .38, i === 2 ? .8 : .3, .12)); }),
+  // the music box winds down before the end of the tune
+  mobile: mishap(at => { if (clip('mobile-sleepy', at, .5)) return; [[1047, 0], [1032, .2], [1497, .46], [1421, .81], [1462, 1.28]].forEach(([f, late]) => tone(f, at + late, .5, { gain: .1 })); }),
   // off the edge, a bonk, and a dizzy tumble down the stairs
   pixel: mishap(at => { chipNote(1319, at, .42, { width: .5, gain: .09, to: 165 }); tone(150, at + .44, .14, { type: 'triangle', gain: .4, to: 60 }); chipSnare(at + .44, .4); [[523, .62], [466, .74], [494, .86], [415, .98]].forEach(([f, late]) => chipNote(f, at + late, .1, { gain: .1 })); chipNote(311, at + 1.12, .34, { gain: .11, to: 247, wobble: .02 }); chipBass(78, at + 1.12, .25); }),
   // a cup goes over the edge
@@ -431,7 +447,7 @@ export const OHNO = {
 
 export const CLEAR = {
   pixel: levelClear, coffee: orderUp,
-  refined: louder(1.6, cheers), hybrid: kaboom, contemporary: glowUp, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
+  refined: louder(1.6, cheers), hybrid: kaboom, contemporary: dimGlow, jazz: encore, mobile: sweetDreams, space: zapped, sea: mermaids, footy: finalSiren, gridiron: touchdown,
   quilt: sewGood, code: itWorks, matilda: louder(1.6, cooee), forest: louder(1.5, enchanted), castle: hurrah, snow: louder(1.7, snowballs), christmas: hoHoHo,
 };
 
@@ -445,7 +461,9 @@ export const TURN = {
   code: [typing, modem, buildPassed],
   footy: [goal, ballUp, cheerSquad],
   gridiron: [marchingBand, snap, defence],
-  contemporary: [neonDrive, neonDrop, neonArcade],
+  contemporary: [slowDrive, slowDrop, slowArcade],
+  jazz: [lateSet, stroll, blueNote],
+  mobile: [cradleSong, littleStar, brotherJohn],
   space: [liftOff, radioCall, stardust],
   sea: [pearlHarp, whaleHello, bubbleDance],
   christmas: [jingleBells, weWishYou, joyToTheWorld],

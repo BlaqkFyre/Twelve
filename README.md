@@ -32,12 +32,12 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/room.js` | Two-phone games: codes, joining, moves, Firebase |
 | `js/stats.js` | Match history, statistics, highlights, export |
 | `js/app.js` | Screens, taps and animation |
-| `js/themes.js`, `css/themes.css` | The sixteen looks, their tile shapes, and the order "Surprise me" uses them in |
+| `js/themes.js`, `css/themes.css` | The eighteen looks, their tile shapes, and the order "Surprise me" uses them in |
 | `js/mascots.js` | How each theme's figure reacts to a tap, a cleared column, a win and an "oh no" |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 | `IDEAS.md` | Ideas parked for later, such as an adventure mode |
 | `css/fonts/` | Each theme's numerals, cut down from free fonts (names and licences in `LICENSE.txt`) |
-| `js/sounds/` | Voices, sewing and café recordings (credits below) |
+| `js/sounds/` | Voices, and sewing, café, jazz and music box recordings (credits below) |
 
 ### Sound credits
 Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!", "Order up!", "Hurry up!", "Any day now!", "Tick tock!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
@@ -48,6 +48,7 @@ Voices (touchdown, "It works on my machine!", "Huzzah!", "Ho ho ho!", "Sew good!
 - coffeegrinder (56563) by guitarguy1985, CoffeeMachine (824112) by derjuli, steam wand (538894) by AGFX, Coffee_espresso machine (504961) by Andra4
 - Egg Timer, Ticking, Ringing (468081) and Bicycle Bell Ringing (431320) by Kinoton
 - Shop door bell (494565) by 775noise, pouring boiling water into large cup 1 (740116) by FOSSarts, Stirring Cup Of Coffee (848940) by IENBA, Tea cup set down (460242) by TheHiraHira, MugClinks (547489) by sidequesting, mugs-clinking (835819) by BogumilaMerc
+- Moodswing and Snoozical: played on instruments from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0). The jazz is original; the lullabies are traditional (Brahms, "Twinkle, Twinkle", "Frère Jacques")
 
 Some of the café clips came ready trimmed from the [timer-coffee](https://github.com/antonkarliner/timer-coffee) (MIT) and [wise-motion](https://github.com/WiseWong6/wise-motion) (Apache 2.0) projects.
 

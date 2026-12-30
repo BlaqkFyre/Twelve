@@ -46,6 +46,12 @@ Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 christmas: emilys-candy
 Copyright (c) 2012, Font Diner (www.fontdiner.com),
 
+jazz: righteous
+Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Righteous"
+
+mobile: baloo-2
+Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+
 ----
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

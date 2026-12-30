@@ -330,12 +330,13 @@ test('"Surprise me" gives every round a new look, in an order both phones agree 
   const first = {}; for (let i = 0; i < 1600; i++) { const x = lookFor(`match-${i}`, 1); first[x] = (first[x] || 0) + 1; }
   same(Object.keys(first).length, THEMES.length, 'every look can come first'); ok(Object.values(first).every(n => n > 50 && n < 160), 'none is favoured');
 });
+test('themes are listed in order of name', () => { const names = THEMES.map(t => t.name); same(names, [...names].sort((a, b) => a.localeCompare(b, 'en'))); });
 test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
-  ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee'].forEach(id => ok(ids.includes(id), `${id} is missing`));
+  ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'jazz', 'mobile'].forEach(id => ok(ids.includes(id), `${id} is missing`));
 });
 test('themes with their own turn tunes have three, shared with no other theme', () => {
-  ['contemporary', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
+  ['contemporary', 'jazz', 'mobile', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'forest', 'castle', 'snow', 'christmas'].forEach(id => same(TURN[id]?.length, 3, id));
   const all = Object.values(TURN).flat(); same(new Set(all).size, all.length, 'repeated tune');
 });
 test('every theme has its own sound for clearing a column', () => {
