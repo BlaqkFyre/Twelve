@@ -91,6 +91,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .mot { position: absolute; right: 3%; bottom: 4%; width: 30%; height: 30%; }
 /* A tile's number in a sentence */
 .dot { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin: -.2em .1em; padding: 0 .1em; border-radius: 1em; font: 800 .92em/1 system-ui, sans-serif; vertical-align: middle; position: relative; top: -.06em; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .75), 0 1px 3px rgb(0 0 0 / .4); }
+[data-theme="contemporary"] .dot { text-shadow: 0 0 2px rgb(8 8 48 / .9), 0 1px 2px rgb(8 8 48 / .8); }
 [data-theme="hybrid"] .dot { color: var(--f-ink); } /* its white numbers need their outline, which is too heavy this small */
 .btn .dot { min-width: 1.45em; height: 1.45em; margin: -.25em .05em; font-size: .9em; }
 /* Shaped tiles: --shape cuts them out, and --rim draws the edge that runs around a face-up one */

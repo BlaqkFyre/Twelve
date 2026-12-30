@@ -197,11 +197,11 @@ MOTIFS.jazz = { // a martini, the moon, a tune, a saxophone and a stranger's hat
   mid: tube('M5 8 11 4Q14 3 14.5 7L15 26Q15 36 24 36 33 36 33 26V20L37 14H25L28 20V26Q28 30 24.5 30 21 30 21 26L19 7Q18 3 14 3.5', '#f3d391', '<path d="M17.5 13H18M18 19H18.5M18.5 25H19" stroke-width="2.6"/>'),
   high: tube('M3 26Q11 30 20 30T37 26Q34 34 20 34T3 26ZM9 27.5Q9 9 14 8 17 7.5 20 10.5 23 7.5 26 8 31 9 31 27.5', '#f0b9ac', '<path d="M9.5 22Q20 26 30.5 22" stroke-width="2.6"/>'),
 };
-MOTIFS.contemporary = { // signs on a quiet street: a sunset, sunglasses, a palm, a cassette and a flame
+MOTIFS.contemporary = { // signs on a quiet street: a sunset, sunglasses, a palm, a citrus slice and a flame
   neg: tube('M7 23A13 13 0 0 1 33 23M4 23H36M9 28H31M14 33H26', '#9beeff'),
   zero: tube('M4 14H17V20Q17 26 10.5 26T4 20ZM23 14H36V20Q36 26 29.5 26T23 20ZM17 16Q20 14 23 16', '#e4e0ff'),
   low: tube('M20 13Q23 25 18 35M20 13Q12 5 5 12M20 13Q11 12 8 21M20 13Q28 4 35 11M20 13Q30 12 32 21', '#97f5c6'),
-  mid: tube('M4 9H36V31H4ZM11 31 14 25H26L29 31M13 15.5A2.5 2.5 0 1 0 13.1 15.5M27 15.5A2.5 2.5 0 1 0 27.1 15.5', '#ffe58a'),
+  mid: tube('M4 12H36A16 16 0 0 1 4 12ZM9 15.5A11.5 11.5 0 0 0 31 15.5M20 15.5V26.5M20 15.5 11.5 23.5M20 15.5 28.5 23.5', '#ffe58a'),
   high: tube('M20 36C10 36 6 28 9 20 11 22 12 23 14 23 12 14 16 8 22 4 21 11 32 15 32 26 32 32 27 36 20 36Z', '#ffb3c2'),
 };
 // Knitted Australian friends, as faces in a 40 by 40 box

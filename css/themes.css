@@ -58,7 +58,7 @@
   --p1: #74e3fa; --p2: #ff86c8; --accent: #7fd6ff; --accent-ink: #0a1236;
   --btn-a: linear-gradient(#1f83a6, #155d80); --btn-a-ink: #fff; --btn-b: linear-gradient(#d8368e, #a8246e); --btn-b-ink: #fff;
   --back: #4a35a6; --back-ink: #eaf1ff; --edge: #a9b6ff; --edge-face: rgb(215 230 255 / .55);
-  --f-neg: linear-gradient(150deg, #2285b2, #145480); --f-zero: linear-gradient(150deg, #777ab2, #484b80); --f-low: linear-gradient(150deg, #1c8f68, #10593e); --f-mid: linear-gradient(150deg, #a87f1c, #6b4e0c); --f-high: linear-gradient(150deg, #ca3a61, #821b3b);
+  --f-neg: linear-gradient(150deg, #35b4ec, #1470b4); --f-zero: linear-gradient(150deg, #a3a5ec, #6265b8); --f-low: linear-gradient(150deg, #27c48c, #0f8459); --f-mid: linear-gradient(150deg, #f2b62e, #b87c0a); --f-high: linear-gradient(150deg, #ff5c86, #c2244f);
   --fi-neg: #f0fcff; --fi-zero: #fff; --fi-low: #effff7; --fi-mid: #fffbe6; --fi-high: #fff2f5;
   --num: 0.58; --score-pop: 0 0 .4em currentColor;
 }
@@ -275,7 +275,7 @@
   --pop: .036em 0 0 #fff, .031em .018em 0 #fff, .018em .031em 0 #fff, 0 .036em 0 #fff, -.018em .031em 0 #fff, -.031em .018em 0 #fff, -.036em 0 0 #fff, -.031em -.018em 0 #fff, -.018em -.031em 0 #fff, 0 -.036em 0 #fff, .018em -.031em 0 #fff, .031em -.018em 0 #fff, .05em .06em 0 #dca63a, .05em .1em .04em rgb(60 30 10 / .3);
 }
 /* Where the finish changes with the tile's own colour */
-[data-theme="contemporary"] .face { --pop: 0 .02em .04em rgb(0 0 0 / .4), 0 0 .1em var(--neon, transparent), 0 0 .32em var(--neon, transparent); } [data-theme="contemporary"] .face::before { opacity: .55; }
+[data-theme="contemporary"] .face { --pop: 0 0 .05em rgb(8 8 48 / .75), 0 .03em .08em rgb(8 8 48 / .7), 0 0 .3em rgb(8 8 48 / .35); } [data-theme="contemporary"] .face::before { opacity: .55; }
 [data-theme="contemporary"] .g-neg { --neon: rgb(95 190 215 / .6); } [data-theme="contemporary"] .g-zero { --neon: rgb(175 170 235 / .5); } [data-theme="contemporary"] .g-low { --neon: rgb(85 205 155 / .55); } [data-theme="contemporary"] .g-mid { --neon: rgb(235 190 90 / .55); } [data-theme="contemporary"] .g-high { --neon: rgb(240 105 135 / .55); }
 [data-theme="jazz"] .face { --pop: 0 .03em .05em rgb(0 0 0 / .55), 0 0 .3em var(--neon, transparent); } [data-theme="jazz"] .face::before { opacity: .4; }
 [data-theme="footy"] .face { --pop: .04em 0 0 var(--in, #fff), .035em .02em 0 var(--in, #fff), .02em .035em 0 var(--in, #fff), 0 .04em 0 var(--in, #fff), -.02em .035em 0 var(--in, #fff), -.035em .02em 0 var(--in, #fff), -.04em 0 0 var(--in, #fff), -.035em -.02em 0 var(--in, #fff), -.02em -.035em 0 var(--in, #fff), 0 -.04em 0 var(--in, #fff), .02em -.035em 0 var(--in, #fff), .035em -.02em 0 var(--in, #fff), .078em 0 0 var(--out, #d42a3c), .072em .03em 0 var(--out, #d42a3c), .055em .055em 0 var(--out, #d42a3c), .03em .072em 0 var(--out, #d42a3c), 0 .078em 0 var(--out, #d42a3c), -.03em .072em 0 var(--out, #d42a3c), -.055em .055em 0 var(--out, #d42a3c), -.072em .03em 0 var(--out, #d42a3c), -.078em 0 0 var(--out, #d42a3c), -.072em -.03em 0 var(--out, #d42a3c), -.055em -.055em 0 var(--out, #d42a3c), -.03em -.072em 0 var(--out, #d42a3c), 0 -.078em 0 var(--out, #d42a3c), .03em -.072em 0 var(--out, #d42a3c), .055em -.055em 0 var(--out, #d42a3c), .072em -.03em 0 var(--out, #d42a3c), .05em .12em .04em rgb(10 18 44 / .35); }
