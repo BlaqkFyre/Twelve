@@ -88,7 +88,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .face b { position: relative; z-index: 1; font-size: calc(var(--t) * var(--num, .56)); line-height: 1; letter-spacing: -.03em; text-shadow: var(--pop); }
 .g-neg { background: var(--f-neg); color: var(--fi-neg, var(--f-ink)); } .g-zero { background: var(--f-zero); color: var(--fi-zero, var(--f-ink)); }
 .g-low { background: var(--f-low); color: var(--fi-low, var(--f-ink)); } .g-mid { background: var(--f-mid); color: var(--fi-mid, var(--f-ink)); } .g-high { background: var(--f-high); color: var(--fi-high, var(--f-ink)); }
-.mot { position: absolute; right: 3%; bottom: 4%; width: 30%; height: 30%; }
+.mot { overflow: visible; position: absolute; right: 3%; bottom: 4%; width: 30%; height: 30%; }
 /* A tile's number in a sentence */
 .dot { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin: -.2em .1em; padding: 0 .1em; border-radius: 1em; font: 800 .92em/1 system-ui, sans-serif; vertical-align: middle; position: relative; top: -.06em; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .75), 0 1px 3px rgb(0 0 0 / .4); }
 [data-theme="contemporary"] .dot { text-shadow: 0 0 2px rgb(8 8 48 / .9), 0 1px 2px rgb(8 8 48 / .8); }
