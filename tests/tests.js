@@ -490,6 +490,14 @@ test('everything the installed app needs is there and gets published', async () 
   for (const m of (await text('css/themes.css')).matchAll(/url\("(fonts\/[^"]+)"/g)) wanted.push(`css/${m[1]}`);
   ok(wanted.length > 30, 'too few found'); for (const f of new Set(wanted)) ok(kept.includes(f), `${f} would be missing offline`);
   same(files.filter(f => f.startsWith('js/sounds/')).every(f => kept.includes(f)), true, 'every sound kept');
+  // The phone reads the icon list as the app opens: a saved one would hide a new icon, so it comes fresh when online
+  const listen = {}, home = 'https://x.test/', saved = { [`${home}manifest.webmanifest`]: 'saved list', [`${home}index.html`]: 'saved page' };
+  const run = (online, path) => new Promise(done => {
+    new Function('self', 'caches', 'fetch', 'Response', sw)({ location: `${home}sw.js`, addEventListener: (n, f) => { listen[n] = f; } },
+      { open: async () => ({ match: async f => saved[f] }) }, async () => { if (!online) throw new Error('offline'); return 'fresh'; }, { error: () => 'error' });
+    listen.fetch({ request: { url: home + path, method: 'GET' }, respondWith: r => done(r) });
+  });
+  same([await run(true, 'manifest.webmanifest'), await run(false, 'manifest.webmanifest'), await run(true, '')], ['fresh', 'saved list', 'saved page'], 'where files come from');
 });
 
 export async function runAll() {

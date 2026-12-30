@@ -26,5 +26,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (!VERSION || e.request.method !== 'GET' || !url.href.startsWith(home)) return; // Firebase and the rest go straight out
   const at = url.origin + url.pathname, file = at === home ? `${home}index.html` : at;
-  e.respondWith((async () => (await (await caches.open(NAME)).match(file)) || fetch(e.request))());
+  const saved = async () => (await caches.open(NAME)).match(file);
+  // The app's name and icon list comes fresh when there's internet. The phone reads it as the app opens, about once
+  // a day, so handing over a saved one would hide a new icon.
+  if (file === `${home}manifest.webmanifest`) e.respondWith(fetch(file, { cache: 'no-cache' }).catch(async () => (await saved()) || Response.error()));
+  else e.respondWith((async () => (await saved()) || fetch(e.request))());
 });
