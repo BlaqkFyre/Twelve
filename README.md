@@ -36,6 +36,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/mascots.js` | How each theme's figure reacts to a tap, a cleared column, a win and an "oh no" |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 | `IDEAS.md` | Ideas parked for later, such as an adventure mode |
+| `manifest.webmanifest`, `icons/` | The app's name, icons and preview pictures for installing it to a Home screen |
 | `css/fonts/` | Each theme's numerals, cut down from free fonts (names and licences in `LICENSE.txt`) |
 | `js/sounds/` | Voices, and sewing, café, jazz and music box recordings (credits below) |
 

@@ -246,6 +246,9 @@ th:first-child, td:first-child { text-align: left; } td.lead { font-weight: 700;
 /* Themes and switches share one grid, so their edges line up: two columns on a phone, four on anything wider. Every row fits without scrolling. */
 .settings > .panel { gap: 14px; padding: 14px 16px 16px; }
 .opts { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+.steps li { counter-increment: step; display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px 8px 10px; border-radius: 13px; background: var(--panel2); line-height: 1.35; }
+.steps li::before { content: counter(step); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
 .themes button, .switch { min-height: 48px; border-radius: 13px; padding: 4px 10px 4px 8px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; font-size: .95rem; line-height: 1.1; color: var(--panel-ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .themes button { background: var(--panel); --t: 33px; } .themes [data-theme]:not([data-theme=snow], [data-theme=mobile]) { color: #f6f1e6; } /* stays light when the light theme is on */
 .themes button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--accent); }

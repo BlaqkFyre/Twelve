@@ -133,12 +133,32 @@ function show(name, html) { page = name; sessionStorage.twelveIn = name === 'gam
 const installed = matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement;
 const canFill = !installed && matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
 function fullScreen() {
-  if (!canFill) return;
+  if (!canFill || $('dialog.install')) return;
   const want = prefs.full; // on every page; it starts with the first tap, as browsers insist on one
   if (want === !!document.fullscreenElement) return;
   if (!want) document.exitFullscreen().catch(() => {});
   else if (navigator.userActivation?.isActive !== false) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
+// Installing puts TWELVE on the Home screen as an app. Browsers that can do it hand over their own prompt;
+// for the rest, phones and tablets get the steps. The button goes once it's installed.
+const APP_KEY = 'twelve-app-v1', inApp = installed || matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
+let offer = null;
+const canInstall = () => !inApp && (!!offer || (matchMedia('(pointer: coarse)').matches && !localStorage[APP_KEY]));
+const lastRow = () => canInstall()
+  ? `<button class="btn" data-act="settings"><span>Themes<small>and settings</small></span></button><button class="btn" data-act="install"><span>Install app<small>to Home screen</small></span></button>`
+  : '<button class="btn" data-act="settings">Themes and settings</button>';
+function offerChanged() { const row = $('#last-row'); if (row) { row.innerHTML = lastRow(); makeRoom(); } }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; localStorage.removeItem(APP_KEY); offerChanged(); });
+addEventListener('appinstalled', () => { offer = null; localStorage[APP_KEY] = 1; $('dialog.install')?.close(); offerChanged(); toast('Installed. Open TWELVE from your Home screen.'); });
+async function install() {
+  if (offer) { const ready = offer; offer = null; await ready.prompt().catch(() => {}); await ready.userChoice.catch(() => {}); return offerChanged(); } // each offer only works once
+  const apple = /iPhone|iPad/.test(navigator.userAgent), steps = apple ? ['Tap the browser’s <b>Share</b> button', 'Choose <b>Add to Home Screen</b>'] : ['Open the browser’s menu, usually <b>⋮</b> at the top or bottom', 'Choose <b>Install app</b> or <b>Add to Home screen</b>', 'If it asks, choose <b>Install</b>'];
+  dialog(`<ol class="steps">${steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol><p class="muted">Already installed? Open TWELVE from your Home screen.${apple ? '' : ' If you can’t see either choice, open this page in Chrome.'}</p>`, { cls: 'install', title: 'Install TWELVE' });
+  menuInView();
+}
+// The steps need the browser's own menu, so full screen waits until they're closed, even if this tap had just started it.
+const menuInView = () => { if ($('dialog.install') && document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+addEventListener('fullscreenchange', menuInView);
 // Full screen turns off the browser's own pull to refresh, so the page brings its own: drag down from the top and let go.
 function refresh() {
   if (navigator.onLine) return location.reload(), true;
@@ -178,7 +198,7 @@ function home() {
       <button class="btn ${saved || room ? 'alt' : 'main'}" data-act="setup"><span>Share this device<small>Pass it between turns</small></span></button>
       <button class="btn alt" data-act="online"><span>Play on two phones<small>Live, each on your own</small></span></button>
       <div class="row"><button class="btn" data-act="stats">Statistics</button><button class="btn" data-act="rules">How to play</button></div>
-      <button class="btn" data-act="settings">Themes and settings</button>
+      <div class="row" id="last-row">${lastRow()}</div>
     </div></div>`);
   makeRoom();
 }
@@ -687,6 +707,7 @@ const ACTIONS = {
   online: () => onlinePage(),
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
+  install,
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
   menu: () => $('.dlg-head h2', dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
   skip: async el => {

@@ -7,5 +7,19 @@
   "display": "fullscreen",
   "background_color": "#0b1626",
   "theme_color": "#0b1626",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "display_override": ["fullscreen", "standalone"],
+  "categories": ["games"],
+  "lang": "en",
+  "screenshots": [
+    {"src": "icons/shot-1.jpg", "sizes": "824x1514", "type": "image/jpeg", "form_factor": "narrow", "label": "Clear columns and keep your score low"},
+    {"src": "icons/shot-2.jpg", "sizes": "824x1514", "type": "image/jpeg", "form_factor": "narrow", "label": "Share one phone or play on two"},
+    {"src": "icons/shot-3.jpg", "sizes": "824x1514", "type": "image/jpeg", "form_factor": "narrow", "label": "Eighteen themes, each with its own tiles and sounds"}
+  ]
 }

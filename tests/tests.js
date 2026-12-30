@@ -463,6 +463,19 @@ test('every theme has its own picture for each group of numbers', () => {
   same(all.length, THEMES.length * 5);
 });
 
+test('everything the installed app needs is there and gets published', async () => {
+  const get = async name => { const at = new URL(`../${name}`, import.meta.url); return at.protocol === 'file:' ? new Uint8Array(await (await import('node:fs/promises')).readFile(at)) : new Uint8Array(await (await fetch(at)).arrayBuffer()); };
+  const text = async name => new TextDecoder().decode(await get(name)), app = JSON.parse(await text('manifest.webmanifest'));
+  same(app.name, 'TWELVE'); same(app.display, 'fullscreen');
+  for (const purpose of ['any', 'maskable']) for (const size of ['192x192', '512x512']) ok(app.icons.some(i => i.purpose === purpose && i.sizes === size), `no ${purpose} icon at ${size}`);
+  for (const i of app.icons.filter(i => i.type === 'image/png')) {
+    const b = await get(i.src), at = new DataView(b.buffer, b.byteOffset);
+    same(`${at.getUint32(16)}x${at.getUint32(20)}`, i.sizes, i.src);
+  }
+  for (const s of app.screenshots) ok((await get(s.src)).length > 1000, s.src);
+  if (typeof process !== 'undefined') ok(/cp -r [^\n]*\bicons\b/.test(await text('.github/workflows/deploy.yml')), 'icons are left out of the published site');
+});
+
 export async function runAll() {
   const results = [];
   for (const [name, fn] of tests) {

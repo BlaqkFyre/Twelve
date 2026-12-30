@@ -13,6 +13,7 @@ Personal two-player card game. Plain HTML/CSS/JS, no build step. See README.md f
 - A two-phone player named Luke gets a hurry-up clock on the other player's turn (`nudgeInRoom`). The button is invisible for now but still works. It rides inside `state`, so it needs no rules change.
 - To test real Firebase with two players on one computer, use `localhost:8793` and `127.0.0.1:8793` in two tabs: they count as separate devices.
 - On touch screens every page goes full screen (`fullScreen()` in `js/app.js`). Browsers only allow that just after a tap, so it's tried on every tap. Computers are left alone.
+- The app icons and install pictures in `icons/` are listed in `manifest.webmanifest`, and `deploy.yml` copies that folder. A new top-level file or folder must be added there too, or it never goes live.
 - Themes are listed alphabetically by name in `THEMES`; keep them that way when adding one.
 - Tile colours mean the same in every theme, each in its own shade: minus blue, 0 white, low green, middle yellow, high red. Only Brewtiful differs: its cups get stronger with the number (matcha, steamed milk, latte, mocha, black coffee).
 - The figure between the piles (`js/mascots.js`) also stands still on the home screen, if there's room under the buttons. In games it only moves when tapped, on a cleared column or at a win. Keep it to `transform` and `opacity`, with nothing running while it's still, so frame rate holds. It hides behind a tile in hand and taps pass through it.
