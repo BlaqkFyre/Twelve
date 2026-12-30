@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url);
-const SITE = ['index.html', 'icon.svg', 'manifest.webmanifest', 'icons', 'css', 'js']; // a new top-level file or folder goes here
+const SITE = ['index.html', 'manifest.webmanifest', 'icons', 'css', 'js']; // a new top-level file or folder goes here
 const ONLINE_ONLY = /^icons\/shot-|\.txt$/; // published, but not needed on the device
 
 export function siteFiles() {

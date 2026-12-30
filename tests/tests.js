@@ -473,6 +473,11 @@ test('everything the installed app needs is there and gets published', async () 
     const b = await get(i.src), at = new DataView(b.buffer, b.byteOffset);
     same(`${at.getUint32(16)}x${at.getUint32(20)}`, i.sizes, i.src);
   }
+  // An installed app only picks up a new icon if its name changes, so each name ends in a fingerprint of the picture
+  for (const i of app.icons) {
+    const print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await get(i.src)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
+    ok(i.src.includes(`-${print}.`), `${i.src} has changed: rename it to end in -${print}`);
+  }
   for (const s of app.screenshots) ok((await get(s.src)).length > 1000, s.src);
   if (typeof process === 'undefined') return; // the rest is about publishing
   const { siteFiles, filledIn } = await import('../tools/build.mjs'), files = siteFiles(), sw = filledIn();
