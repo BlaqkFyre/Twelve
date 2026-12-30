@@ -41,7 +41,7 @@ export const MOVES = {
   contemporary: { say: ['Flickers off and back on, neck dips', 'Bobs slowly to the beat'],
     tap: [['all', '50% 100%', null, 620, { fade: [1, .35, 1, .5, 1, 1] }], ['neck', '20% 100%', ['none', 'rotate(14deg)', 'none'], 620]],
     cheer: [['neck', '20% 100%', ['none', 'rotate(12deg)', 'none', 'rotate(-8deg)', 'none'], 800, { times: 2 }], hop(8, 800, 2)],
-    up: [STAR('#cf86a8'), STAR('#7fb9c8')], rain: [DOT('#cf86a8'), DOT('#7fb9c8'), DOT('#d8b878')] },
+    up: [STAR('#ff63b4'), STAR('#5fd9f2')], rain: [DOT('#ff63b4'), DOT('#5fd9f2'), DOT('#ffd56e')] },
   mobile: { say: ['The joey pops up for a look, then ducks back in', 'Bounces along, joey and all, under falling stars'],
     tap: [['joey', '50% 100%', ['none', 'translateY(-15px) rotate(-5deg)', 'translateY(-13px) rotate(5deg)', 'translateY(-15px)', 'none'], 1300], ['tail', '0% 60%', ['none', 'rotate(-9deg)', 'none'], 430, { times: 3 }]],
     cheer: [hop(20, 620, 3), ['joey', '50% 100%', ['none', 'translateY(-15px)', 'none'], 620, { times: 3 }]],

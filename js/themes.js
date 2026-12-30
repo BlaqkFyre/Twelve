@@ -2,7 +2,7 @@
 
 // The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
-  { id: 'contemporary', name: 'Afterglow', note: 'A quiet street in neon', bar: '#0d1020' },
+  { id: 'contemporary', name: 'Afterglow', note: 'A quiet street in neon', bar: '#161c49' },
   { id: 'space', name: 'Blastoff', note: 'Rockets and moons', bar: '#041226' },
   { id: 'coffee', name: 'Brewtiful', note: 'Corner café at dusk', bar: '#0f342c' },
   { id: 'snow', name: 'Brrrilliant', note: 'Bright winter day', bar: '#8cc4ee' },
@@ -53,7 +53,10 @@ const HELMET = '<path fill="#ff7a1f" d="M3 23Q1 5 18 4 34 4 35.5 18L35 20.5H25Q2
 const corners = '<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".75"><rect x="6" y="6" width="88" height="96" rx="6"/><path d="M6 20Q18 18 20 6M94 20Q82 18 80 6M6 88Q18 90 20 102M94 88Q82 90 80 102"/></g>';
 const BACKS = {
   refined: corners + spin(36, 50, 54, '<path d="M50 24v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>') + '<circle cx="50" cy="54" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/>' + twelve(62, 23),
-  contemporary: '<rect x="7" y="7" width="86" height="94" rx="9" fill="none" stroke="currentColor" opacity=".3"/><g fill="none" stroke-linecap="round"><circle cx="50" cy="54" r="29" stroke="#c988a8" stroke-width="5" stroke-dasharray="120 63" transform="rotate(20 50 54)" opacity=".16"/><circle cx="50" cy="54" r="29" stroke="#c988a8" stroke-width="1.8" stroke-dasharray="120 63" transform="rotate(20 50 54)"/><circle cx="50" cy="54" r="24" stroke="#6fafbf" stroke-width="1.4" stroke-dasharray="90 61" transform="rotate(190 50 54)"/></g>' + twelve(62, 23),
+  contemporary: (() => { // a lit sign: a pink frame, a blue ring and "12" bent from tubes
+    const lit = (d, c, w) => [[4.6, .14], [2.5, .28], [1, 1]].map(([k, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w * k}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="${w * .38}" opacity=".85"/>`;
+    return `<defs><linearGradient id="agb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b52c4"/><stop offset=".55" stop-color="#4a35a6"/><stop offset="1" stop-color="#8a2f93"/></linearGradient><radialGradient id="agg"><stop offset="0" stop-color="#7fe6ff" stop-opacity=".42"/><stop offset="1" stop-color="#7fe6ff" stop-opacity="0"/></radialGradient></defs><path fill="url(#agb)" d="M0 0H100V108H0Z"/><path fill="#fff" opacity=".06" d="M0 0H46L0 62ZM100 108H58L100 50Z"/><circle cx="50" cy="54" r="42" fill="url(#agg)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${lit('M30 10H78Q90 10 90 22V72M70 98H22Q10 98 10 86V36', '#ff63b4', 2.4)}${lit('M50 27A27 27 0 1 1 49.9 27', '#5fdcff', 2.2)}${lit('M37.5 48.5 43 44V65M50 49.5Q50.5 43.5 56.5 43.5 62.5 44 62.5 49.5 62 54 50 65H63.5', '#ffe08a', 2.6)}</g>`;
+  })(),
   jazz: '<rect x="6" y="6" width="88" height="96" rx="8" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="50" cy="54" r="37" fill="#0c0a0d" stroke="#4a3d38" stroke-width="1.2"/><g fill="none" stroke="#3a3034" stroke-width="1"><circle cx="50" cy="54" r="32.5"/><circle cx="50" cy="54" r="28"/><circle cx="50" cy="54" r="23.5"/></g><path d="M50 54 24 28A37 37 0 0 1 37 19.5ZM50 54 76 80A37 37 0 0 1 63 88.5Z" fill="#fff" opacity=".07"/><circle cx="50" cy="54" r="17" fill="#a8743a"/><circle cx="50" cy="54" r="14.5" fill="none" stroke="#2a1a10" stroke-width=".8" opacity=".6"/><g color="#1d120c">' + twelve(60, 17) + '</g>',
   forest: `<path d="M8 26H92M8 54H30M70 54H92M8 82H92" stroke="#000" opacity=".25" stroke-width="1.5"/>${spin(16, 50, 54, '<path d="M50 27q6-8 2-14-8 5-2 14" fill="#9cc56a"/>')}<circle cx="50" cy="54" r="26" fill="none" stroke="#7fa653" stroke-width="1.5"/>${twelve(62, 23)}`,
   castle: `<path d="M7 7H93V83L50 101 7 83Z" fill="none" stroke="currentColor" stroke-width="2"/>${crown(50, 48, 1.05)}`,
@@ -195,11 +198,11 @@ MOTIFS.jazz = { // a martini, the moon, a tune, a saxophone and a stranger's hat
   high: tube('M3 26Q11 30 20 30T37 26Q34 34 20 34T3 26ZM9 27.5Q9 9 14 8 17 7.5 20 10.5 23 7.5 26 8 31 9 31 27.5', '#f0b9ac', '<path d="M9.5 22Q20 26 30.5 22" stroke-width="2.6"/>'),
 };
 MOTIFS.contemporary = { // signs on a quiet street: a sunset, sunglasses, a palm, a cassette and a flame
-  neg: tube('M7 23A13 13 0 0 1 33 23M4 23H36M9 28H31M14 33H26', '#a9dbe6'),
-  zero: tube('M4 14H17V20Q17 26 10.5 26T4 20ZM23 14H36V20Q36 26 29.5 26T23 20ZM17 16Q20 14 23 16', '#d5d3ec'),
-  low: tube('M20 13Q23 25 18 35M20 13Q12 5 5 12M20 13Q11 12 8 21M20 13Q28 4 35 11M20 13Q30 12 32 21', '#a8dfc6'),
-  mid: tube('M4 9H36V31H4ZM11 31 14 25H26L29 31M13 15.5A2.5 2.5 0 1 0 13.1 15.5M27 15.5A2.5 2.5 0 1 0 27.1 15.5', '#ead596'),
-  high: tube('M20 36C10 36 6 28 9 20 11 22 12 23 14 23 12 14 16 8 22 4 21 11 32 15 32 26 32 32 27 36 20 36Z', '#f0b0b8'),
+  neg: tube('M7 23A13 13 0 0 1 33 23M4 23H36M9 28H31M14 33H26', '#9beeff'),
+  zero: tube('M4 14H17V20Q17 26 10.5 26T4 20ZM23 14H36V20Q36 26 29.5 26T23 20ZM17 16Q20 14 23 16', '#e4e0ff'),
+  low: tube('M20 13Q23 25 18 35M20 13Q12 5 5 12M20 13Q11 12 8 21M20 13Q28 4 35 11M20 13Q30 12 32 21', '#97f5c6'),
+  mid: tube('M4 9H36V31H4ZM11 31 14 25H26L29 31M13 15.5A2.5 2.5 0 1 0 13.1 15.5M27 15.5A2.5 2.5 0 1 0 27.1 15.5', '#ffe58a'),
+  high: tube('M20 36C10 36 6 28 9 20 11 22 12 23 14 23 12 14 16 8 22 4 21 11 32 15 32 26 32 32 27 36 20 36Z', '#ffb3c2'),
 };
 // Knitted Australian friends, as faces in a 40 by 40 box
 const wool = (art, w = 1.5) => line(art, '#5b4434', w), eyes = (x, y) => `<g fill="#33261f"><circle cx="${20 - x}" cy="${y}" r="1.9"/><circle cx="${20 + x}" cy="${y}" r="1.9"/></g><g fill="#fff"><circle cx="${20.6 - x}" cy="${y - .7}" r=".6"/><circle cx="${20.6 + x}" cy="${y - .7}" r=".6"/></g>`, blush = (x, y) => `<g fill="#e89a86" opacity=".55"><ellipse cx="${20 - x}" cy="${y}" rx="2.4" ry="1.6"/><ellipse cx="${20 + x}" cy="${y}" rx="2.4" ry="1.6"/></g>`;
@@ -552,7 +555,7 @@ const cafe = () => {
 const HAT = 'M-21-90H21V-85H-21ZM-14-114H14V-88H-14Z';
 const spring = (x, y) => pixels(['kkkkkkkkkk', 'krrrrrrrsk', 'kkkkkkkkkk', '..kwwwwk..', '.kwk..kwk.', '..kwwwwk..', '.kwk..kwk.', 'kkkkkkkkkk', 'kggggggghk', 'kkkkkkkkkk'], { k: '#241538', r: '#ff5b77', s: '#b9264b', w: '#e9eefb', g: '#5a7fd6', h: '#3a56a0' }, 7, x, y - 70);
 const cup = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="33" rx="52" ry="10" fill="#cdb48f"/><ellipse cx="0" cy="30" rx="52" ry="10" fill="#fffaf0"/><ellipse cx="0" cy="29" rx="32" ry="5" fill="#dccbb0"/><path d="M34-12Q58-16 55 3 50 18 27 17" fill="none" stroke="#fffaf0" stroke-width="7"/><path fill="#fffaf0" d="M-38-20H38Q38 28 12 30H-12Q-38 28-38-20Z"/><path fill="#dccbb0" d="M18-20H38Q38 28 12 30H4Q22 18 18-20Z"/><ellipse cx="0" cy="-20" rx="38" ry="12.5" fill="#fffdf7"/><ellipse cx="0" cy="-19" rx="33" ry="9.5" fill="#9c5d30"/><path fill="#fff1d8" d="M0-12Q-25-17-20-22-13-27 0-22.5 13-27 20-22 25-17 0-12Z"/><path fill="#9c5d30" d="M0-15Q-13-18-10-20.5-6-22 0-19.5 6-22 10-20.5 13-18 0-15Z"/></g>`;
-const neon = (d, c) => [[11, .07], [6.5, .14], [3.2, .9]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width=".9" opacity=".45"/>`;
+const neon = (d, c) => [[11, .11], [6.5, .22], [3.4, 1]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="1" opacity=".75"/>`;
 export const FIGURES = {
   space: figure(ASTRONAUT, 30, .25),
   sea: figure(CLAM, 48, .22),
@@ -574,7 +577,7 @@ export const FIGURES = {
     <circle cy="-40" r="40" fill="#6a4df0" stroke="#170d3a" stroke-width="7"/><path fill="#4b31c4" d="M27-69.5A40 40 0 1 1-37-24Q-8-6 18-26 36-42 27-69.5Z"/><path fill="#a9b2e8" stroke="#170d3a" stroke-width="4" stroke-linejoin="round" d="M3-83 22-76 18-65-1-72Z"/><path d="M-28-52Q-24-64-13-69" stroke="#cfc4ff" stroke-width="6" stroke-linecap="round" fill="none"/>
     <circle cx="-11" cy="-44" r="8.5" fill="#fff"/><circle cx="12" cy="-44" r="8.5" fill="#fff"/><circle cx="-8.5" cy="-43" r="4" fill="#15183c"/><circle cx="14.5" cy="-43" r="4" fill="#15183c"/><path d="M-21-57-6-53M22-57 7-53" stroke="#15183c" stroke-width="4" stroke-linecap="round"/><path fill="#15183c" d="M-13-29Q1-24 16-30 14-14 1-14-11-15-13-29Z"/><path fill="#ff6b81" d="M-6-18.5Q1-24 9-19 5-14.5 1-14.5-3-14.5-6-18.5Z"/>`, 36, .45),
   // A neon flamingo, on the dimmer switch
-  contemporary: figure(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${neon('M-30-2A30 5 0 1 0 30-2 30 5 0 1 0-30-2Z', '#5f9fb2')}${neon('M-5-37V-5M5-39 17-25-2-17', '#c99a72')}${neon('M-42-46Q-24-72 6-68 24-60 16-46 2-32-18-36-32-40-42-46ZM-22-50Q-8-58 4-48', '#cf86a8')}<g class="neck">${neon('M16-54Q36-66 24-82 10-98 19-110 30-122 39-108', '#cf86a8')}${neon('M39-108Q49-105 46-94 42-99 37-100', '#d8b878')}<circle cx="29" cy="-107" r="2.2" fill="#f4e9ee" stroke="none"/></g></g>`, 0, 0),
+  contemporary: figure(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${neon('M-30-2A30 5 0 1 0 30-2 30 5 0 1 0-30-2Z', '#4fd2ee')}${neon('M-5-37V-5M5-39 17-25-2-17', '#ffb27a')}${neon('M-42-46Q-24-72 6-68 24-60 16-46 2-32-18-36-32-40-42-46ZM-22-50Q-8-58 4-48', '#ff63b4')}<g class="neck">${neon('M16-54Q36-66 24-82 10-98 19-110 30-122 39-108', '#ff63b4')}${neon('M39-108Q49-105 46-94 42-99 37-100', '#ffd56e')}<circle cx="29" cy="-107" r="2.2" fill="#f4e9ee" stroke="none"/></g></g>`, 0, 0),
   // A knitted kangaroo with a joey in the pouch
   mobile: figure(`<g stroke="#5b4434" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path class="tail" fill="#b98a60" d="M20-22Q44-20 54-8 58 0 48 0 30-2 16-6Z"/><path fill="#c6966a" d="M-31-16Q-35-46-15-60H15Q35-46 31-16 28-2 0-2T-31-16Z"/><path fill="#b98a60" d="M-34-5Q-34-13-22-13T-8-4Q-10 0-20 0T-34-5ZM34-5Q34-13 22-13T8-4Q10 0 20 0T34-5Z"/></g>${stitches(-25, -50, 6, 2, '#8d6543', .4, 8.4)}<path fill="#f0dcc0" d="M-13-52H13Q19-40 17-30H-17Q-19-40-13-52Z"/><g class="joey"><g transform="translate(-13.5 -50) scale(.68)">${FACES.roo}</g></g><path fill="#dcb68c" stroke="#5b4434" stroke-width="2.6" stroke-linejoin="round" d="M-21-29Q0-22 21-29 22-8 0-7T-21-29Z"/><path d="M-17-25Q0-18.5 17-25" stroke="#fff6e6" stroke-width="1.6" stroke-dasharray="3.5 3" fill="none" stroke-linecap="round"/><g fill="#b98a60" stroke="#5b4434" stroke-width="2.6" stroke-linejoin="round"><path d="M-25-50Q-40-40-35-26-30-20-26-27-26-38-17-46ZM25-50Q40-40 35-26 30-20 26-27 26-38 17-46Z"/></g><g class="crest"><g transform="translate(-32 -119) scale(1.6)">${FACES.roo}</g></g>`, 52, .22),
   // A little upright piano, with a lamp and somebody's drink on top
@@ -693,22 +696,21 @@ const SCENES = {
   },
   // A side street after the rain, with a few signs left on
   contemporary: () => {
-    const sign = (d, c, w = 4) => [[w * 6, .04], [w * 3, .08], [w, .7]].map(([k, o]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w * .28}" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const sign = (d, c, w = 4) => [[w * 6, .07], [w * 3, .15], [w, 1]].map(([k, o]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w * .3}" opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>`;
     const windows = (x, y, cols, rows, k) => range(rows).map(r => range(cols).map(i => (r * 5 + i * 3 + k) % 4 ? '' : `M${x + i * 34} ${y + r * 44}h16v22h-16z`).join('')).join('');
-    const TEAL = '#5fa3b5', ROSE = '#bf7396', SAND = '#c79f66';
-    return `<defs>${grad('a', [[0, '#0a0e1c'], [.55, '#1a1d35'], [.84, '#33293f']])}${grad('r', [[0, '#1b1b2e'], [1, '#0a0c18']])}${glow('t', TEAL)}${glow('p', ROSE)}${glow('s', SAND)}</defs>${fill('a')}
-      <ellipse cx="800" cy="720" rx="520" ry="250" fill="url(#p)" opacity=".28"/>
-      <path fill="#1c2039" d="M0 742V330H90V280H190V360H300V250H380V390H470V330H560V430H640V500H700V470H760V540H850V490H910V520H980V400H1060V340H1150V400H1240V270H1330V350H1420V300H1520V380H1600V742Z"/>
-      <path fill="#6d6a7f" opacity=".5" d="${windows(100, 380, 13, 7, 1)}${windows(1070, 420, 15, 6, 2)}${windows(664, 556, 9, 4, 1)}"/>
-      <path fill="#0f1224" d="M0 742V150H420V230H500V742ZM1600 742V120H1190V210H1110V742Z"/><path fill="#0b0e1c" d="M500 742V300H590V350H640V742ZM1110 742V270H1015V330H962V742Z"/>
-      <path fill="#d6b071" opacity=".42" d="${windows(60, 470, 9, 2, 1)}${windows(1250, 460, 9, 2, 3)}M526 380h18v26h-18zM526 470h18v26h-18zM1056 360h18v26h-18zM1056 540h18v26h-18z"/>
-      ${sign('M612 420V640', ROSE, 4)}${sign('M990 400V640', TEAL, 4)}
-      <g transform="translate(246 290)"><ellipse rx="230" ry="180" fill="url(#t)" opacity=".28"/>${sign('M22-70A72 72 0 1 0 70 40 58 58 0 0 1 22-70Z', TEAL, 5)}${sign('M62-66V-42M50-54H74M96-20V-4M88-12H104', SAND, 3)}</g>
-      <g transform="translate(1366 270)"><ellipse rx="230" ry="180" fill="url(#p)" opacity=".28"/>${sign('M-78 16A78 78 0 0 1 78 16', ROSE, 5)}${sign('M-104 16H104M-74 36H74M-50 56H50M-26 76H26', SAND, 3.5)}</g>
-      <path fill="#080a15" d="M60 742V560H400V742ZM1210 742V560H1550V742Z"/><path fill="#c79f66" opacity=".2" d="M76 742V600H230V742ZM250 742V600H384V742ZM1226 742V600H1370V742ZM1390 742V600H1534V742Z"/><path fill="#5a3247" d="M46 560H414L396 596H64Z"/><path fill="#2d4f5b" d="M1196 560H1564L1546 596H1214Z"/>
-      <path fill="url(#r)" d="M0 742H1600V900H0Z"/><path fill="#272840" d="M0 738H1600V752H0Z"/>
-      <g opacity=".2"><ellipse cx="612" cy="820" rx="15" ry="66" fill="url(#p)"/><ellipse cx="990" cy="820" rx="15" ry="66" fill="url(#t)"/><ellipse cx="246" cy="826" rx="110" ry="56" fill="url(#t)"/><ellipse cx="1366" cy="826" rx="110" ry="56" fill="url(#p)"/></g><ellipse cx="800" cy="852" rx="260" ry="44" fill="url(#p)" opacity=".34"/>
-      <path d="M560 790H660M930 800H1050M180 800H330M1280 806H1460M600 846H690M910 850H1000M80 860H250M1360 866H1540" stroke="#8fa3c4" stroke-width="2.5" stroke-linecap="round" opacity=".2"/>`;
+    const TEAL = '#4fd2ee', ROSE = '#ff5cae', SAND = '#ffc66e';
+    return `<defs>${grad('a', [[0, '#131a45'], [.5, '#33307a'], [.84, '#a34a90']])}${grad('r', [[0, '#2f2c5c'], [1, '#141735']])}${glow('t', TEAL)}${glow('p', ROSE)}${glow('s', SAND)}</defs>${fill('a')}
+      <ellipse cx="800" cy="720" rx="520" ry="250" fill="url(#p)" opacity=".5"/>
+      <path fill="#322f6b" d="M0 742V330H90V280H190V360H300V250H380V390H470V330H560V430H640V500H700V470H760V540H850V490H910V520H980V400H1060V340H1150V400H1240V270H1330V350H1420V300H1520V380H1600V742Z"/>
+      <path fill="#f2c98a" opacity=".5" d="${windows(100, 380, 13, 7, 1)}${windows(1070, 420, 15, 6, 2)}${windows(664, 556, 9, 4, 1)}"/>
+      <path fill="#1c1f4a" d="M0 742V150H420V230H500V742ZM1600 742V120H1190V210H1110V742Z"/><path fill="#161a3e" d="M500 742V300H590V350H640V742ZM1110 742V270H1015V330H962V742Z"/>
+      <path fill="#ffd083" opacity=".8" d="${windows(60, 470, 9, 2, 1)}${windows(1250, 460, 9, 2, 3)}M526 380h18v26h-18zM526 470h18v26h-18zM1056 360h18v26h-18zM1056 540h18v26h-18z"/>
+      <g transform="translate(246 290)"><ellipse rx="230" ry="180" fill="url(#t)" opacity=".5"/>${sign('M22-70A72 72 0 1 0 70 40 58 58 0 0 1 22-70Z', TEAL, 5)}${sign('M62-66V-42M50-54H74M96-20V-4M88-12H104', SAND, 3)}</g>
+      <g transform="translate(1366 270)"><ellipse rx="230" ry="180" fill="url(#p)" opacity=".5"/>${sign('M-78 16A78 78 0 0 1 78 16', ROSE, 5)}${sign('M-104 16H104M-74 36H74M-50 56H50M-26 76H26', SAND, 3.5)}</g>
+      <path fill="#11143a" d="M60 742V560H400V742ZM1210 742V560H1550V742Z"/><path fill="#ffc979" opacity=".5" d="M76 742V600H230V742ZM250 742V600H384V742ZM1226 742V600H1370V742ZM1390 742V600H1534V742Z"/><path fill="#a8487c" d="M46 560H414L396 596H64Z"/><path fill="#2f8199" d="M1196 560H1564L1546 596H1214Z"/>
+      <path fill="url(#r)" d="M0 742H1600V900H0Z"/><path fill="#4a4580" d="M0 738H1600V752H0Z"/>
+      <g opacity=".5"><ellipse cx="246" cy="826" rx="110" ry="56" fill="url(#t)"/><ellipse cx="1366" cy="826" rx="110" ry="56" fill="url(#p)"/></g><ellipse cx="800" cy="852" rx="260" ry="44" fill="url(#p)" opacity=".6"/>
+      <path d="M560 790H660M930 800H1050M180 800H330M1280 806H1460M600 846H690M910 850H1000M80 860H250M1360 866H1540" stroke="#a9b8f0" stroke-width="2.5" stroke-linecap="round" opacity=".32"/>`;
   },
   // A sunny nursery: a wooden hoop with knitted friends hanging from it, and a woolly blanket over the cot
   mobile: () => {
