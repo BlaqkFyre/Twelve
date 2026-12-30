@@ -312,5 +312,8 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 #pull { display: none; position: fixed; left: 50%; top: -20px; z-index: 40; width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--panel); color: var(--panel-ink); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .45); pointer-events: none; transform: translate(-50%, 0); }
 #pull.on { display: block; opacity: .75; } #pull.ready { opacity: 1; background: var(--accent); color: var(--accent-ink); } #pull svg { display: block; width: 26px; height: 26px; }
 #pull.going svg { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
-.round-btn.mini { color: var(--panel-ink); margin-left: auto; margin-right: 6px; background: none; box-shadow: none; opacity: .8; } .round-btn.mini svg { width: 20px; height: 20px; }
+/* The refresh button sits in the top corner of the home page, in the theme's own colour */
+.round-btn.refresh { position: absolute; z-index: 4; top: max(10px, env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(rgb(255 255 255 / .22), transparent 55%), var(--btn-a); color: var(--btn-a-ink, #fff); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .35), 0 3px 8px rgb(0 0 0 / .35); }
+.home .hang-r { right: 42px; } /* the hanging shapes make way for it */
+.round-btn.refresh::after { content: ""; position: absolute; inset: -4px; } .round-btn.refresh svg { width: 21px; height: 21px; } .refresh svg { transition: transform .3s; } .refresh:active svg { transform: rotate(90deg); } .refresh.going svg { animation: spin .8s linear infinite; }
 .sums b, .big-score b { text-shadow: var(--score-pop, none); }

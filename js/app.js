@@ -211,7 +211,7 @@ function home() {
   history.replaceState(null, '', location.pathname + location.search);
   document.title = 'TWELVE';
   const saved = readJSON(GAME_KEY), room = readJSON(ROOM_KEY);
-  show('home', `<div class="page home">
+  show('home', `<div class="page home"><button class="round-btn refresh" data-act="refresh" aria-label="Refresh" title="Refresh">${I.refresh}</button>
     <div class="logo">${hangings(prefs.theme)}${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small></div>
     <div class="fan" aria-hidden="true">${[-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join('')}</div>
     <div class="stack">
@@ -737,14 +737,14 @@ const ACTIONS = {
   rules: () => dialog(RULES, { title: 'How to play' }),
   install,
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
-  menu: () => $('.dlg-head h2', dialog(`<div class="stack menu"><button class="btn main" data-act="home">${I.leave}<span>Leave the table<small>You can come back and carry on</small></span></button><button class="btn alt" data-act="rules">${I.help}<span>How to play</span></button><button class="btn alt" data-act="skip">${isSkipped(game.state.id) ? I.saved : I.unsaved}<span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'Keeps it out of your statistics'}</small></span></button><button class="btn alt" data-act="settings">${I.palette}<span>Themes and settings</span></button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
+  menu: () => dialog(`<div class="stack menu"><button class="btn main" data-act="home">${I.leave}<span>Leave the table<small>You can carry on later</small></span></button><button class="btn alt" data-act="rules">${I.help}<span>How to play</span></button><button class="btn alt" data-act="skip">${isSkipped(game.state.id) ? I.saved : I.unsaved}<span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'Keeps it out of your statistics'}</small></span></button><button class="btn alt refresh" data-act="refresh">${I.refresh}<span>Refresh<small>Comes back to this game</small></span></button><button class="btn alt" data-act="settings">${I.palette}<span>Themes and settings</span></button></div>`, { title: 'Menu' }),
   skip: async el => {
     const id = game.state.id;
     el.closest('dialog').close();
     if (isSkipped(id)) { writeJSON(SKIP_KEY, skipped().filter(x => x !== id)); toast('This match will be saved when it finishes.'); } else await dontSave(id);
   },
   peek: () => { const v = viewNow(), p = 1 - game.persp; dialog(`<div class="peek">${smallBoard(v.grids[p])}</div>`, { title: `${v.players[p].name}’s tiles` }); },
-  refresh: () => refresh(),
+  refresh: el => { if (refresh()) el.classList.add('going'); },
   resume: () => { const s = readJSON(GAME_KEY); if (s) startShared(s); else home(); },
   rejoin: needsNet(el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' })),
   host: el => { const me = myName(); if (me) withRoom(el, async net => { const code = await createRoom(net, me); watchRoom(net, code, 0); }); },
