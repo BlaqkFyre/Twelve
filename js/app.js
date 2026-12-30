@@ -127,12 +127,12 @@ function smallBoard(grid, cleared = []) {
 /* ---------- Pages ---------- */
 let page = 'home';
 function show(name, html) { page = name; sessionStorage.twelveIn = name === 'game' ? game.mode : ''; if (name !== 'game') calmDown(); $('#figure').classList.remove('away'); app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
-// On phones and tablets the game table fills the screen, hiding the browser's bars. Browsers only allow
-// it just after a tap, so when a game opens by itself the next tap does it. Computers are left alone.
+// On phones and tablets every page fills the screen, hiding the browser's bars. Browsers only allow
+// it just after a tap, so the first tap anywhere does it. Computers are left alone.
 const canFill = matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
 function fullScreen() {
   if (!canFill) return;
-  const want = page === 'game' && prefs.full;
+  const want = prefs.full; // on every page; it starts with the first tap, as browsers insist on one
   if (want === !!document.fullscreenElement) return;
   if (!want) document.exitFullscreen().catch(() => {});
   else if (navigator.userActivation?.isActive !== false) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
