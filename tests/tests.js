@@ -516,6 +516,10 @@ test('everything the installed app needs is there and gets published', async () 
   for (const m of (await text('css/themes.css')).matchAll(/url\("(fonts\/[^"]+)"/g)) wanted.push(`css/${m[1]}`);
   ok(wanted.length > 30, 'too few found'); for (const f of new Set(wanted)) ok(kept.includes(f), `${f} would be missing offline`);
   same(files.filter(f => f.startsWith('js/sounds/')).every(f => kept.includes(f)), true, 'every sound kept');
+  // A recording that is named wrongly would be silent, and one nobody plays is a waste to download
+  const code = await text('js/sound.js'), list = files.filter(f => f.startsWith('js/sounds/')).map(f => f.slice(10, -4)), loaded = [...code.match(/VOICED = \{([\s\S]*?)\n\};/)[1].matchAll(/'([\w-]+)'/g)].map(m => m[1]);
+  for (const n of loaded) ok(list.includes(n), `${n} has no recording`);
+  for (const n of list) ok(code.split(`'${n}'`).length > (loaded.includes(n) ? 2 : 1), `${n} is never played`);
   // The phone reads the icon list as the app opens: a saved one would hide a new icon, so it comes fresh when online
   const listen = {}, home = 'https://x.test/', saved = { [`${home}manifest.webmanifest`]: 'saved list', [`${home}index.html`]: 'saved page' };
   const run = (online, path) => new Promise(done => {
