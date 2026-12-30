@@ -94,7 +94,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 :is([data-theme="castle"], [data-theme="pixel"], [data-theme="coffee"]) .tile.match { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px var(--accent)); }
 :is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .face::after { content: ""; position: absolute; inset: 0; background: var(--rim) 0 0 / 100% 100%; }
 [data-theme="pixel"] .face b { top: 3%; } [data-theme="pixel"] .mot { right: 8%; bottom: 7%; width: 26%; height: 26%; z-index: 2; }
-[data-theme="coffee"] .face b { left: -2%; top: 1%; } [data-theme="coffee"] .mot { right: 41%; bottom: 8.5%; width: 22%; height: 22%; z-index: 2; }
+[data-theme="coffee"] .face::before { background: var(--brew) 0 0 / 100% 100%; } [data-theme="coffee"] .face b { left: -2%; top: 1%; } [data-theme="coffee"] .mot { right: 41%; bottom: 8.5%; width: 22%; height: 22%; z-index: 2; }
 [data-theme="hybrid"] .face::before { display: none; } [data-theme="hybrid"] .face b { top: -2%; z-index: 2; } [data-theme="hybrid"] .mot { right: 7%; bottom: 8%; width: 28%; height: 28%; z-index: 2; }
 .tile.gone { box-shadow: inset 0 0 0 1.5px var(--line); opacity: .45; }
 .tile.gone .flipper { display: none; }
