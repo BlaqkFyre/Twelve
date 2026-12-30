@@ -473,7 +473,17 @@ test('everything the installed app needs is there and gets published', async () 
     same(`${at.getUint32(16)}x${at.getUint32(20)}`, i.sizes, i.src);
   }
   for (const s of app.screenshots) ok((await get(s.src)).length > 1000, s.src);
-  if (typeof process !== 'undefined') ok(/cp -r [^\n]*\bicons\b/.test(await text('.github/workflows/deploy.yml')), 'icons are left out of the published site');
+  if (typeof process === 'undefined') return; // the rest is about publishing
+  const { siteFiles, filledIn } = await import('../tools/build.mjs'), files = siteFiles(), sw = filledIn();
+  ok(/node tools\/build\.mjs/.test(await text('.github/workflows/deploy.yml')), 'the site is published another way');
+  for (const i of [...app.icons, ...app.screenshots]) ok(files.includes(i.src), `${i.src} is left out of the published site`);
+  // Offline play: everything a page asks for has to be in the copy kept on the device
+  ok(/const VERSION = '[0-9a-f]{12}';/.test(sw), 'no version'); const kept = JSON.parse(sw.match(/const FILES = (\[.*\]);/)[1]);
+  const wanted = [...(await text('index.html')).matchAll(/(?:href|src)="([^":]+)"/g)].map(m => m[1]);
+  for (const f of files.filter(f => /^js\/[^/]+\.js$/.test(f))) for (const m of (await text(f)).matchAll(/from '\.\/([^']+)'/g)) wanted.push(`js/${m[1]}`);
+  for (const m of (await text('css/themes.css')).matchAll(/url\("(fonts\/[^"]+)"/g)) wanted.push(`css/${m[1]}`);
+  ok(wanted.length > 30, 'too few found'); for (const f of new Set(wanted)) ok(kept.includes(f), `${f} would be missing offline`);
+  same(files.filter(f => f.startsWith('js/sounds/')).every(f => kept.includes(f)), true, 'every sound kept');
 });
 
 export async function runAll() {

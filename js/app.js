@@ -165,13 +165,27 @@ const menuInView = () => { if ($('dialog.install') && document.fullscreenElement
 addEventListener('fullscreenchange', menuInView);
 // Full screen turns off the browser's own pull to refresh, so the page brings its own: drag down from the top and let go.
 function refresh() {
-  if (navigator.onLine) return location.reload(), true;
-  toast('You’re offline. Refresh once you’re connected.');
+  if (!navigator.onLine) return toast('You’re offline. Refresh once you’re connected.');
+  latest().finally(() => location.reload());
+  return true;
 }
 function pullToRefresh() {
   const FAR = 120, pull = $('#pull'); let from = null, far = 0;
   pull.innerHTML = I.refresh; document.documentElement.classList.add('own-pull');
   const reset = () => { from = null; far = 0; pull.className = ''; pull.style.transform = ''; };
+// sw.js keeps a whole copy of the game on the device, so it opens without internet. A new version is fetched
+// quietly and takes over on the home page, never in the middle of a game.
+let waiting = false;
+const saved$ = navigator.serviceWorker, hadCopy = !!saved$?.controller;
+const swapIn = () => { if (waiting && page === 'home' && !$('dialog[open]')) location.reload(); };
+saved$?.addEventListener('controllerchange', () => { if (hadCopy) { waiting = true; swapIn(); } });
+saved$?.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+// Before a refresh: has a newer version been published? If so, wait a moment for it.
+async function latest() {
+  const reg = await saved$?.getRegistration(), next = reg && (await Promise.race([reg.update(), wait(3000)]), reg.installing || reg.waiting);
+  if (next) await Promise.race([new Promise(done => next.addEventListener('statechange', () => next.state === 'activated' && done())), wait(5000)]);
+}
+const needsNet = go => el => (navigator.onLine ? go(el) : toast('Two-phone games need internet. Sharing this device works without it.'));
   addEventListener('touchstart', e => { reset(); if (e.touches.length === 1 && app.scrollTop <= 0 && !$('dialog[open]')) from = e.touches[0]; }, { passive: true });
   addEventListener('touchmove', e => {
     if (!from) return;
@@ -209,6 +223,7 @@ function home() {
 // On the home screen the figure stands still below the buttons. If a small screen has no space for it, it stays away.
 function makeRoom() {
   if (page !== 'home') return;
+  swapIn();
   const fig = $('#figure'); fig.classList.remove('away');
   fig.classList.toggle('away', $('.home .stack').getBoundingClientRect().bottom > $('.all', fig).getBoundingClientRect().top - 4);
 }
@@ -709,7 +724,7 @@ function settingsHTML() {
 /* ---------- Taps and typing ---------- */
 const ACTIONS = {
   home, setup: setupPage, stats: statsPage,
-  online: () => onlinePage(),
+  online: needsNet(() => onlinePage()),
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
   install,
@@ -723,7 +738,7 @@ const ACTIONS = {
   peek: () => { const v = viewNow(), p = 1 - game.persp; dialog(`<div class="peek">${smallBoard(v.grids[p])}</div>`, { title: `${v.players[p].name}’s tiles` }); },
   refresh: () => refresh(),
   resume: () => { const s = readJSON(GAME_KEY); if (s) startShared(s); else home(); },
-  rejoin: el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' }),
+  rejoin: needsNet(el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' })),
   host: el => { const me = myName(); if (me) withRoom(el, async net => { const code = await createRoom(net, me); watchRoom(net, code, 0); }); },
   invite: async () => {
     const url = inviteLink(game.code), text = `Play TWELVE with me. Code: ${game.code}`;
