@@ -28,6 +28,8 @@ const I = {
   refresh: icon('<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 3.5v5h-5"/>'),
   done: icon('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   dice: icon('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
+  leave: icon('<path d="M13 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h7M10 12h10M16.5 8l4 4-4 4"/>'), help: icon('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.8M12 16.8h.01"/>'),
+  unsaved: icon('<path d="M6 3h12v18l-6-4-6 4zM9.5 8l5 5M14.5 8l-5 5"/>'), saved: icon('<path d="M6 3h12v18l-6-4-6 4zM9 10l2.2 2.2L15 8.4"/>'), palette: icon('<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><path d="M7.5 12h.01M10 7.8h.01M14.5 7.8h.01" stroke-width="3"/>'),
   double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
 };
 
@@ -114,6 +116,8 @@ const savePrefs = () => { writeJSON(PREFS_KEY, prefs); applyPrefs(); };
 
 /* ---------- Tiles ---------- */
 const groupOf = v => (v < 0 ? 'neg' : v === 0 ? 'zero' : v <= 4 ? 'low' : v <= 8 ? 'mid' : 'high');
+// A tile's number inside a sentence, on a dot in that tile's own colours
+const dot = v => `<b class="dot g-${groupOf(v)}">${num(v)}</b>`;
 const faceHTML = v => `<span class="face g-${groupOf(v)}"><b class="num">${num(v)}</b>${motif(prefs.theme, groupOf(v))}</span>`;
 // A face-down tile has no number anywhere in the page, only its back.
 const insides = cell => `<span class="flipper"><span class="back"></span>${cell?.up ? faceHTML(cell.v) : ''}</span>`;
@@ -169,10 +173,6 @@ function refresh() {
   latest().finally(() => location.reload());
   return true;
 }
-function pullToRefresh() {
-  const FAR = 120, pull = $('#pull'); let from = null, far = 0;
-  pull.innerHTML = I.refresh; document.documentElement.classList.add('own-pull');
-  const reset = () => { from = null; far = 0; pull.className = ''; pull.style.transform = ''; };
 // sw.js keeps a whole copy of the game on the device, so it opens without internet. A new version is fetched
 // quietly and takes over on the home page, never in the middle of a game.
 let waiting = false;
@@ -186,6 +186,10 @@ async function latest() {
   if (next) await Promise.race([new Promise(done => next.addEventListener('statechange', () => next.state === 'activated' && done())), wait(5000)]);
 }
 const needsNet = go => el => (navigator.onLine ? go(el) : toast('Two-phone games need internet. Sharing this device works without it.'));
+function pullToRefresh() {
+  const FAR = 120, pull = $('#pull'); let from = null, far = 0;
+  pull.innerHTML = I.refresh; document.documentElement.classList.add('own-pull');
+  const reset = () => { from = null; far = 0; pull.className = ''; pull.style.transform = ''; };
   addEventListener('touchstart', e => { reset(); if (e.touches.length === 1 && app.scrollTop <= 0 && !$('dialog[open]')) from = e.touches[0]; }, { passive: true });
   addEventListener('touchmove', e => {
     if (!from) return;
@@ -219,11 +223,11 @@ function home() {
       <button class="btn" data-act="settings">Themes and settings</button>
     </div></div>`);
   makeRoom();
+  swapIn();
 }
 // On the home screen the figure stands still below the buttons. If a small screen has no space for it, it stays away.
 function makeRoom() {
   if (page !== 'home') return;
-  swapIn();
   const fig = $('#figure'); fig.classList.remove('away');
   fig.classList.toggle('away', $('.home .stack').getBoundingClientRect().bottom > $('.all', fig).getBoundingClientRect().top - 4);
 }
@@ -316,8 +320,8 @@ function statusText(v) {
   if (v.phase === 'roundEnd' || v.phase === 'gameEnd') return 'All tiles revealed';
   const lead = v.last.start ? `${startLine(v)}<br>` : '';
   const final = v.ender !== null ? 'Last turn! ' : '';
-  if (v.turn !== me) return `${lead || moveLine(v)}${{ turn: `${final}${other}’s turn`, held: v.held?.from === 'draw' ? `${other} drew a tile` : `${other} took the ${num(v.held?.v)}`, reveal: `${other} is turning over a tile` }[v.phase]}`;
-  if (v.phase === 'held') return v.held.from === 'draw' ? `You drew ${num(v.held.v)}. Tap a tile to swap it,<br>or discard it` : `Tap the tile you want to swap for the ${num(v.held.v)}`;
+  if (v.turn !== me) return `${lead || moveLine(v)}${{ turn: `${final}${other}’s turn`, held: v.held?.from !== 'draw' && v.held ? `${other} took the ${dot(v.held.v)}` : `${other} drew a tile`, reveal: `${other} is turning over a tile` }[v.phase]}`;
+  if (v.phase === 'held') return v.held.from === 'draw' ? `You drew ${dot(v.held.v)}, swap it or discard it` : `Tap a tile to swap for the ${dot(v.held.v)}`;
   if (v.phase === 'reveal') return 'Now turn over one hidden tile';
   return `${lead || (online ? moveLine(v) : '')}${final}${cap('Draw a tile or take the discard')}`;
 }
@@ -329,9 +333,9 @@ const startLine = v => {
 };
 function lastMove(v) {
   const l = v.last, n = esc(v.players[l.p]?.name ?? '');
-  const cleared = l.cleared?.length ? ` and cleared a column of ${num(l.cleared[0].v)}s` : '';
-  if (l.type === 'place') return `${n} swapped ${l.wasHidden ? 'a hidden tile' : `a ${num(l.out)}`} for a ${num(l.v)}${cleared}.`;
-  if (l.type === 'flip') return `${n} discarded a ${num(l.dropped)} and turned over a ${num(l.v)}${cleared}.`;
+  const cleared = l.cleared?.length ? ` and cleared a column of ${dot(l.cleared[0].v)}` : '';
+  if (l.type === 'place') return `${n} swapped ${l.wasHidden ? 'a hidden tile' : `a ${dot(l.out)}`} for a ${dot(l.v)}${cleared}.`;
+  if (l.type === 'flip') return `${n} discarded a ${dot(l.dropped)} and turned over a ${dot(l.v)}${cleared}.`;
   return '';
 }
 const moveLine = v => { const t = lastMove(v); return t && v.last.p !== game.persp ? `${t}<br>` : ''; };
@@ -386,8 +390,8 @@ function paint(v, grid = v.grids[game.persp]) {
   const choose = mine && v.phase === 'turn', holding = mine && v.phase === 'held', left = `${v.drawCount} left`;
   $('.actions').innerHTML = (choose ? mv('draw', 'alt', I.draw, 'Draw', left, turn) : label('Draw pile', left))
     + (v.held ? `<span class="label"><span class="in-hand">In hand</span></span>` : '<span></span>')
-    + (choose ? mv('take', 'main', I.take, `Take ${num(top)}`, 'Discard pile', turn)
-      : holding && v.held.from === 'draw' ? mv('discardHeld', 'main', I.drop, `Discard ${num(v.held.v)}`)
+    + (choose ? mv('take', 'main', I.take, `Take ${dot(top)}`, 'Discard pile', turn)
+      : holding && v.held.from === 'draw' ? mv('discardHeld', 'main', I.drop, `Discard ${dot(v.held.v)}`)
       : holding ? mv('putBack', 'alt', I.undo, 'Put it back') : label('Discard pile'));
   const [dp, xp] = app.querySelectorAll('.pile');
   dp.innerHTML = `${tile({ up: false }, turn ? 'can' : '')}`; dp.setAttribute('aria-label', `Draw pile, ${v.drawCount} left`); xp.innerHTML = `${tile(top === null ? null : { up: true, v: top }, turn ? 'can' : '')}`;
@@ -537,10 +541,13 @@ function handover(v, next) {
 }
 
 /* ---------- Results ---------- */
-// A round score. A doubled one gets a ×2 stamp on its outer shoulder and, if asked, what it was before
+// The ×2 seal: a scalloped rosette with a fine gold ring
+const SEAL = Array.from({ length: 14 }, (_, i) => { const at = (a, d) => `${(24 + Math.sin(a) * d).toFixed(1)} ${(24 - Math.cos(a) * d).toFixed(1)}`, step = Math.PI / 7; return `${i ? '' : `M${at(0, 20)}`}Q${at((i + .5) * step, 25.6)} ${at((i + 1) * step, 20)}`; }).join('') + 'Z';
+const seal = (more, label) => `<i class="x2${more}" ${label ? 'role="img" aria-label="doubled"' : 'aria-hidden="true"'}><svg viewBox="0 0 48 48" aria-hidden="true"><path class="edge" d="${SEAL}"/><circle class="ring" cx="24" cy="24" r="16.6"/><path class="x" d="M12.6 20.2l7.4 8.6M20 20.2l-7.4 8.6"/><path class="two" d="M24.4 20.2c.4-3.4 3-5.2 5.9-5.2 3.2 0 5.6 1.9 5.6 4.9 0 2.5-1.5 4.2-3.9 6.3l-7.4 6.4h11.8"/></svg></i>`;
+// A round score. A doubled one gets a ×2 seal on its outer shoulder and, if asked, what it was before
 const roundScore = (r, p, { left = false, was = false } = {}) => {
   const doubled = r.doubled && r.ender === p;
-  return `<b class="num"><span class="score">${num(r.scores[p])}${doubled ? `<i class="x2${left ? ' left-side' : ''}" role="img" aria-label="doubled">×2</i>` : ''}</span>${doubled && was ? `<small class="was">was ${num(r.raw[p])}</small>` : ''}</b>`;
+  return `<b class="num"><span class="score">${num(r.scores[p])}${doubled ? seal(left ? ' left-side' : '', true) : ''}</span>${doubled && was ? `<small class="was">was ${num(r.raw[p])}</small>` : ''}</b>`;
 };
 function resultSide(v, r, p) {
   return `<div><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}
@@ -559,7 +566,7 @@ function scoreCard(v, r, [l, rt]) {
 }
 const lower = ([a, b]) => (a === b ? -1 : a < b ? 0 : 1);
 const boardsHTML = (v, r, order) => `<div class="boards">${order.map(p => `<div class="c${p}"><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}</div>`).join('')}</div>
-  ${r.doubled ? `<ul class="hl"><li><i class="x2" aria-hidden="true">×2</i><div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
+  ${r.doubled ? `<ul class="hl"><li>${seal('')}<div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
 const resultHead = (label, title, note) => `<header class="result">${emblem(prefs.theme)}<p class="over">${label}</p><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</header>`;
 const points = n => `${num(n)} ${n === 1 ? 'point' : 'points'}`;
 
@@ -729,7 +736,7 @@ const ACTIONS = {
   rules: () => dialog(RULES, { title: 'How to play' }),
   install,
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
-  menu: () => $('.dlg-head h2', dialog(`<div class="stack"><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="settings">Themes and settings</button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
+  menu: () => $('.dlg-head h2', dialog(`<div class="stack menu"><button class="btn main" data-act="home">${I.leave}<span>Leave the table<small>You can come back and carry on</small></span></button><button class="btn alt" data-act="rules">${I.help}<span>How to play</span></button><button class="btn alt" data-act="skip">${isSkipped(game.state.id) ? I.saved : I.unsaved}<span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'Keeps it out of your statistics'}</small></span></button><button class="btn alt" data-act="settings">${I.palette}<span>Themes and settings</span></button></div>`, { title: 'Menu' })).insertAdjacentHTML('afterend', `<button class="round-btn mini" data-act="refresh" aria-label="Refresh the page" title="Refresh">${I.refresh}</button>`),
   skip: async el => {
     const id = game.state.id;
     el.closest('dialog').close();
