@@ -125,7 +125,7 @@ function smallBoard(grid, cleared = []) {
 
 /* ---------- Pages ---------- */
 let page = 'home';
-function show(name, html) { page = name; app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
+function show(name, html) { page = name; if (name !== 'game') calmDown(); $('#figure').classList.remove('away'); app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
 // On phones and tablets the game table fills the screen, hiding the browser's bars. Browsers only allow
 // it just after a tap, so when a game opens by itself the next tap does it. Computers are left alone.
 const canFill = matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
@@ -156,7 +156,15 @@ function home() {
       <div class="row"><button class="btn" data-act="stats">Statistics</button><button class="btn" data-act="rules">How to play</button></div>
       <button class="btn" data-act="settings">Themes and settings</button>
     </div></div>`);
+  makeRoom();
 }
+// On the home screen the figure stands still below the buttons. If a small screen has no space for it, it stays away.
+function makeRoom() {
+  if (page !== 'home') return;
+  const fig = $('#figure'); fig.classList.remove('away');
+  fig.classList.toggle('away', $('.home .stack').getBoundingClientRect().bottom > $('.all', fig).getBoundingClientRect().top - 4);
+}
+addEventListener('resize', makeRoom);
 
 const nameField = (id, label, value) => `<label class="field">${label}<input type="text" id="${id}" maxlength="12" autocomplete="off" value="${esc(value)}" required></label>`;
 
@@ -693,7 +701,7 @@ const ACTIONS = {
     savePrefs();
     el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
     if (page === 'game') drawGame(viewNow());
-    else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; }
+    else if (page === 'home') { const y = app.scrollTop; $('.home .logo').innerHTML = `${emblem(prefs.theme)}TWELVE<small>Lowest score wins</small>`; $('.fan').innerHTML = [-2, 0, null, 7, 12].map((v, i) => tile(v === null ? { up: false } : { up: true, v }, '', `style="--n:${i - 2}"`)).join(''); app.scrollTop = y; makeRoom(); }
   },
   match: el => { const m = loadHistory().find(x => x.id === el.dataset.id); dialog(`${bigScore(m.players, m.totals, m.winner)}${matchDetail(m)}<button class="btn" data-act="removeMatch" data-id="${esc(m.id)}">Remove this match</button>`, { title: DATE.format(new Date(m.date)) }); },
   removeMatch: el => removeSaved(el.dataset.id),

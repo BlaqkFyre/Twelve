@@ -19,7 +19,7 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 #scene::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
 /* The figure has a layer of its own above the scenery, which only comes forward while it moves */
 #figure { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; } #figure.front { z-index: 3; }
-body:not(:has(.game)) #figure { display: none; }
+body:not(:has(.game, .home)) #figure, #figure.away { display: none; }
 #figure .spot { position: absolute; left: 43.75%; top: 73.333%; width: 12.5%; height: 26.667%; will-change: transform; } /* 700 660 200 240 in the scene's own units */
 .mascot { display: block; width: 100%; height: 100%; overflow: visible; }
 .bit { position: absolute; aspect-ratio: 1; pointer-events: none; will-change: transform; } .bit svg { display: block; width: 100%; height: 100%; }
@@ -65,11 +65,13 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 /* ---------- Welcome ---------- */
 .logo { text-align: center; letter-spacing: .24em; text-indent: .24em; font-weight: 300; line-height: 1.1; }
 .emblem { display: block; margin: 0 auto; color: var(--accent); }
-.home { justify-content: center; gap: 22px; }
+.home { justify-content: center; gap: 18px; padding-bottom: 22vh; }
 .home .logo { font-size: 3rem; }
-.home .emblem { width: 150px; margin-bottom: 8px; }
+.home .emblem { width: 120px; margin-bottom: 8px; }
 .home .logo small { display: block; font-size: .85rem; letter-spacing: .12em; text-indent: .12em; font-weight: 500; margin-top: 10px; }
-.home .btn { min-height: 62px; border-radius: 31px; }
+.home .btn { min-height: 56px; border-radius: 28px; padding-block: 4px; line-height: 1.25; } .home .stack, .home .row { gap: 10px; }
+@media (max-height: 780px) { .home { gap: 14px; padding-top: 14px; } .home .emblem { width: 100px; margin-bottom: 4px; } .home .logo { font-size: 2.6rem; } .home .logo small { margin-top: 4px; } }
+@media (max-height: 700px) { .home { gap: 10px; } .home .btn { min-height: 46px; font-size: 1rem; } .home .stack, .home .row { gap: 8px; } .home .emblem { width: 72px; } .home .logo { font-size: 2.1rem; } .home .fan { --t: 50px; } }
 .fan { display: flex; justify-content: center; --t: 62px; }
 .fan .tile { margin: 0 -5px; transform: rotate(calc(var(--n) * 7deg)) translateY(calc(var(--n) * var(--n) * 3px)); }
 
