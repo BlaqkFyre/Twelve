@@ -89,7 +89,8 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 8px 14px; bor
 .mot { position: absolute; right: 3%; bottom: 4%; width: 30%; height: 30%; }
 /* Shaped tiles: --shape cuts them out, and --rim draws the edge that runs around a face-up one */
 .back, .face { clip-path: var(--shape, none); }
-[data-theme="castle"] .face b { margin-bottom: 10%; }
+:is([data-theme="refined"], [data-theme="forest"], [data-theme="snow"]) .mot { right: 3%; bottom: 3%; width: 26%; height: 26%; } :is([data-theme="refined"], [data-theme="forest"], [data-theme="snow"]) .face b { margin-bottom: 7%; }
+[data-theme="castle"] .face b { margin-bottom: 24%; } [data-theme="castle"] .mot { right: 36%; bottom: 5%; width: 28%; height: 26%; }
 :is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .face { box-shadow: none; }
 :is([data-theme="castle"], [data-theme="pixel"], [data-theme="coffee"]) .tile.match { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px var(--accent)); }
 :is([data-theme="pixel"], [data-theme="coffee"], [data-theme="hybrid"]) .face::after { content: ""; position: absolute; inset: 0; background: var(--rim) 0 0 / 100% 100%; }

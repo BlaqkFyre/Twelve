@@ -158,8 +158,7 @@ const MOTIFS = {
   space: { neg: ROCKET, zero: MOON, low: PLANET, mid: STAR, high: UFO },
   sea: { neg: PEARL, zero: SHELL, low: FISH, mid: STARFISH, high: CRAB },
   christmas: { neg: STAR, zero: GIFT, low: PINE, mid: HOLLY, high: HOLLY },
-  snow: { neg: flake(20, 20, 15, 2.4), zero: flake(20, 20, 15, 2.4), low: PINE, mid: PINE, high: HOLLY },
-  forest: { neg: LEAF, zero: LEAF, low: LEAF, mid: LEAF, high: LEAF },
+  snow: {},
 };
 export const motif = (id, group) => (MOTIFS[id] ? `<svg class="mot" viewBox="0 0 40 40" aria-hidden="true">${MOTIFS[id][group]}</svg>` : '');
 
@@ -173,6 +172,49 @@ MOTIFS.hybrid = {
   high: inked('<path fill="#ff4b4b" d="M8 13H17V37H8ZM17 13H26V37H17Z"/><path fill="#d42b3f" d="M26 13H34V37H26Z"/><path fill="#ffe14d" d="M6 20H36V29H6Z"/><path fill="none" d="M21 13Q21 4 29 5"/>') + inked(`<path fill="#ffe14d" d="${burst(31, 6, 5.5, 2.6, 7)}"/>`, 1.4),
 };
 BACKS.hybrid = `<path fill="#4a33c4" d="M0 0H100V108H0Z"/><path d="${range(7).map(r => range(8 - r).map(i => `M${7 + i * 11 + r % 2 * 5.5} ${7 + r * 10}h.01`).join('')).join('')}" stroke="#6a50ea" stroke-width="6" stroke-linecap="round"/><path fill="#ff4b4b" stroke="#170d3a" stroke-width="3.5" stroke-linejoin="round" d="${burst(50, 55, 43, 28, 12)}"/><path fill="#ffc83a" d="${burst(50, 55, 32, 22, 11)}"/><g transform="translate(26.5 29) scale(1.24)">${BOMB}</g><rect x="2.5" y="2.5" width="95" height="103" rx="12" fill="none" stroke="#170d3a" stroke-width="5"/>`;
+
+// Pictures for the themes above, best tiles to worst. `line` gives each one an edge so it reads at any size
+const line = (art, ink, w = 1.8) => `<g stroke="${ink}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
+MOTIFS.refined = { // a night out: champagne, a pocket watch, a bow tie, a gramophone and a top hat
+  neg: line('<path fill="#fffdf4" d="M5 7H35Q34 20 20 20T5 7Z"/><path fill="#f2c14e" stroke="none" d="M7.5 11.5H32.5Q30 18.5 20 18.5T7.5 11.5Z"/><path fill="none" d="M20 20V34M12 35.5H28"/>', '#7a5a1c') + '<g fill="#fff6d0"><circle cx="15" cy="14" r="1.4"/><circle cx="21" cy="15.5" r="1.2"/><circle cx="25" cy="13" r="1.3"/></g>',
+  zero: line('<path fill="none" d="M20 9V5M16.5 4.5H23.5"/><circle cx="20" cy="23" r="13.5" fill="#d9a441"/><circle cx="20" cy="23" r="9.8" fill="#fffdf4" stroke-width="1.2"/><path fill="none" stroke="#13233a" stroke-width="2" d="M20 16.5V23L24.5 25.5"/>', '#7a5a1c'),
+  low: line('<path fill="#1f3d5c" d="M17 17Q9 8 3 11V29Q9 32 17 23ZM23 17Q31 8 37 11V29Q31 32 23 23Z"/><rect x="15.5" y="15" width="9" height="10" rx="2.5" fill="#d9a441"/>', '#0d1c30') + '<path d="M7 15Q8.5 20 7 25M33 15Q31.5 20 33 25" stroke="#6f93b8" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
+  mid: line('<path fill="#d9a441" d="M19 24Q22 15 15 15 9 16 3 21 1 9 9 3 18 6 20 11 30 13 25 24Z"/><path fill="#7a3f1d" d="M9 26H33V34H9Z"/><path fill="#5a2c12" d="M6 34H36V37H6Z"/>', '#4a2a0c') + '<path d="M9 5Q6 12 5 18M10 5Q12 11 13 14" stroke="#fbe3a6" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
+  high: line('<path fill="#1c2b40" d="M11 6Q20 3 29 6L27.5 28H12.5Z"/><path fill="#d9a441" d="M12 21.5H28L27.5 27.5H12.5Z"/><path fill="#1c2b40" d="M3 26.5Q7 31 12 28 20 30 28 28 33 31 37 26.5 36 35 20 35T3 26.5Z"/>', '#0a1422') + '<path d="M15 9 15.5 18" stroke="#6f87a8" stroke-width="2" stroke-linecap="round"/>',
+};
+// Bent glass tubing: a wide soft line under a bright thin one
+const tube = (d, c) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${c}" stroke-width="6" opacity=".35"/><path d="${d}" stroke="${c}" stroke-width="3.2"/><path d="${d}" stroke="#fff" stroke-width="1.2" opacity=".9"/></g>`;
+MOTIFS.contemporary = { // signs along the strip: a cocktail, sunglasses, a palm, a cassette and a flame
+  neg: tube('M6 9H32L19 23ZM19 23V34M12 34.5H26', '#46d8ff') + tube('M24 15 34 4', '#ff6ad0'),
+  zero: tube('M4 14H17V20Q17 26 10.5 26T4 20ZM23 14H36V20Q36 26 29.5 26T23 20ZM17 16Q20 14 23 16', '#c9a6ff'),
+  low: tube('M20 13Q23 25 18 35', '#ffb35c') + tube('M20 13Q12 5 5 12M20 13Q11 12 8 21M20 13Q28 4 35 11M20 13Q30 12 32 21', '#3df5a8'),
+  mid: tube('M4 9H36V31H4ZM11 31 14 25H26L29 31', '#ffd23f') + tube('M13 15.5A2.5 2.5 0 1 0 13.1 15.5M27 15.5A2.5 2.5 0 1 0 27.1 15.5', '#ff8ad8'),
+  high: tube('M20 36C10 36 6 28 9 20 11 22 12 23 14 23 12 14 16 8 22 4 21 11 32 15 32 26 32 32 27 36 20 36Z', '#ff5a4a') + tube('M20 31Q15 28 20 21 25 27 20 31', '#ffc53f'),
+};
+MOTIFS.castle = { // a shield, the gate key, a watchtower, crossed swords and a dragon
+  neg: line('<path fill="#d63a44" d="M5 5H35V18Q34 30 20 37 6 30 5 18Z"/><path fill="#f7d989" stroke="none" d="M17 6H23V15H34V21H23V35L20 36.3 17 35V21H6V15H17Z"/>', '#fff0c8', 2.2),
+  zero: line('<path fill="none" stroke="#5e430f" stroke-width="7" d="M15 25 33 7M27 13 32 18M22 18 26 22"/><path fill="none" stroke="#e0b044" stroke-width="3.5" d="M15 25 33 7M27 13 32 18M22 18 26 22"/><circle cx="11" cy="29" r="6.5" fill="none" stroke="#5e430f" stroke-width="7"/><circle cx="11" cy="29" r="6.5" fill="none" stroke="#e0b044" stroke-width="3.5"/>', '#5e430f'),
+  low: line('<path fill="#aeb6c6" d="M10 16H30V37H10Z"/><path fill="#cfd5e0" d="M7 6H12.5V10H17.3V6H22.700V10H27.5V6H33V17H7Z"/><path fill="#33384a" stroke-width="1.2" d="M16 37V29Q16 25 20 25T24 29V37Z"/><path fill="none" stroke-width="2.4" d="M20 19.5V21.5"/>', '#33384a'),
+  mid: line('<path fill="#e6ebf4" d="M4 3 9 4 29 26 26 29 5 8ZM36 3 31 4 11 26 14 29 35 8Z"/><path fill="none" stroke="#33384a" stroke-width="5.5" d="M21.5 32 32 22M18.5 32 8 22M29.5 29 35 35.5M10.5 29 5 35.5"/><path fill="none" stroke="#d63a44" stroke-width="2.8" d="M21.5 32 32 22M18.5 32 8 22M29.5 29 35 35.5M10.5 29 5 35.5"/>', '#33384a', 1.6),
+  high: line('<path fill="#f7d989" d="M24 8 34 1 31 12ZM15 7 19 0 22 9Z"/><path fill="#4fa565" d="M36 37Q38 14 26 8 17 4 12 11L3 17Q1 22 5 24L16 23Q21 25 18 30 16 34 17 37Z"/><path fill="#f7d989" d="M36 36Q37 22 31 14 28 24 26 37Z"/>', '#17371f', 1.7) + '<path fill="#fff6d0" d="M7 23.5 9 28 11.5 23.3Z"/><circle cx="17.5" cy="13.5" r="2.3" fill="#ffe14d"/><path d="M17.8 12V15" stroke="#17371f" stroke-width="1.3"/><circle cx="6" cy="18.5" r="1.1" fill="#17371f"/>',
+};
+MOTIFS.forest = { // a lantern to see by, a toadstool, an acorn, an owl and a fox after your points
+  neg: line('<path fill="none" stroke-width="2.2" d="M13 12Q13 3 20 3T27 12"/><path fill="#6b4a22" d="M10 12H30L28 16H12Z"/><path fill="#ffe27a" d="M12 16H28L30 31H10Z"/><path fill="#6b4a22" d="M8 31H32V36H8Z"/>', '#3a2610') + '<path fill="#ff9d3c" d="M20 18.5Q26 25 22.5 29H17.5Q14 25 20 18.5Z"/><path fill="#fff6d0" d="M20 23Q23 27 20 29 17 27 20 23Z"/>',
+  zero: line('<path fill="#f6ead0" d="M15 20H25Q24 28 27 35 20 38 13 35 16 28 15 20Z"/><path fill="#d2402f" d="M3 21Q4 5 20 5T37 21Q28 25 20 25T3 21Z"/>', '#4a2216') + '<g fill="#fff6e4"><circle cx="13" cy="13" r="2.8"/><circle cx="23" cy="10" r="2.2"/><circle cx="28.5" cy="17" r="2.700"/><circle cx="19" cy="19" r="1.900"/><circle cx="8.5" cy="18.5" r="1.5"/></g>',
+  low: line('<path fill="#c98a3c" d="M8 17H32Q32 29 20 37 8 29 8 17Z"/><path fill="none" stroke-width="2.8" d="M20 7Q20 4 23 2.5"/><path fill="#7c4f22" d="M5 18Q5 7 20 7T35 18Q20 22 5 18Z"/>', '#432609') + '<path d="M13 22Q14 28 18 31.5" stroke="#f0c078" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M11 12 14 17M18 9.5 21 17M26 11 28.5 16" stroke="#a87439" stroke-width="1.5" stroke-linecap="round"/>',
+  mid: line('<path fill="#8a5a2e" d="M6 4Q12 8 20 8T34 4Q36 12 34 22 32 36 20 36T6 22Q4 12 6 4Z"/><path fill="#ecd3a2" stroke="none" d="M12 23Q20 28 28 23 27 34 20 34T12 23Z"/><circle cx="13.5" cy="16" r="6" fill="#fff6dc"/><circle cx="26.5" cy="16" r="6" fill="#fff6dc"/><path fill="#f0a32c" stroke-width="1.2" d="M17.5 20H22.5L20 25.5Z"/>', '#40250c') + '<g fill="#40250c"><circle cx="14" cy="16" r="3"/><circle cx="26" cy="16" r="3"/></g><g fill="#fff"><circle cx="15" cy="15" r="1"/><circle cx="27" cy="15" r="1"/></g>',
+  high: line('<path fill="#ee7b2c" d="M5 3 14 10H26L35 3Q38 14 34 22L20 37 6 22Q2 14 5 3Z"/><path fill="#fff4e2" stroke="none" d="M5.5 19.5Q13 19 18 27H22Q27 19 34.5 19.5L33.3 22 20 35.8 6.700 22Z"/>', '#4a1c08') + '<path fill="#4a1c08" d="M7.3 6.5 12 11 8 14ZM32.700 6.5 28 11 32 14Z"/><g fill="#2b1208"><circle cx="13.5" cy="18.5" r="2"/><circle cx="26.5" cy="18.5" r="2"/><path d="M17 31H23L20 35.5Z"/></g>',
+};
+Object.assign(MOTIFS.snow, { // a snowflake, mittens, a snowy pine, hot cocoa and an ice skate
+  neg: `<g color="#fff">${flake(20, 20, 16, 6)}</g><g color="#1f56b8">${flake(20, 20, 16, 2.8)}</g>`,
+  zero: line('<path fill="#3f7fd0" d="M11 27V12Q11 3 19.5 3T28 12V15Q31 11 34.5 13.5 37 16 33 20.5L28 26V27Z"/><path fill="#fff" d="M9 26H30V36H9Z"/>', '#17356e') + '<path d="M14.5 29V33M19.5 29V33M24.5 29V33" stroke="#a9c4e6" stroke-width="1.8" stroke-linecap="round"/><path d="M15 16.5H24M19.5 12V21" stroke="#dcebff" stroke-width="2" stroke-linecap="round"/>',
+  low: line('<path fill="#7a4e2a" d="M17 31H23V37H17Z"/><path fill="#2f8a63" d="M20 14 34 32H6Z"/><path fill="#37a075" d="M20 8 31 23H9Z"/><path fill="#fff" d="M20 2 27.5 13Q24 11.5 22.5 14 20 11.5 17.5 14 16 11.5 12.5 13Z"/>', '#12483a', 1.6) + '<path d="M11 23Q14 20.5 17 23M22 23Q25 20.5 28 23M9 31.5Q13 28.5 17 31.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+  mid: line('<path fill="none" stroke-width="3.5" d="M28 19Q36 18 35 25T27 31"/><path fill="#c9343f" d="M6 14H29V30Q29 36 23 36H12Q6 36 6 30Z"/><path fill="#6b3a1d" d="M6 14Q17.5 9 29 14 17.5 19 6 14Z"/><rect x="9" y="8" width="7" height="6" rx="1.5" fill="#fff" stroke-width="1.2"/><rect x="17.5" y="7" width="7" height="6" rx="1.5" fill="#fff" stroke-width="1.2"/>', '#5a1218') + '<path d="M17.5 22V31M13.600 24.3 21.4 28.700M21.4 24.3 13.600 28.700" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+  high: line('<path fill="#fff" d="M8 3H20V14Q21 18 28 19 34 20 34 27H8Z"/><path fill="none" stroke-width="2.400" d="M12 27V32M29 27V32M5 32.5H32Q36 32.5 36 29"/>', '#2b4a80') + '<path fill="#d63a44" d="M7 3H21V7.5H7Z"/><path d="M15 11H20M15 15H20.5M18 19.5 23 18" stroke="#d63a44" stroke-width="1.8" stroke-linecap="round"/>',
+});
+Object.assign(MOTIFS.christmas, { neg: line(STAR, '#7a4a06'), zero: line(GIFT, '#5a1218', 1.5), high: line(HOLLY, '#173d20', 1.4),
+  low: line('<path fill="#7a4e2a" d="M17 32H23V38H17Z"/><path fill="#2f8a4a" d="M20 17 35 33H5Z"/><path fill="#38a058" d="M20 7 31 22H9Z"/>', '#12482a', 1.6) + `<path fill="#ffd23f" stroke="#7a4a06" stroke-width="1" d="${burst(20, 6, 5.5, 2.4, 5)}"/><g fill="#e8313f"><circle cx="16" cy="19" r="1.9"/><circle cx="26" cy="29" r="2.1"/></g><g fill="#ffd23f"><circle cx="22.5" cy="15" r="1.7"/><circle cx="13" cy="29" r="2"/><circle cx="20" cy="25.5" r="1.7"/></g>` });
+MOTIFS.christmas.mid = line('<path fill="#f3bd3d" d="M20 8Q30 9 30 21 30 27 35 31H5Q10 27 10 21 10 9 20 8Z"/><circle cx="20" cy="33.5" r="3.5" fill="#c98a1c"/><path fill="#d02f3a" d="M20 8Q12-1 7 5 7 11 20 8 33 11 33 5 28-1 20 8Z"/>', '#5e3606') + '<path d="M15 14Q13 18 13.5 25" stroke="#fff2c4" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
 
 /* ---------- Emblem above the name ---------- */
 

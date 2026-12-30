@@ -454,6 +454,14 @@ test('tile colours mean the same in every theme: blue, white, green, yellow, red
   }
 });
 
+test('every theme has its own picture for each group of numbers', () => {
+  const all = THEMES.flatMap(({ id }) => {
+    const five = ['neg', 'zero', 'low', 'mid', 'high'].map(g => motif(id, g));
+    ok(five.every(x => x.length > 120), `${id} is missing a picture`); same(new Set(five).size, 5); return five;
+  });
+  same(all.length, THEMES.length * 5);
+});
+
 export async function runAll() {
   const results = [];
   for (const [name, fn] of tests) {
