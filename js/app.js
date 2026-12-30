@@ -541,13 +541,14 @@ function handover(v, next) {
 }
 
 /* ---------- Results ---------- */
-// The ×2 seal: a scalloped rosette with a fine gold ring
-const SEAL = Array.from({ length: 14 }, (_, i) => { const at = (a, d) => `${(24 + Math.sin(a) * d).toFixed(1)} ${(24 - Math.cos(a) * d).toFixed(1)}`, step = Math.PI / 7; return `${i ? '' : `M${at(0, 20)}`}Q${at((i + .5) * step, 25.6)} ${at((i + 1) * step, 20)}`; }).join('') + 'Z';
-const seal = (more, label) => `<i class="x2${more}" ${label ? 'role="img" aria-label="doubled"' : 'aria-hidden="true"'}><svg viewBox="0 0 48 48" aria-hidden="true"><path class="edge" d="${SEAL}"/><circle class="ring" cx="24" cy="24" r="16.6"/><path class="x" d="M12.6 20.2l7.4 8.6M20 20.2l-7.4 8.6"/><path class="two" d="M24.4 20.2c.4-3.4 3-5.2 5.9-5.2 3.2 0 5.6 1.9 5.6 4.9 0 2.5-1.5 4.2-3.9 6.3l-7.4 6.4h11.8"/></svg></i>`;
-// A round score. A doubled one gets a ×2 seal on its outer shoulder and, if asked, what it was before
+// A doubled score is marked in red: a ribbon across that player's corner of the score card, or a small ×2 tag where there's less room.
+// The ribbon's cross is drawn a half-turn off, because on the slope a normal × would look like a plus.
+const doubleTag = more => `<i class="x2${more}" role="img" aria-label="doubled">×2</i>`;
+const ribbon = left => `<span class="ribbon${left ? ' left-side' : ''}" role="img" aria-label="doubled"><i><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7.5 4.5v11M2 10h11"/><path class="two" d="M18.5 6.8c.3-2.7 2.4-4.3 5-4.3 2.7 0 4.7 1.6 4.7 4.1 0 2-1.2 3.5-3.2 5.2l-6.3 5.5h10"/></svg></i></span>`;
+// A round score, with the ×2 tag if it was doubled or, if asked, what it was before
 const roundScore = (r, p, { left = false, was = false } = {}) => {
   const doubled = r.doubled && r.ender === p;
-  return `<b class="num"><span class="score">${num(r.scores[p])}${doubled ? seal(left ? ' left-side' : '', true) : ''}</span>${doubled && was ? `<small class="was">was ${num(r.raw[p])}</small>` : ''}</b>`;
+  return `<b class="num"><span class="score">${num(r.scores[p])}${doubled ? was ? '' : doubleTag(left ? ' left-side' : '') : ''}</span>${doubled && was ? `<small class="was">was ${num(r.raw[p])}</small>` : ''}</b>`;
 };
 function resultSide(v, r, p) {
   return `<div><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}
@@ -560,13 +561,13 @@ const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].m
 function scoreCard(v, r, [l, rt]) {
   const best = lower(r.scores), name = p => `<span class="name c${p}${best === p ? ' on' : ''}"><span>${esc(v.players[p].name)}</span></span>`;
   const wide = r.scores.some(n => num(n).length > 2); // three digits need a smaller size on a narrow phone
-  return `<div class="score-card"><div class="names">${name(l)}<span></span>${name(rt)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${rt + 1})">
+  return `<div class="score-card">${r.doubled ? ribbon(r.ender === l) : ''}<div class="names">${name(l)}<span></span>${name(rt)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${rt + 1})">
     <span class="round${r.doubled ? ' doubled' : ''}${wide ? ' wide' : ''}">${roundScore(r, l, { left: true, was: true })}<span>Round score</span>${roundScore(r, rt, { was: true })}</span>
     <span class="total"><b class="num">${num(v.totals[l])}</b><span>Match total</span><b class="num">${num(v.totals[rt])}</b></span></div></div>`;
 }
 const lower = ([a, b]) => (a === b ? -1 : a < b ? 0 : 1);
 const boardsHTML = (v, r, order) => `<div class="boards">${order.map(p => `<div class="c${p}"><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}</div>`).join('')}</div>
-  ${r.doubled ? `<ul class="hl"><li>${seal('')}<div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
+  ${r.doubled ? `<ul class="hl"><li><i class="x2" aria-hidden="true">×2</i><div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
 const resultHead = (label, title, note) => `<header class="result">${emblem(prefs.theme)}<p class="over">${label}</p><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</header>`;
 const points = n => `${num(n)} ${n === 1 ? 'point' : 'points'}`;
 
