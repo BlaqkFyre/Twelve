@@ -25,6 +25,7 @@ const I = {
   drop: icon('<path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'), undo: icon('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
   up: icon('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'), close2: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), star: icon('<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.3 9z"/>'),
   clock: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 33 6.5 37.5M30 33 33.5 37.5" stroke="#5b2b1a" stroke-width="3" stroke-linecap="round"/><path fill="#ffc94a" stroke="#7a3f12" stroke-width="1.3" d="M4.5 14A7 7 0 0 1 15 6.5ZM35.5 14A7 7 0 0 0 25 6.5Z"/><g class="hammer"><path d="M20 9V4" stroke="#7a3f12" stroke-width="2"/><circle cx="20" cy="3.5" r="2.2" fill="#7a3f12"/></g><circle cx="20" cy="23" r="14" fill="#e2474f"/><circle cx="20" cy="23" r="14" fill="none" stroke="#8f1f2c" stroke-width="1.3"/><circle cx="20" cy="23" r="10.5" fill="#fffaf0"/><path d="M20 14.5V16M20 30V31.5M11.5 23H13M27 23H28.5" stroke="#8a7a6a" stroke-width="1.4" stroke-linecap="round"/><path d="M20 23 24.5 25.5" stroke="#2b2030" stroke-width="2.2" stroke-linecap="round"/><path class="hand" d="M20 23V16" stroke="#e2474f" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="23" r="1.7" fill="#2b2030"/></svg>',
+  refresh: icon('<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 3.5v5h-5"/>'),
   dice: icon('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
   double: icon('<path d="M4 8l6 8M10 8l-6 8M14 10a3 3 0 1 1 5 2l-5 5h6"/>'), column: icon('<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/>'),
 };
@@ -125,7 +126,7 @@ function smallBoard(grid, cleared = []) {
 
 /* ---------- Pages ---------- */
 let page = 'home';
-function show(name, html) { page = name; if (name !== 'game') calmDown(); $('#figure').classList.remove('away'); app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
+function show(name, html) { page = name; sessionStorage.twelveIn = name === 'game' ? game.mode : ''; if (name !== 'game') calmDown(); $('#figure').classList.remove('away'); app.innerHTML = html; app.scrollTop = 0; wireCharts(app); fullScreen(); }
 // On phones and tablets the game table fills the screen, hiding the browser's bars. Browsers only allow
 // it just after a tap, so when a game opens by itself the next tap does it. Computers are left alone.
 const canFill = matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled;
@@ -135,6 +136,27 @@ function fullScreen() {
   if (want === !!document.fullscreenElement) return;
   if (!want) document.exitFullscreen().catch(() => {});
   else if (navigator.userActivation?.isActive !== false) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+// Full screen turns off the browser's own pull to refresh, so the page brings its own: drag down from the top and let go.
+function refresh() {
+  if (navigator.onLine) return location.reload(), true;
+  toast('You’re offline. Refresh once you’re connected.');
+}
+function pullToRefresh() {
+  const FAR = 120, pull = $('#pull'); let from = null, far = 0;
+  pull.innerHTML = I.refresh; document.documentElement.classList.add('own-pull');
+  const reset = () => { from = null; far = 0; pull.className = ''; pull.style.transform = ''; };
+  addEventListener('touchstart', e => { reset(); if (e.touches.length === 1 && app.scrollTop <= 0 && !$('dialog[open]')) from = e.touches[0]; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!from) return;
+    const t = e.touches[0], down = t.clientY - from.clientY;
+    if (e.touches.length > 1 || app.scrollTop > 0 || (!far && Math.abs(t.clientX - from.clientX) > Math.max(down, 10))) return reset();
+    far = down > 24 ? down : 0;
+    pull.className = far ? (far >= FAR ? 'on ready' : 'on') : '';
+    pull.style.transform = `translate(-50%, ${Math.min(far, FAR + 20) * .55}px) rotate(${Math.min(far, FAR) * 2}deg)`;
+  }, { passive: true });
+  addEventListener('touchend', () => { if (far >= FAR && refresh()) { from = null; pull.classList.add('going'); } else reset(); });
+  addEventListener('touchcancel', reset);
 }
 const pageHead = title => `<div class="head"><button class="round-btn" data-act="home" aria-label="Back">${I.back}</button><h1>${title}</h1></div>`;
 
@@ -664,13 +686,14 @@ const ACTIONS = {
   close: el => el.closest('dialog').close(),
   rules: () => dialog(RULES, { title: 'How to play' }),
   settings: () => dialog(settingsHTML(), { cls: 'settings', title: 'Themes and settings' }),
-  menu: () => dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' }),
+  menu: () => dialog(`<div class="stack"><button class="btn" data-act="rules">How to play</button><button class="btn" data-act="settings">Themes and settings</button><button class="btn" data-act="skip"><span>${isSkipped(game.state.id) ? 'Save this match after all' : 'Don’t save this match'}<small>${isSkipped(game.state.id) ? 'It’s currently set not to save' : 'For test games: keeps it out of statistics'}</small></span></button><button class="btn" data-act="refresh"><span>Refresh<small>Reloads the page and returns to this game</small></span></button><button class="btn" data-act="home"><span>Leave the table<small>You can come back and carry on</small></span></button></div>`, { title: 'Menu' }),
   skip: async el => {
     const id = game.state.id;
     el.closest('dialog').close();
     if (isSkipped(id)) { writeJSON(SKIP_KEY, skipped().filter(x => x !== id)); toast('This match will be saved when it finishes.'); } else await dontSave(id);
   },
   peek: () => { const v = viewNow(), p = 1 - game.persp; dialog(`<div class="peek">${smallBoard(v.grids[p])}</div>`, { title: `${v.players[p].name}’s tiles` }); },
+  refresh: () => refresh(),
   resume: () => { const s = readJSON(GAME_KEY); if (s) startShared(s); else home(); },
   rejoin: el => joinWith(el, readJSON(ROOM_KEY).code, { name: names().me || 'Player' }),
   host: el => { const me = myName(); if (me) withRoom(el, async net => { const code = await createRoom(net, me); watchRoom(net, code, 0); }); },
@@ -747,6 +770,9 @@ document.addEventListener('submit', async e => {
 addEventListener('offline', () => game?.mode === 'online' && toast('You’re offline. The game will catch up when you reconnect.'));
 
 applyPrefs();
+if (matchMedia('(pointer: coarse)').matches) pullToRefresh();
+// A refresh in the middle of a game goes straight back to it
+const wasIn = performance.getEntriesByType('navigation')[0]?.type === 'reload' && sessionStorage.twelveIn;
 const invited = new URLSearchParams(location.hash.slice(1)).get('join');
-if (invited) onlinePage(cleanCode(invited)); else home();
+if (invited) onlinePage(cleanCode(invited)); else { home(); if (wasIn) $(`[data-act=${wasIn === 'online' ? 'rejoin' : 'resume'}]`)?.click(); }
 addEventListener('hashchange', () => { const c = new URLSearchParams(location.hash.slice(1)).get('join'); if (c) { leaveGame(); onlinePage(cleanCode(c)); } });

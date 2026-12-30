@@ -14,3 +14,4 @@ Personal two-player card game. Plain HTML/CSS/JS, no build step. See README.md f
 - To test real Firebase with two players on one computer, use `localhost:8793` and `127.0.0.1:8793` in two tabs: they count as separate devices.
 - On touch screens the game table goes full screen (`fullScreen()` in `js/app.js`). Browsers only allow that just after a tap, so it's tried on every tap in a game. Computers are left alone.
 - The figure between the piles (`js/mascots.js`) also stands still on the home screen, if there's room under the buttons. In games it only moves when tapped, on a cleared column or at a win. Keep it to `transform` and `opacity`, with nothing running while it's still, so frame rate holds. It hides behind a tile in hand and taps pass through it.
+- Refreshing during a game returns to it (`twelveIn` in session storage). Touch screens get their own pull to refresh (`pullToRefresh()`), because full screen turns off the browser's.
