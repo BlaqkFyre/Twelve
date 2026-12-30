@@ -392,6 +392,7 @@ test('highlights come from what happened', () => {
   const t = highlights(m).map(x => x.title);
   for (const x of ['Great comeback', 'Below zero', 'A perfect zero', 'Doubled!', 'By a single point', 'Column cleared']) ok(t.includes(x), `missing ${x}`);
   ok(highlights(m).some(x => x.text.includes('30 points behind')));
+  for (const x of highlights(m)) ok(x.text.length <= 40, `too long for one line: ${x.text}`);
 });
 test('CSV export is one row per round and safe to open', () => {
   const lines = toCSV([match('1', '2026-01-01', [[10, 60], [3, 50]], ['=SUM(1)', 'Bo, "B"'])]).split('\r\n');

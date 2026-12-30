@@ -89,6 +89,7 @@ export function playerStats(history, name) {
 const pts = n => `${n} ${Math.abs(n) === 1 ? 'point' : 'points'}`;
 
 // Most interesting first.
+// Each text is short enough for one line on a phone
 export function highlights(m) {
   const out = [];
   const add = (weight, icon, title, text) => out.push({ weight, icon, title, text });
@@ -97,26 +98,26 @@ export function highlights(m) {
   if (m.winner >= 0) {
     const w = m.winner;
     const worst = Math.max(0, ...m.rounds.slice(0, -1).map(r => r.totals[w] - r.totals[1 - w]));
-    if (worst >= 20) add(100, 'up', 'Great comeback', `${name(w)} was ${pts(worst)} behind and still won.`);
-    else if (worst > 0) add(60, 'up', 'Won from behind', `${name(w)} trailed by ${pts(worst)} earlier in the match.`);
+    if (worst >= 20) add(100, 'up', 'Great comeback', `${name(w)} was ${pts(worst)} behind`);
+    else if (worst > 0) add(60, 'up', 'Won from behind', `${name(w)} trailed by ${pts(worst)}`);
     const gap = m.totals[1 - w] - m.totals[w];
-    if (gap <= 5) add(80, 'close', 'Photo finish', `${name(w)} won the match by ${pts(gap)}.`);
+    if (gap <= 5) add(80, 'close', 'Photo finish', `${name(w)} won by ${pts(gap)}`);
   }
   m.rounds.forEach((r, i) => {
     const n = i + 1;
     [0, 1].forEach(p => {
       const s = r.scores[p];
-      if (s < 0) add(90 - s, 'star', 'Below zero', `${name(p)} scored ${s} in round ${n}.`);
-      else if (s === 0) add(75, 'star', 'A perfect zero', `${name(p)} scored 0 in round ${n}.`);
-      else if (s <= 5) add(45 - s, 'star', 'Tiny score', `${name(p)} finished round ${n} on just ${s}.`);
+      if (s < 0) add(90 - s, 'star', 'Below zero', `${name(p)} scored ${s} in round ${n}`);
+      else if (s === 0) add(75, 'star', 'A perfect zero', `${name(p)} scored 0 in round ${n}`);
+      else if (s <= 5) add(45 - s, 'star', 'Tiny score', `${name(p)} scored ${s} in round ${n}`);
     });
-    if (r.doubled) add(50 + r.scores[r.ender] / 4, 'double', 'Doubled!', `${name(r.ender)} ended round ${n} without the lowest score: ${r.raw[r.ender]} became ${r.scores[r.ender]}.`);
+    if (r.doubled) add(50 + r.scores[r.ender] / 4, 'double', 'Doubled!', `${name(r.ender)}, round ${n}: ${r.raw[r.ender]} → ${r.scores[r.ender]}`);
     if (Math.abs(r.scores[0] - r.scores[1]) === 1) {
-      add(55, 'close', 'By a single point', `${name(r.scores[0] < r.scores[1] ? 0 : 1)} took round ${n} by one point.`);
+      add(55, 'close', 'By a single point', `${name(r.scores[0] < r.scores[1] ? 0 : 1)} won round ${n}`);
     }
   });
   for (const e of m.log) {
-    if (e.t === 'column') add(e.v >= 9 ? 48 : e.v > 0 ? 30 : 15, 'column', 'Column cleared', `${name(e.p)} cleared three ${e.v}s in round ${e.r}.`);
+    if (e.t === 'column') add(e.v >= 9 ? 48 : e.v > 0 ? 30 : 15, 'column', 'Column cleared', `${name(e.p)} cleared three ${e.v}s`);
   }
   return out.sort((a, b) => b.weight - a.weight);
 }

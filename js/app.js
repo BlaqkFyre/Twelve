@@ -559,7 +559,7 @@ const bigScore = (players, totals, winner) => `<div class="big-score">${[0, 1].m
 
 // The round end uses the same table as the one above the board: names, a big row, a smaller row. The winner's name is lit up.
 function scoreCard(v, r, [l, rt]) {
-  const best = lower(r.scores), name = p => `<span class="name c${p}${best === p ? ' on' : ''}"><span>${esc(v.players[p].name)}</span></span>`;
+  const best = lower(r.scores), name = p => `<span class="name c${p}${best === p ? ' on' : ''}${v.players[p].name.length > 8 ? ' long' : ''}"><span>${esc(v.players[p].name)}</span></span>`;
   const wide = r.scores.some(n => num(n).length > 2); // three digits need a smaller size on a narrow phone
   return `<div class="score-card">${r.doubled ? ribbon(r.ender === l) : ''}<div class="names">${name(l)}<span></span>${name(rt)}</div><div class="sums" style="--l:var(--p${l + 1});--r:var(--p${rt + 1})">
     <span class="round${r.doubled ? ' doubled' : ''}${wide ? ' wide' : ''}">${roundScore(r, l, { left: true, was: true })}<span>Round score</span>${roundScore(r, rt, { was: true })}</span>
@@ -567,7 +567,7 @@ function scoreCard(v, r, [l, rt]) {
 }
 const lower = ([a, b]) => (a === b ? -1 : a < b ? 0 : 1);
 const boardsHTML = (v, r, order) => `<div class="boards">${order.map(p => `<div class="c${p}"><h3>${esc(v.players[p].name)}</h3>${smallBoard(v.grids[p], v.cleared[p])}</div>`).join('')}</div>
-  ${r.doubled ? `<ul class="hl"><li><i class="x2" aria-hidden="true">×2</i><div><b>${esc(v.players[r.ender].name)}’s score is doubled</b><span>Ending the round without the lowest score outright doubles it.</span></div></li></ul>` : ''}`;
+  ${r.doubled ? `<ul class="hl lines"><li><i class="x2" aria-hidden="true">×2</i><div><b>${esc(v.players[r.ender].name)}’s score doubled</b><span>Ended without the lowest score</span></div></li></ul>` : ''}`;
 const resultHead = (label, title, note) => `<header class="result">${emblem(prefs.theme)}<p class="over">${label}</p><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</header>`;
 const points = n => `${num(n)} ${n === 1 ? 'point' : 'points'}`;
 
@@ -671,7 +671,7 @@ const pairKey = m => m.players.map(p => nameKey(p.name)).sort().join('\n');
 let pairShown = null;
 
 const ICONS = { up: I.up, close: I.close2, star: I.star, double: I.double, column: I.column };
-const hlList = list => `<ul class="hl">${list.map(h => `<li>${ICONS[h.icon]}<div><b>${esc(h.title)}</b><span>${esc(h.text)}</span></div></li>`).join('')}</ul>`;
+const hlList = list => `<ul class="hl lines">${list.map(h => `<li>${ICONS[h.icon]}<div><b>${esc(h.title)}${h.date ? `<small>${h.date}</small>` : ''}</b><span>${esc(h.text)}</span></div></li>`).join('')}</ul>`;
 
 function matchDetail(m) {
   const n = m.players.map(p => p.name), hl = highlights(m).slice(0, 5);
@@ -689,21 +689,21 @@ function statsPage() {
   const s = pair.map(n => playerStats(list, n));
   const seat = (m, i) => m.players.findIndex(p => nameKey(p.name) === nameKey(pair[i]));
   const f = (v, d = 0) => (v === null ? '–' : num(d ? v.toFixed(d) : v));
-  const rows = [['Games won', 'won', 1], ['Win rate', x => (x.winRate === null ? '–' : `${Math.round(x.winRate * 100)}%`)], ['Average final score', x => f(x.avgFinal, 1), -1, 'avgFinal'], ['Average round score', x => f(x.avgRound, 1), -1, 'avgRound'],
-    ['Best round', 'bestRound', -1], ['Worst round', 'worstRound', -1], ['Lowest winning total', 'lowestWin', -1], ['Current streak', 'streak', 1], ['Longest streak', 'bestStreak', 1], ['Columns cleared', 'columns', 1], ['Rounds ended', 'ended'], ['Scores doubled', 'doubled', -1]];
+  const rows = [['Games won', 'won', 1], ['Win rate', x => (x.winRate === null ? '–' : `${Math.round(x.winRate * 100)}%`)], ['Average final', x => f(x.avgFinal, 1), -1, 'avgFinal'], ['Average round', x => f(x.avgRound, 1), -1, 'avgRound'],
+    ['Best round', 'bestRound', -1], ['Worst round', 'worstRound', -1], ['Lowest win', 'lowestWin', -1], ['Current streak', 'streak', 1], ['Longest streak', 'bestStreak', 1], ['Columns cleared', 'columns', 1], ['Rounds ended', 'ended'], ['Scores doubled', 'doubled', -1]];
   const row = ([label, get, better, raw]) => {
     const val = typeof get === 'string' ? s.map(x => x[get]) : s.map(x => x[raw]), out = typeof get === 'string' ? val.map(v => f(v)) : s.map(get);
     return `<tr><td>${label}</td>${[0, 1].map(i => `<td class="${better && val[i] !== null && val[1 - i] !== null && (val[i] - val[1 - i]) * better > 0 ? 'lead' : ''}">${out[i]}</td>`).join('')}</tr>`;
   };
-  const moments = list.slice().reverse().slice(0, 10).flatMap(m => highlights(m).slice(0, 2).map(h => ({ ...h, text: `${h.text} ${DATE.format(new Date(m.date))}.` }))).slice(0, 6);
+  const moments = list.slice().reverse().slice(0, 10).flatMap(m => highlights(m).slice(0, 2).map(h => ({ ...h, date: DATE.format(new Date(m.date)) }))).slice(0, 6);
   const recent = list.slice(-20);
   show('stats', `<div class="page wide">${pageHead('Statistics')}
     ${pairs.length > 1 ? `<label class="field">Players<select id="pair">${pairs.map(([k, n], i) => `<option value="${i}" ${k === pairShown ? 'selected' : ''}>${esc(n[0])} and ${esc(n[1])}</option>`).join('')}</select></label>` : ''}
     <div class="cols"><div class="panel"><h2>Head to head: ${s[0].played} ${s[0].played === 1 ? 'match' : 'matches'}${s[0].drawn ? `, ${s[0].drawn} drawn` : ''}</h2><table><tr><th></th>${pair.map((n, i) => `<th><i class="key k${i}"></i>${esc(n)}</th>`).join('')}</tr>${rows.map(row).join('')}</table></div>
     <div class="stack">${recent.length > 1 ? `<div class="panel"><h2>Final scores, lower is better</h2>${lineChart({ names: pair, title: 'Final score in each match', labels: recent.map(m => new Date(m.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })), series: [0, 1].map(i => recent.map(m => m.totals[seat(m, i)])) })}</div>` : ''}
     ${moments.length ? `<div class="panel"><h2>Recent highlights</h2>${hlList(moments)}</div>` : ''}</div></div>
-    <div class="panel"><h2>Match history</h2><ul class="matches">${list.slice().reverse().map(m => `<li><button data-act="match" data-id="${esc(m.id)}"><span>${m.winner < 0 ? 'Draw' : `${esc(m.players[m.winner].name)} won`}<small>${DATE.format(new Date(m.date))}, ${m.rounds.length} ${m.rounds.length === 1 ? 'round' : 'rounds'}</small></span><b>${esc(m.players[0].name)} ${num(m.totals[0])} · ${num(m.totals[1])} ${esc(m.players[1].name)}</b></button></li>`).join('')}</ul></div>
-    <div class="row"><button class="btn" data-act="csv">Export spreadsheet (CSV)</button><button class="btn" data-act="json">Export data (JSON)</button><button class="btn" data-act="reset">Reset statistics</button></div></div>`);
+    <div class="panel"><h2>Match history</h2><ul class="matches">${list.slice().reverse().map(m => `<li><button data-act="match" data-id="${esc(m.id)}"><b>${esc(m.players[0].name)} ${num(m.totals[0])} · ${num(m.totals[1])} ${esc(m.players[1].name)}</b><small>${m.winner < 0 ? 'Draw' : `${esc(m.players[m.winner].name)} won`}, ${DATE.format(new Date(m.date))}, ${m.rounds.length} ${m.rounds.length === 1 ? 'round' : 'rounds'}</small></button></li>`).join('')}</ul></div>
+    <div class="row"><button class="btn" data-act="csv">Export CSV</button><button class="btn" data-act="json">Export JSON</button><button class="btn" data-act="reset">Reset</button></div></div>`);
 }
 function download(name, type, text) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
