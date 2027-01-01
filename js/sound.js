@@ -525,7 +525,7 @@ let lastHurry = null;
 function hurryUp() {
   const choices = HURRY.filter(n => n !== lastHurry);
   lastHurry = choices[randomInt(choices.length)];
-  if (clip(lastHurry, 0, .8)) return;
+  if (clip(lastHurry, 0, lastHurry === 'hurry-up' ? .5 : .8)) return;
   [0, .2, .37, .51, .63, .73, .82, .9].forEach(at => { brush(at, .02, 5200, 3600, .5); tone(1900, at, .03, { gain: .1 }); }); [1, 1.2].forEach(at => { bell(1760, at, .16); bell(2217, at + .06, .12); });
 }
 
