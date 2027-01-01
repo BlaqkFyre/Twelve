@@ -160,8 +160,16 @@ export const cat = () => {
   for (const s of [-1, 1]) { const cx = X + s * 6; c.paint(0, 8, 48, 26, GOLD.slice(0, 5), (x, y) => (Math.hypot((x + .5 - cx) / 6.2, (y + .5 - 16.5) / 5.6) < 1 ? clamp(.62 - (x - cx + y - 16) / 16) : undefined), .5); c.paint(0, 8, 48, 26, ['#a8dcfb', '#dcf4ff', '#ffffff'], (x, y) => (Math.hypot((x + .5 - cx) / 4.7, (y + .5 - 16.5) / 4.2) < 1 ? clamp(.95 - (y - 13) / 9) : undefined), .5); const e = Math.round(cx - .9 - s * .4); c.rect(e, 15, 3, 4, DARK); c.rect(e, 15, 1, 2, '#ffffff'); }
   c.rect(X - 1, 21, 3, 1, '#ff7f9c'); c.rect(X, 22, 1, 2, DARK); [[-1, 24], [-2, 24], [1, 24], [2, 24], [-3, 23], [3, 23]].forEach(([x, y]) => c.dot(X + x, y, DARK));
   c.paint(14, 26, 41, 33, TEAL, (x, y) => { const e = Math.abs(x + .5 - X); return e < 10.5 && y >= 27 - (e > 8 ? 1 : 0) && y < 31.5 - e * .12 ? clamp(.9 - (y - 27) / 7 - (x - X) / 50) : undefined; }, .5);
-  c.paint(0, 26, 20, 38, TEAL, (x, y) => { const m = 30 + Math.sin(x / 3.4) * 1.8 - (18 - x) * .12; return x > 2 && x < 19 && Math.abs(y + .5 - m) < 2.6 + (18 - x) * .07 ? clamp(.85 - (y - m + 2) / 7 - Math.sin(x / 3.4) * .15) : undefined; }, .5);
   return c.outline('#2a1038');
+};
+// The loose end of the scarf, in twelve pictures: ripples run out to the tip, and the wind gets up and drops again. 26 by 30
+export const WIND = 12;
+export const scarf = n => {
+  const c = canvas(26, 30), t = n / WIND * Math.PI * 2, gust = .5 - .5 * Math.cos(t + .26);
+  const mid = x => { const s = (23 - x) / 21; return 12.5 + Math.sin(s * 5.6 - t * 2) * (.5 + s * (1.9 + gust * .9)) + s * (3.4 - gust * 6.4); };
+  c.paint(0, 0, 24, 30, TEAL, (x, y) => { const s = (23 - x) / 21, m = mid(x), d = y + .5 - m, end = 3 + (Math.abs(d) < 1 ? 1.6 : 0); return x >= end && Math.abs(d) < 2.3 + s * 1 ? clamp(.78 - (d + 1.6) / 7 + (mid(x - 1) - mid(x + 1)) * .16 - (x < end + 3 && x >= end + 2 ? .4 : 0)) : undefined; }, .5);
+  c.outline('#2a1038'); c.rect(24, 0, 1, 30, null); // open where it joins the neck
+  return c;
 };
 export const spring = () => {
   const c = canvas(36, 29), bar = (y, ramp, w, h) => c.paint(18 - w, y, 18 + w, y + h, ramp, (x, j) => clamp(1 - (j - y) / h - Math.abs(x - 12) / 50), .5);

@@ -1,5 +1,6 @@
 // Each theme's little figure comes to life for a second or two: on a tap, on a cleared column, on a win.
-// Nothing here runs while it's still, and every piece tidies itself away, so a resting table costs nothing.
+// Nothing here runs while it's still, and every piece tidies itself away, so a resting table costs nothing. The one exception
+// is Pixcellent's scarf, which flutters in css/styles.css: a small flip-book, redrawn about six times a second.
 import { FIGURES } from './themes.js';
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -130,9 +131,9 @@ const outward = (n, w = 0) => i => { const a = -Math.PI * (.06 + .88 * i / (n - 
 const falling = (rise, h) => i => { const y0 = rise ? h + 20 : -30, y1 = rise ? -40 : h + 30; return { size: `${rnd(13, 22).toFixed(0)}px`, left: (i * 37 + 6) % 97, top: 0, ms: rnd(1900, 2900), wait: rnd(0, 900),
   frames: [{ transform: `translateY(${y0}px)` }, { transform: `translate(${rnd(-40, 40).toFixed(0)}px,${y1}px) rotate(${rise ? '0deg' : turn()})` }] }; };
 
-// Stops everything at once, so a tile in hand or a new move never waits for a figure
+// Stops everything at once (but not the wind in the cat's scarf), so a tile in hand or a new move never waits for a figure
 export function rest(box) {
-  box.querySelectorAll('.mascot *').forEach(e => e.getAnimations().forEach(a => a.cancel()));
+  box.querySelectorAll('.mascot *').forEach(e => e.getAnimations().forEach(a => a.animationName || a.cancel()));
   box.querySelectorAll('.bit').forEach(e => e.remove());
 }
 // what: 'tap', 'clear', 'win' or 'ohno'. sky is the box the winning shower falls through.

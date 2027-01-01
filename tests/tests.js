@@ -321,6 +321,10 @@ test('every theme’s figure can react, moving only parts it has, in ways that a
     }
   }
 });
+test('Pixcellent’s scarf flutters through different pictures, one at a time', () => {
+  const wind = FIGURES.pixel.split('class="wind">')[1].match(/<image[^>]+>/g);
+  same(wind.length, 12); same(new Set(wind.map(i => i.match(/href="([^"]+)"/)[1])).size, 12); same(wind.filter(i => i.includes('opacity="1"')).length, 1);
+});
 test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {
   for (const id of ['m1', 'abc123', createMatch([{ name: 'A' }, { name: 'B' }]).id]) {
     const looks = THEMES.map((_, i) => lookFor(id, i + 1));

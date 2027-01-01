@@ -21,6 +21,8 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 #figure { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; } #figure.front { z-index: 3; }
 body:not(:has(.game, .home)) #figure, #figure.away { display: none; }
 #figure .spot { position: absolute; left: 43.75%; top: 73.333%; width: 12.5%; height: 26.667%; will-change: transform; } /* 700 660 200 240 in the scene's own units */
+.wind image { animation: wind 2.1s step-end infinite; } @keyframes wind { 0% { opacity: 1; } 8.333%, 100% { opacity: 0; } } /* one picture of the cat's scarf at a time */
+body:has(dialog[open]) #figure .wind image { animation-play-state: paused; }
 .mascot { display: block; width: 100%; height: 100%; overflow: visible; }
 .bit { position: absolute; aspect-ratio: 1; pointer-events: none; will-change: transform; } .bit svg { display: block; width: 100%; height: 100%; }
 .bit b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 650 14px/1 system-ui, sans-serif; padding: 6px 9px; border-radius: 12px; white-space: nowrap; }
