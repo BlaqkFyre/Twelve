@@ -33,6 +33,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/stats.js` | Match history, statistics, highlights, export and import |
 | `js/app.js` | Screens, taps and animation |
 | `js/themes.js`, `css/themes.css` | The eighteen looks, their tile shapes, and the order "Surprise me" uses them in |
+| `js/pixelart.js` | Paints Pixcellent's 16-bit pictures, pixel by pixel |
 | `js/mascots.js` | How each theme's figure reacts to a tap, a cleared column, a win and an "oh no" |
 | `js/charts.js`, `js/sound.js`, `js/util.js` | Charts, sounds, small helpers |
 | `IDEAS.md` | Ideas parked for later, such as an adventure mode |

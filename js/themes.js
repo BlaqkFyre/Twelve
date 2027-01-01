@@ -1,4 +1,6 @@
 // The eighteen looks, in order of name. Colours live in css/themes.css; this file draws the scenery, tile backs and small motifs.
+import * as paint from './pixelart.js';
+const { image } = paint;
 
 // The id is what's saved on each device, so names can change freely but ids can't.
 export const THEMES = [
@@ -121,26 +123,11 @@ const BUG = '<path d="M11 16 4 12M10 22H3M11 28 5 33M29 16 36 12M30 22H37M29 28 
 BACKS.quilt = `<rect x="5" y="5" width="90" height="98" rx="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 3.5" opacity=".85"/><g transform="translate(50 54)"><path fill="#f6e6c8" d="M-34-34H34V34H-34Z"/>${range(4).map(i => `<g transform="rotate(${i * 90})"><path fill="#e0566a" d="M0 0-17-17 0-34Z"/><path fill="#b93b52" d="M0 0 17-17 0-34Z"/><path fill="#2f8f88" d="M-34-34H-17V-17H-34Z"/><path fill="#e8a93c" d="M-17-17V-34L0-34Z" opacity=".9"/><path fill="#e8a93c" d="M17-17V-34L0-34Z" opacity=".9"/></g>`).join('')}<path fill="none" stroke="#fff6e4" stroke-width="1.3" stroke-dasharray="3 2.4" d="M-31-31H31V31H-31Z"/><circle r="6" fill="#fff0c9"/><circle cx="-2" r="1.2" fill="#7a4a2c"/><circle cx="2" r="1.2" fill="#7a4a2c"/></g>`;
 BACKS.code = `<rect x="7" y="8" width="86" height="92" rx="8" fill="#0a100e" stroke="currentColor" stroke-width="1.4"/><path d="M7 24H93" stroke="currentColor" stroke-width="1.2" opacity=".6"/><circle cx="16" cy="16" r="2.8" fill="#ff5f57"/><circle cx="25" cy="16" r="2.8" fill="#febc2e"/><circle cx="34" cy="16" r="2.8" fill="#28c840"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5"><path d="M35 46 21 58 35 70M65 46 79 58 65 70" stroke="#46e58b"/><path d="M56 41 44 75" stroke="#ff7ad9"/></g><path d="M16 90H26" stroke="#46e58b" stroke-width="3" opacity=".9"/><path d="M31 90H52M57 90H72" stroke="currentColor" stroke-width="3" opacity=".35"/>`;
 
-// Pixel art: each letter is one square, looked up in the palette. Runs of one colour are joined up to keep the drawing light.
-const pixels = (rows, palette, size, x = 0, y = 0) => {
-  const by = {};
-  rows.forEach((row, r) => { for (let c = 0; c < row.length;) { const k = row[c], from = c; while (row[c] === k) c++; if (k !== '.') (by[k] ||= []).push(`M${+(x + from * size).toFixed(2)} ${+(y + r * size).toFixed(2)}h${+((c - from) * size).toFixed(2)}v${size}h-${+((c - from) * size).toFixed(2)}z`); } });
-  return `<g shape-rendering="crispEdges">${Object.entries(by).map(([k, d]) => `<path fill="${palette[k]}" d="${d.join('')}"/>`).join('')}</g>`;
-};
-// Platform world: a gem, a coin, a heart, a potion, and a grumpy blob
-const small = (rows, palette) => pixels(rows, { k: '#1d1838', w: '#fff', ...palette }, 3, .5, .5);
-const GEM = small(['', '...kkkkkkk...', '..kwwaaaabk..', '.kwwaaaaabbk.', 'kkkkkkkkkkkkk', 'kwaakaaakabbk', '.kwaakaakabk.', '..kwakaakbk..', '...kwaakbk...', '....kwabk....', '.....kbk.....', '......k......'], { a: '#2fd08a', w: '#c8ffe6', b: '#128a5c' });
-const COIN = small(['', '....kkkkk....', '..kkyyyyykk..', '.kyywwyyyyyk.', '.kywyyoyyyok.', 'kyywyoooyyyok', 'kyyyoooooyyok', 'kyyyyoooyyyok', '.kyyyyoyyyok.', '.kyyyyyyyook.', '..kkoooookk..', '....kkkkk....'], { y: '#ffd23f', o: '#e08a12', w: '#fff6c9' });
-const HEART = small(['', '..kkk...kkk..', '.krrrk.krrrk.', 'krwwrrkrrrrrk', 'krwrrrrrrrrsk', 'krrrrrrrrrrsk', '.krrrrrrrrsk.', '..krrrrrrsk..', '...krrrrsk...', '....krrsk....', '.....ksk.....', '......k......'], { r: '#ff4f6d', s: '#b9264b' });
-const POTION = small(['....kkkkk....', '....kccck....', '....kkkkk....', '.....kwk.....', '....kwbbk....', '...kwbbbbk...', '..kwbbbbbbk..', '.kwuuuuuuuuk.', '.kuuvuuuuuuk.', '.kuuuuuvuuuk.', '.kuuuuuuuzzk.', '..kzzzzzzzk..', '...kkkkkkk...'], { c: '#b9743a', b: '#d9f1ff', u: '#3aa0ff', v: '#bfe3ff', z: '#1f6fd0' });
-const BLOB_ROWS = ['', '.kk.......kk.', '.kyk.kkk.kyk.', '..kkpppppkk..', '.kpphhpppppk.', '.kphpppppppk.', 'kppwwpppwwppk', 'kppwkpppwkppk', 'kpppppppppppk', 'kppkwkwkwkppk', 'kqqqkkkkkqqqk', '.kqqqqqqqqqk.', '..kkkkkkkkk..'], BLOB_INK = { p: '#9a5cf0', q: '#6f36c4', h: '#d7b5ff', y: '#ffd23f' };
-const BLOB = small(BLOB_ROWS, BLOB_INK);
-// Our hero: an orange cat in flying goggles and a teal scarf
-const CAT_FACE = ['..kk........kk..', '.kook......kook.', '.koookkkkkkoook.', '.kooooooooooook.', 'kggggggggggggggk', 'kgwwwwwggwwwwwgk', 'kgwwkkwggwwkkwgk', 'kgwwkkwggwwkkwgk', '.kggggooooggggk.', '.kooccckkcccook.', '.kooccccccccook.'];
-const CAT = [...CAT_FACE, '..kttttttttttk..', '..kkttooooookk..', '..koooccccoook..', '..koooccccoook..', '..kkddkkkkddkk..', '..kbbbk..kbbbk..'];
-const CAT_INK = { k: '#241538', o: '#ff8a2b', d: '#d9601a', c: '#ffe6bf', t: '#17b3a2', g: '#5a3fa0', w: '#dff7ff', b: '#f4f0ff' };
-// Face down, the whole tile is our hero, scarf and all
-BACKS.pixel = `<g shape-rendering="crispEdges"><path fill="#ff8a2b" d="M0 0h100v108H0z"/><path fill="#ffb36b" d="M12 8h8v8h-8zM80 8h8v8h-8zM40 16h20v4H40z"/><path fill="#d9601a" d="M44 20h4v8h-4zM52 20h4v8h-4zM4 68h12v4H4zM84 68h12v4H84zM4 76h8v4H4zM88 76h8v4h-8z"/><path fill="#5a3fa0" d="M4 32h92v32H4z"/><path fill="#7a5cc8" d="M4 32h92v4H4z"/><path fill="#dff7ff" d="M12 36h32v28H12zM56 36h32v28H56z"/><path fill="#fff" d="M12 36h12v8H12zM56 36h12v8H56z"/><path fill="#241538" d="M28 44h12v16H28zM60 44h12v16H60z"/><path fill="#fff" d="M28 44h4v4h-4zM60 44h4v4h-4z"/><path fill="#ffe6bf" d="M28 68h44v16H28zM32 64h12v4H32zM56 64h12v4H56z"/><path fill="#241538" d="M44 68h12v4H44zM48 72h4v4h-4zM40 76h8v4h-8zM52 76h8v4h-8z"/><path fill="#17b3a2" d="M4 84h92v24H4z"/><path fill="#3fd8c4" d="M4 84h92v4H4z"/><path fill="#0d7f75" d="M4 96h60v4H4zM68 92h16v16H68z"/><path fill="#17b3a2" d="M72 92h8v12h-8z"/><path fill="none" stroke="#1d1838" stroke-width="8" d="M0 20L4 20L4 8L8 8L8 0L20 0L20 4L28 4L28 8L36 8L36 12L64 12L64 8L72 8L72 4L80 4L80 0L92 0L92 8L96 8L96 20L100 20L100 96L96 96L96 104L88 104L88 108L12 108L12 104L4 104L4 96L0 96Z"/></g>`;
+// Pixcellent's pictures are painted pixel by pixel in pixelart.js, the first time they are needed
+const once = make => { let made; return () => (made ??= make()); };
+const spriteArt = make => once(() => image(make(), 0, 0, 40, 40));
+const GEM = spriteArt(paint.gem), COIN = spriteArt(paint.coin), HEART = spriteArt(paint.heart), POTION = spriteArt(paint.potion), BLOB = spriteArt(paint.slime);
+Object.defineProperty(BACKS, 'pixel', { enumerable: true, get: once(() => image(paint.back(), 0, 0, 100, 108)) });
 
 // Coffee: a latte from above, a doughnut for nought, a croissant, a cup to go, and a stovetop pot
 const HEART_SHAPE = 'M0 11Q-12.5 3-11.5-4-9.5-11.5-3.5-10-1-9 0-6 1-9 3.5-10 9.5-11.5 11.5-4 12.5 3 0 11Z';
@@ -155,7 +142,7 @@ const BEAN = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}
 // The whole tile is a cup from above, handle in the corner. Face down shows the latte art
 BACKS.coffee = `<path fill="#fffaf0" d="M0 0h100v108H0z"/><path fill="none" stroke="#cdb48f" stroke-width="3" d="M87.1 32.5L89.7 36.7L91.9 41.3L93.5 46.0L94.7 50.9L95.4 55.9L95.5 60.9L95.1 65.9L94.1 70.8L92.7 75.6L90.7 80.3L88.3 84.7L85.4 88.8L82.1 92.6L78.4 96.0L74.4 99.0L70.1 101.5L65.5 103.6L60.8 105.2L55.9 106.3L50.9 106.9L45.9 107.0L40.9 106.5L35.9 105.4L31.2 103.9L26.6 101.9L22.2 99.4L18.1 96.4L14.4 93.1L11.1 89.4L8.1 85.3L5.6 80.9L3.6 76.3L2.1 71.6L1 66.6L0.5 61.6L0.6 56.6L1.2 51.6L2.3 46.7L3.9 42.0L6 37.4L8.5 33.1L11.5 29.1L14.9 25.4L18.7 22.1L22.8 19.2L27.2 16.8L31.9 14.8L36.7 13.4L41.6 12.4L46.6 12.0L51.6 12.1L56.6 12.8L61.5 14.0L66.2 15.6L70.8 17.8L75 20.4L83.7 11.8L85.9 10.2L88.4 9.4L91 9.4L93.6 10.2L95.7 11.8L97.3 13.9L98.1 16.5L98.1 19.1L97.3 21.6L95.7 23.8Z"/><path d="M76 31.5 91 16.5" stroke="#dccbb0" stroke-width="5" stroke-linecap="round"/><path d="M75 29.5 89 15.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path fill="none" stroke="#dccbb0" stroke-width="3.5" d="M91.5 59.5A43.5 43.5 0 0 1 48 103.0"/><circle cx="48" cy="59.5" r="38.5" fill="#6b3a1d"/><circle cx="48" cy="59.5" r="36.5" fill="#b06f3e"/><path d="M17.5 45.3A33.6 33.6 0 0 1 36.5 27.9" stroke="#d39a63" stroke-width="2.4" stroke-linecap="round" fill="none"/>${latteHeart(2.6, 48, 59.5)}`;
 const MOTIFS = {
-  pixel: { neg: GEM, zero: COIN, low: HEART, mid: POTION, high: BLOB },
+  pixel: { get neg() { return GEM(); }, get zero() { return COIN(); }, get low() { return HEART(); }, get mid() { return POTION(); }, get high() { return BLOB(); } },
   coffee: { neg: '<g stroke="#fffaf0" stroke-width="2.5" stroke-linejoin="round"><path fill="#2f6b2a" d="M19 35C3 30 3 16 6 7 17 11 23 20 19 35Z"/><path fill="#4f9a3c" d="M20 35C18 21 25 12 36 10 38 22 34 33 20 35Z"/></g><path d="M9 13Q15 22 19 33M32 15Q24 22 21 32" stroke="#cfe8a8" stroke-width="1.6" stroke-linecap="round" fill="none"/>', zero: DONUT, low: CROISSANT, mid: TOGO, high: MOKA },
   quilt: { neg: PATCH, zero: BUTTON, low: SPOOL, mid: SCISSORS, high: PINCUSHION },
   code: { neg: PASSED, zero: BRACES, low: DUCK, mid: COFFEE, high: BUG },
@@ -266,7 +253,7 @@ const CRESTS = {
   castle: () => [1, -1].map(s => `<g transform="scale(${s} 1) translate(0 3) rotate(-70)"><path fill="#dfe5f2" d="M-2.6-66 0-74 2.6-66V34H-2.6Z"/><path fill="#aab4cc" d="M0-74 2.6-66V34H0Z"/><path fill="#e0a83a" d="M-9 34H9V38.5H-9ZM-2 38H2V50H-2Z"/><circle cy="52" r="3.6" fill="#e0a83a"/></g>`).join('')
     + '<path fill="#8f2436" d="M-20 12Q-22-12 0-15 22-12 20 12Z"/><path fill="#f0b93c" stroke="#8a5a10" stroke-width="1.4" stroke-linejoin="round" d="M-25 16-30-14-14-3 0-23 14-3 30-14 25 16Z"/><path fill="#d99a24" stroke="#8a5a10" stroke-width="1.4" stroke-linejoin="round" d="M-25 16H25V24H-25Z"/><g stroke="#8a5a10" stroke-width="1"><circle cx="-30" cy="-15" r="3.6" fill="#ffe08a"/><circle cx="30" cy="-15" r="3.6" fill="#ffe08a"/><circle cy="-23" r="4" fill="#ffe08a"/></g><circle cx="-13" cy="20" r="2.2" fill="#3f79d6"/><circle cx="13" cy="20" r="2.2" fill="#3f79d6"/><path fill="#d8303f" d="M0 15.5 4 20 0 24.5-4 20Z"/>',
   hybrid: () => pair('<g fill="#ff5a4b" stroke="#170d3a" stroke-width="1.6" stroke-linejoin="round"><path d="M30-13 74-19 33-5Z"/><path fill="#3fd6e8" d="M32-1 78 0 32 6Z"/><path d="M33 10 72 18 29 16Z"/></g>') + `<path fill="#ffe14d" stroke="#170d3a" stroke-width="2.4" stroke-linejoin="round" d="${burst(0, 0, 36, 25, 12)}" transform="scale(1.05 .74)"/>` + art(BOMB, 1.22, 1, 0),
-  pixel: () => `<g shape-rendering="crispEdges">${pair(['30 -14 44', '30 -8 38', '30 -2 30', '30 4 20'].map((r, i) => { const [x, y, w] = r.split(' ').map(Number); return `<path fill="#1d1838" d="M${x - 6} ${y - 2}H${x + w}V${y + 6}H${x - 6}Z"/><path fill="${i % 2 ? '#dfe7ff' : '#fff'}" d="M${x - 4} ${y}H${x + w - 2}V${y + 4}H${x - 4}Z"/><path fill="#9db1ee" d="M${x + w - 10} ${y + 2}H${x + w - 2}V${y + 4}H${x + w - 10}Z"/>`; }).join(''))}</g>` + art(COIN, 1.36),
+  pixel: once(() => image(paint.crest(), -75, -28, 150, 54)),
   coffee: () => pair(sprig('#5b4a2c', '#4f9a6a', '#2c6242', [[34, 12, -14, 1.15], [48, 10, -30, 1.1], [64, 2, -30, 1]]) + [[41, 18, 20], [54, 15, -12], [66, 7, -30]].map(([x, y, turn]) => `<g transform="translate(${x} ${y}) rotate(${turn})"><ellipse rx="6.4" ry="4.4" fill="#7c4526"/>${lines('M-5 .5Q-2-2 0 0T5-.5', '#3d1f10', 1.4)}</g>`).join('')) + art(LATTE, 1.36, 1, -1),
   matilda: () => pair(['M24 6Q44-14 74-10 56 8 24 6Z', 'M22 12Q44 8 66 20 42 26 22 12Z', 'M20-6Q34-22 56-24 44-8 20-6Z'].map((d, i) => `<path fill="${['#8fc0a0', '#6fa585', '#7db292'][i]}" d="${d}"/>`).join('') + lines('M26 5Q46-6 68-9M24 12.5Q42 14 60 19M23-7Q36-16 50-21', '#4f8268', 1.2)) + art(PINK_BLOOM, 1.4),
   quilt: () => pair(lines('M24 14C36 26 44-6 54 8S70 14 74 2', '#c8453f', 1.8, 'stroke-dasharray="5 3.5"')) + [[-1, '#3f8a86', -58], [1, '#d0574f', 58]].map(([, c, x]) => `<circle cx="${x}" cy="-9" r="9.5" fill="${c}"/><circle cx="${x}" cy="-9" r="6.8" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/><g fill="#fff8ea"><circle cx="${x - 2.4}" cy="-11.4" r="1.4"/><circle cx="${x + 2.4}" cy="-11.4" r="1.4"/><circle cx="${x - 2.4}" cy="-6.6" r="1.4"/><circle cx="${x + 2.4}" cy="-6.6" r="1.4"/></g>`).join('') + '<g transform="rotate(-38)"><path fill="#cfd6e2" stroke="#7a8498" stroke-width=".8" d="M-37 0Q-36-2.2-32-2.2L38 0-32 2.2Q-36 2.2-37 0Z"/><ellipse cx="-32" rx="2.6" ry=".8" fill="#3d4558"/></g>' + art(SPOOL, 1.3),
@@ -500,51 +487,6 @@ const coding = () => {
     <g transform="translate(108 794) scale(.82)"><path fill="#0a100d" d="M8 0H372L392 74H-12Z"/><path fill="#1b2a23" d="M8-6H372L390 64H-10Z"/>${range(4).map(r => range(12 - r % 2).map(i => `<rect x="${18 + i * 29 + r % 2 * 12}" y="${r * 15}" width="23" height="10" rx="3" fill="${(r * 7 + i * 5) % 13 === 0 ? G : (r + i * 3) % 11 === 0 ? K : '#3b5549'}"/>`).join('')).join('')}</g>
     `;
 };
-// A platform-game world of floating islands. Everything sits on a grid of ten.
-const platform = () => {
-  const P = 10, sq = (d, fill, more = '') => `<path fill="${fill}" d="${d}" ${more}/>`;
-  const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h-${w}z`;
-  const cloud = (x, y, s, o = 1) => `<g opacity="${o}">${pixels(['.....wwww........', '...wwwwwwww.www..', '..wwwwwwwwwwwwww.', '.wwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwww', '.sssssssssssssss.'], { w: '#fff', s: '#bfe0f7' }, s, x, y)}</g>`;
-  const ridge = (base, rise, wide, k, fill) => { let d = `M0 900`; for (let x = 0; x < 1600; x += wide) { const h = base - Math.round((Math.sin(x / 210 + k) + Math.sin(x / 95 + k * 3) * .45 + 1.2) * rise / P) * P; d += `V${h}H${x + wide}`; } return sq(d + 'V900Z', fill); };
-  // Grass on top, a jagged fringe under it, then earth narrowing to a point
-  const island = (x, y, w, deep) => { let earth = '', dark = '', left = 0, right = w; for (let r = 0; r < deep; r++) { earth += box(x + left, y + 20 + r * P, right - left, P); dark += box(x + Math.max(left, right - 30), y + 20 + r * P, Math.min(30, right - left), P); left += P * (1 + (r * 7) % 3) * (r > 1 ? 1 : 0); right -= P * (1 + (r * 5 + 1) % 3) * (r > 1 ? 1 : 0); if (right - left < 20) break; }
-    const n = w / P, fringe = range(n).map(i => (i * 5 + 2) % 7 < 3 ? box(x + i * P, y + 20, P, i % 2 ? 20 : 10) : '').join(''), stones = range(Math.floor(w / 60)).map(i => box(x + 20 + i * 60, y + 40, 20, 10)).join('');
-    return sq(earth, '#c96f3b') + sq(dark, '#93472c') + sq(stones, '#e59a5a') + sq(box(x, y, w, 20) + fringe, '#4fc04a') + sq(box(x, y, w, 10), '#a5ec5c') + sq(box(x + w - 10, y + 10, 10, 10), '#2e8c44'); };
-  const prop = (art, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
-  const flower = (x, y, c) => pixels(['.c.', 'cyc', '.c.', '.g.', 'gg.'], { c, y: '#fff3a6', g: '#2e8c44' }, P, x, y - 50);
-  // The tower at the end of the level
-  const tower = (x, y) => sq(box(x + 30, y - 260, 140, 260), '#e9dcf5') + sq(box(x + 130, y - 260, 40, 260), '#b9a3d8') + sq(range(5).map(i => box(x + 50 + i % 2 * 50, y - 210 + i * 45, 30, 10)).join(''), '#cdb9e6')
-    + sq(box(x + 10, y - 290, 180, 40) + [0, 60, 120].map(i => box(x + 10 + i, y - 320, 40, 30)).join('') + box(x + 170, y - 320, 20, 30), '#d3c0ea') + sq(box(x + 150, y - 290, 40, 40), '#9d84c4')
-    + sq(box(x + 70, y - 80, 60, 80) + box(x + 80, y - 90, 40, 10), '#4b2f73') + sq(box(x + 80, y - 70, 40, 70), '#2b1a4a') + sq(box(x + 85, y - 200, 30, 50), '#ffd86b') + sq(box(x + 95, y - 200, 10, 50) + box(x + 85, y - 180, 30, 10), '#8a68b8')
-    + sq(box(x + 95, y - 420, 10, 110), '#f4f0ff') + pixels(['ttttttt.', 'tttyttttt', 'ttyyyttt.', 'tttytttt', 'ttttttt..'], { t: '#17b3a2', y: '#ffe88a' }, P, x + 105, y - 420);
-  const fall = (x, y, h) => sq(box(x, y, 60, h), '#58c8ee') + sq(box(x + 10, y, 10, h) + box(x + 40, y, 10, h), '#c9f4ff') + sq(range(Math.floor(h / 50)).map(i => box(x + 20 + i % 2 * 30, y + 20 + i * 50, 10, 20)).join(''), '#eefcff');
-  const chest = (x, y) => pixels(['.kkkkkkkkkkkk.', 'kbbbbbbbbbbbbk', 'kbyybbbbbbyybk', 'kbyybbbbbbyybk', 'kkkkkkyykkkkkk', 'kddyydyydyyddk', 'kddyyddddyyddk', 'kddyyddddyyddk', 'kkkkkkkkkkkkkk'], { k: '#241538', b: '#c0632a', d: '#8f431c', y: '#ffd23f' }, 9, x, y - 81);
-  // Far things are paler, so the front stands out
-  const pine = (x, y, h, c, d) => sq(range(h).map(i => box(x - (1 + i % 3 + Math.floor(i / 3)) * P, y - (h - i) * P - 20, (2 + (i % 3 + Math.floor(i / 3)) * 2) * P, P)).join(''), c) + sq(range(h).map(i => box(x + P, y - (h - i) * P - 20, (i % 3 + Math.floor(i / 3)) * P, P)).join(''), d) + sq(box(x - P, y - 20, 20, 20), '#7a4a38');
-  const bush = (x, y, w, c, l) => sq(box(x, y - 20, w, 20) + box(x + 10, y - 40, w - 20, 20) + box(x + 30, y - 50, w - 70, 10), c) + sq(box(x + 20, y - 40, 20, 10) + box(x + 50, y - 50, 20, 10), l);
-  const crate = (x, y) => pixels(['kkkkkkkk', 'kyyyyyyk', 'kyooooyk', 'kyowwoyk', 'kyowwoyk', 'kyooooyk', 'kyyyyyyk', 'kkkkkkkk'], { k: '#5b2f14', y: '#ffd23f', o: '#f09a2a', w: '#fff6cf' }, 7.5, x, y);
-  const brick = (x, y) => pixels(['kkkkkkkk', 'kaaakaak', 'kbbbkbbk', 'kkkkkkkk', 'kakaaaak', 'kbkbbbbk', 'kkkkkkkk'], { k: '#5a2a3f', a: '#d9805c', b: '#b45d48' }, 7.5, x, y + 3.75);
-  const vine = (x, y, h) => sq(box(x + 10, y, 10, h), '#2e8c44') + sq(range(Math.floor(h / 40)).map(i => box(x + (i % 2 ? 20 : -10), y + 14 + i * 40, 20, 10) + box(x + (i % 2 ? 20 : 0), y + 24 + i * 40, 10, 10)).join(''), '#4fc04a');
-  // The far castle, at the end of the path
-  const keep = (x, y) => sq(box(x - 90, y - 90, 180, 90) + box(x - 110, y - 130, 50, 130) + box(x + 60, y - 130, 50, 130) + box(x - 35, y - 190, 70, 190) + range(3).map(i => box(x - 110 + i * 20, y - 140, 10, 10) + box(x + 60 + i * 20, y - 140, 10, 10)).join(''), '#c9bdf0') + sq(box(x + 80, y - 130, 30, 130) + box(x + 10, y - 190, 25, 190) + box(x - 80, y - 130, 20, 130), '#a595da') + sq(range(5).map(i => box(x - 40 + i * 8, y - 200 - i * 10, 80 - i * 16, 10)).join('') + range(3).map(i => box(x - 110 + i * 8, y - 150 - i * 10, 50 - i * 16, 10) + box(x + 60 + i * 8, y - 150 - i * 10, 50 - i * 16, 10)).join(''), '#ef6f8f') + sq(box(x - 15, y - 40, 30, 40) + box(x - 10, y - 50, 20, 10), '#5a4590') + sq(box(x - 5, y - 150, 10, 20) + box(x - 90, y - 100, 10, 20) + box(x + 80, y - 100, 10, 20), '#ffe27a');
-  const bow = ['#ff8f9f', '#ffb878', '#ffe88a', '#9fe6a0', '#8fd0ff', '#b9a6f5'].map((c, k) => sq(range(100).map(i => { const x = 300 + i * P, t = R => { const q = R * R - (x + 5 - 800) ** 2; return q > 0 ? Math.round((700 - Math.sqrt(q)) / P) * P : 700; }, a = t(490 - k * 20), b = t(470 - k * 20); return b > a ? box(x, a, P, b - a) : ''; }).join(''), c)).join('');
-  const ground = sq(box(0, 780, 1600, 120), '#c96f3b') + sq(range(40).map(i => box((i * 130 + Math.floor(i / 12) * 70) % 1600, 820 + Math.floor(i / 12) * 30, 40, 10)).join(''), '#e59a5a') + sq(range(30).map(i => box((i * 170 + 60) % 1600, 830 + i % 3 * 20, 20, 10)).join(''), '#93472c')
-    + sq(box(0, 760, 1600, 20) + range(160).map(i => (i * 5 + 2) % 7 < 3 ? box(i * P, 780, P, i % 2 ? 20 : 10) : '').join(''), '#4fc04a') + sq(box(0, 760, 1600, 10), '#a5ec5c');
-  return `<defs>${grad('a', [[0, '#1f4fb4'], [.32, '#3f86dc'], [.62, '#7cc6f2'], [.86, '#ffe9bd']])}</defs>${fill('a')}<g shape-rendering="crispEdges">
-    ${sq(range(7).map(i => box(1290 + [30, 10, 0, 0, 0, 10, 30][i], 90 + i * 20, 140 - 2 * [30, 10, 0, 0, 0, 10, 30][i], 20)).join(''), '#ffe27a')}${sq(box(1320, 110, 40, 20) + box(1310, 130, 20, 40), '#fff6cf')}
-    ${cloud(90, 60, 11, .95)}${cloud(470, 180, 8, .8)}${cloud(1390, 250, 10, .9)}${cloud(604, 30, 6.5, .95)}${cloud(888, 52, 6.5, .95)}<g opacity=".5">${bow}</g>${cloud(620, 490, 8, .8)}${cloud(880, 540, 7, .75)}
-    ${ridge(640, 70, 40, 0, '#8fb7ea')}${ridge(700, 60, 30, 2, '#5f8fd6')}${keep(800, 660)}${ridge(760, 50, 30, 4, '#3aa58c')}${sq(range(9).map(i => box(790 - i * 12 + (i % 3) * 10, 650 + i * 13, 24 + i * 16, 13)).join(''), '#e8c98a')}
-    ${[[560, 744, 11], [602, 764, 9], [660, 764, 7], [1040, 744, 11], [996, 764, 9], [944, 764, 7], [510, 764, 12], [1090, 764, 12]].map(([x, y, h], i) => pine(x, y, h, i % 2 ? '#2c8f6d' : '#23805f', '#1b6a55')).join('')}
-    ${fall(560, 300, 460)}${island(500, 280, 150, 6)}${flower(520, 280, '#ffd23f')}${prop(GEM, 596, 222, 1.4)}${vine(530, 330, 130)}${vine(625, 320, 90)}
-    ${island(960, 420, 130, 5)}${brick(996, 200)}${crate(936, 200)}${prop(COIN, 940, 128, 1.3)}${flower(1050, 420, '#ff7fb0')}${vine(985, 460, 120)}${vine(1050, 455, 80)}
-    ${fall(170, 480, 280)}${island(40, 460, 440, 9)}${tower(210, 460)}${flower(70, 460, '#ff7fb0')}${flower(410, 460, '#fff')}${prop(GEM, 120, 400, 1.5)}
-    ${island(1060, 330, 200, 5)}${flower(1090, 330, '#ff7fb0')}${island(1330, 470, 240, 6)}${range(3).map(i => prop(COIN, 1360 + i * 64, 392, 1.4)).join('')}
-    ${ground}${chest(300, 760)}${prop(HEART, 330, 610, 1.7)}${flower(110, 760, '#fff')}${flower(200, 760, '#ffd23f')}${flower(480, 760, '#ff7fb0')}
-    ${sq(box(1420, 700, 180, 60), '#c96f3b') + sq(box(1500, 640, 100, 60), '#c96f3b') + sq(box(1580, 640, 20, 120), '#93472c') + sq(box(1420, 700, 80, 20) + box(1500, 640, 100, 20), '#4fc04a') + sq(box(1420, 700, 80, 10) + box(1500, 640, 100, 10), '#a5ec5c')}
-    ${pixels(BLOB_ROWS, { k: '#1d1838', w: '#fff', ...BLOB_INK }, 9, 1240, 648)}${range(3).map(i => prop(COIN, 1100 + i * 50, 600 - [0, 24, 0][i], 1.1)).join('')}${flower(1130, 760, '#fff')}${bush(560, 760, 110, '#3fae4c', '#8fe06a')}${bush(940, 760, 120, '#3fae4c', '#8fe06a')}${flower(690, 760, '#ff7fb0')}${flower(900, 760, '#ffd23f')}
-    ${prop(GEM, 574, 822, 1.3)}${prop(COIN, 985, 836, 1.2)}${prop(GEM, 1180, 830, 1.2)}${prop(COIN, 410, 836, 1.2)}</g>
-    `;
-};
 // A corner café at dusk: tiled wall, chalkboard, copper machine, and a flat white waiting on the bar
 const cafe = () => {
   const tile = range(9).map(r => range(18).map(c => { const x = c * 96 - (r % 2) * 48, y = r * 72, k = (r * 7 + c * 5) % 6; return k < 2 ? `<rect x="${x + 3}" y="${y + 3}" width="90" height="66" rx="5" fill="${k ? '#1d5548' : '#17473d'}"/>` : ''; }).join('')).join('');
@@ -569,9 +511,9 @@ const cafe = () => {
 };
 // Every theme's figure
 const HAT = 'M-21-90H21V-85H-21ZM-14-114H14V-88H-14Z';
-const spring = (x, y) => pixels(['kkkkkkkkkk', 'krrrrrrrsk', 'kkkkkkkkkk', '..kwwwwk..', '.kwk..kwk.', '..kwwwwk..', '.kwk..kwk.', 'kkkkkkkkkk', 'kggggggghk', 'kkkkkkkkkk'], { k: '#241538', r: '#ff5b77', s: '#b9264b', w: '#e9eefb', g: '#5a7fd6', h: '#3a56a0' }, 7, x, y - 70);
 const cup = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="33" rx="52" ry="10" fill="#cdb48f"/><ellipse cx="0" cy="30" rx="52" ry="10" fill="#fffaf0"/><ellipse cx="0" cy="29" rx="32" ry="5" fill="#dccbb0"/><path d="M34-12Q58-16 55 3 50 18 27 17" fill="none" stroke="#fffaf0" stroke-width="7"/><path fill="#fffaf0" d="M-38-20H38Q38 28 12 30H-12Q-38 28-38-20Z"/><path fill="#dccbb0" d="M18-20H38Q38 28 12 30H4Q22 18 18-20Z"/><ellipse cx="0" cy="-20" rx="38" ry="12.5" fill="#fffdf7"/><ellipse cx="0" cy="-19" rx="33" ry="9.5" fill="#9c5d30"/><path fill="#fff1d8" d="M0-12Q-25-17-20-22-13-27 0-22.5 13-27 20-22 25-17 0-12Z"/><path fill="#9c5d30" d="M0-15Q-13-18-10-20.5-6-22 0-19.5 6-22 10-20.5 13-18 0-15Z"/></g>`;
 const neon = (d, c) => [[11, .11], [6.5, .22], [3.4, 1]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="1" opacity=".75"/>`;
+const springCat = once(() => `<ellipse cx="800" cy="864" rx="50" ry="8" fill="#000" opacity=".3"/><g class="coil">${image(paint.spring(), 761, 803, 78, 63)}</g><g class="all">${image(paint.cat(), 744, 704, 98.5, 102.6)}</g>`);
 export const FIGURES = {
   space: figure(ASTRONAUT, 30, .25),
   sea: figure(CLAM, 48, .22),
@@ -581,7 +523,7 @@ export const FIGURES = {
     <g class="all"><g transform="translate(753 730) scale(.92)">${KOOKABURRA}</g></g>`,
   quilt: figure(`<g transform="translate(-50 -89) scale(2.5)">${PINCUSHION}</g>`, 44),
   code: figure(`<g transform="translate(52 -95) scale(-2.6 2.6)">${DUCK}</g>`, 44, .4),
-  pixel: `<g class="coil">${spring(765, 866)}</g><g class="all">${pixels(CAT, CAT_INK, 5, 760, 711)}${pixels(['...kkkk.', '.kkttttt', 'ktttttk.', 'kttkkk..', '.kk.....'], CAT_INK, 5, 735, 761)}</g>`,
+  get pixel() { return springCat(); },
   coffee: `<g class="steam" stroke="#fff" fill="none" stroke-width="7" stroke-linecap="round" opacity=".32"><path d="M786 736Q774 720 786 706T784 678"/><path d="M812 736Q800 718 812 702T810 670"/></g><ellipse cx="800" cy="857" rx="56" ry="8" fill="#000" opacity=".3"/><g class="all">${cup(797, 814, 1.02)}</g>`,
   // A gramophone
   refined: figure(`<g transform="translate(-1 0) scale(.94)"><path d="M10-86Q46-88 42-56 40-42 24-36" fill="none" stroke="#a97a30" stroke-width="10" stroke-linecap="round"/><path d="M10-89Q43-90 40-58" fill="none" stroke="#f3d28c" stroke-width="3" stroke-linecap="round"/>
@@ -625,7 +567,7 @@ export const FIGURES = {
     <g class="hat"><path fill="#262b45" stroke="#262b45" stroke-width="3" stroke-linejoin="round" d="${HAT}"/><path fill="#c9252d" d="M-15.5-98H15.5V-91H-15.5Z"/><path d="M-9-110V-101" stroke="#59628a" stroke-width="3" stroke-linecap="round"/><path fill="#3f9a55" d="M4-95Q8-103 15-101 13-95 5-94ZM3-94Q-3-101-9-98-6-92 3-92Z"/><circle cx="4" cy="-94" r="2.6" fill="#ff5a5f"/></g>`, 38, .25),
 };
 const SCENES = {
-  pixel: platform, coffee: cafe, matilda: bush, quilt: quilting, code: coding,
+  pixel: once(() => image(paint.world(), 0, 0, 1600, 900)), coffee: cafe, matilda: bush, quilt: quilting, code: coding,
   footy: ground,
   gridiron,
   space: () => {
