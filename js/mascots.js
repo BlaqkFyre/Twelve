@@ -111,8 +111,8 @@ export const MOVES = {
 export const duo = { cat: 'boops', goggles: 'up' };
 const dressDuo = f => { f.dataset.cat = duo.cat; f.dataset.goggles = duo.goggles; };
 // One springs up and off to the right while the other drops in from the left, lands with a squash and settles
-const AWAY = ['none', 'translateY(20px) scale(1.08,.86)', 'translate(30px,-120px) rotate(14deg)', 'translate(96px,-170px) rotate(50deg)', 'translate(150px,-130px) rotate(95deg)'];
-const HERE = ['translate(-150px,-130px) rotate(-60deg)', 'translate(-80px,-175px) rotate(-26deg)', 'translate(-26px,-110px) rotate(-8deg)', 'translateY(26px) scale(1.1,.84)', 'translateY(-26px) scale(.97,1.04)', 'translateY(8px) scale(1.03,.95)', 'none'];
+const AWAY = ['none', 'translateY(20px) scale(1.04,.94)', 'translate(30px,-120px) rotate(14deg)', 'translate(96px,-170px) rotate(50deg)', 'translate(150px,-130px) rotate(95deg)'];
+const HERE = ['translate(-150px,-130px) rotate(-60deg)', 'translate(-80px,-175px) rotate(-26deg)', 'translate(-26px,-110px) rotate(-8deg)', 'translateY(26px) scale(1.05,.93)', 'translateY(-26px)', 'translateY(8px) scale(1.02,.97)', 'none'];
 // What their arms, boots and faces do meanwhile is in js/pixelart.js. Each picture waits unseen, and only its turn is shown.
 function act(box, cat, steps, ms, delay = 0) {
   const all = film(steps, ms);
