@@ -179,10 +179,10 @@ const goal = () => clip('footy-goal', 0, .8) || inStadium(() => { boom(0, .38); 
 const ballUp = () => clip('footy-bounce', 0, .8) || inStadium(() => { whistle(0, .12); whistle(.18, .34); boom(.68, .45); thud(.7, .3); roar(.76, .75, .5); });
 const cheerSquad = () => (clip('footy-raven', 0, .6) && clip('footy-song', .85, .8)) || inStadium(() => { caw(0); caw(.3, 500, .3); [.68, .86, 1.04, 1.13, 1.22].forEach(at => { claps(at, .5); thud(at, .16); }); voices(1.36, .26, [560, 980], { gain: .55 }); });
 
-// Gridiron: a marching band, the snap, and the crowd chanting for its defence.
+// Gridiron: a runner meets a big hit, the snap, and the crowd chanting for its defence.
 const snare = (at, gain = .3) => { brush(at, .075, 2600, 1900, gain); tone(210, at, .05, { type: 'triangle', gain: gain * .4, to: 160 }); };
 const brass = (notes, at, length) => { notes.forEach((f, i) => { horn(f, at, length, i ? .06 : .09); horn(f * 1.004, at + .008, length, .04); }); };
-const marchingBand = () => inStadium(() => { if (clip('grid-band', 0, .8)) { roar(1.4, .95, .4); return; } [0, .1, .15, .2, .3].forEach((at, i) => snare(at, i % 2 ? .18 : .32)); boom(0, .4); boom(.4, .45); brass([466, 349, 294], .4, .12); brass([523, 392, 311], .58, .12); boom(.76, .38); brass([698, 587, 466, 233], .76, .55); [.76, .94, 1.03, 1.12].forEach(at => snare(at, .24)); roar(.85, .6, .25); });
+const bigHit = () => clip('grid-hit', 0, .8) || inStadium(() => { [0, .13, .24, .33, .41].forEach((at, i) => brush(at, .04, 1400, 700, .15 + i * .06)); boom(.5, .6); thud(.5, .5); brush(.5, .08, 2400, 700, .8); tone(190, .5, .25, { type: 'triangle', gain: .5, to: 60 }); voices(.62, .7, [480, 820], { gain: .8, rise: .08, low: 100, high: 240, glide: .85, people: 20 }); });
 const snap = () => clip('grid-snap', 0, .8) || inStadium(() => { [0, .24].forEach(at => voices(at, .12, [620, 1080], { gain: .75, rise: .012, low: 105, high: 150, glide: .92, people: 4 })); brush(.44, .1, 600, 1600, .2); boom(.55, .5); [.55, .59, .66].forEach((at, i) => { brush(at, .05, 2100 - i * 300, 900, .5); tone(330 - i * 60, at, .06, { type: 'square', gain: .05, to: 140 }); }); roar(.62, .85, .75); whistle(1.05, .22, .09); });
 const defence = () => clip('grid-drums', 0, .8) || inStadium(() => { voices(0, .24, [330, 2250], { gain: .8, rise: .03 }); boom(0, .35); voices(.29, .32, [580, 1750], { gain: .7, rise: .03, glide: .98 }); boom(.29, .35); [.72, .9].forEach(at => { claps(at, .6); boom(at, .3); }); roar(.92, .5, .28); });
 
@@ -234,7 +234,7 @@ function speak(at, sounds, { gain = .5, grit = 2.5 } = {}) {
 }
 // The recordings. A theme's own load with the first sound played, and each has a stand-in in case it hasn't arrived.
 const clips = {}, VOICED = {
-  gridiron: ['grid-touchdown', 'grid-band', 'grid-snap', 'grid-drums', 'grid-flag'],
+  gridiron: ['grid-touchdown', 'grid-hit', 'grid-snap', 'grid-drums', 'grid-flag'],
   footy: ['footy-siren', 'footy-goal', 'footy-bounce', 'footy-raven', 'footy-song', 'footy-post'], code: ['code-passed', 'code-type'],
   castle: ['fort-clear', 'fort-call', 'fort-rise', 'fort-march', 'fort-ohno'],
   forest: ['elf-clear', 'elf-flourish', 'elf-skip', 'elf-call', 'elf-ohno'],
@@ -477,7 +477,7 @@ export const TURN = {
   quilt: [sewMachine, needleThread, penny],
   code: [typing, modem, buildPassed],
   footy: [goal, ballUp, cheerSquad],
-  gridiron: [marchingBand, snap, defence],
+  gridiron: [bigHit, snap, defence],
   contemporary: [slowDrive, slowDrop, slowArcade],
   jazz: [lateSet, stroll, blueNote],
   mobile: [cradleSong, littleStar, brotherJohn],
@@ -510,12 +510,14 @@ export const LEVELS = {
 const loud = (theme, i, play) => { volume = LEVELS[theme]?.[i] || 1; try { through(mainOut(), volume, play); } finally { volume = 1; } };
 
 // Putting a tile down, on whatever the theme's table is made of: [pitch, falls to, how long, wave, hiss, hiss pitch]
-const WOOD = [470, 300, .09, 'triangle', .3, 2200], TURF = [230, 130, .11, 'triangle', .5, 900], STONE = [330, 260, .05, 'triangle', .5, 3000];
+const WOOD = [470, 300, .09, 'triangle', .3, 2200], STONE = [330, 260, .05, 'triangle', .5, 3000];
 const TABLE = {
-  coffee: [1250, 1180, .13, 'sine', .22, 3800], castle: STONE, code: [260, 170, .04, 'triangle', .5, 3600], snow: [300, 190, .07, 'triangle', .55, 4800], footy: TURF, gridiron: TURF,
+  coffee: [1250, 1180, .13, 'sine', .22, 3800], castle: STONE, code: [260, 170, .04, 'triangle', .5, 3600], snow: [300, 190, .07, 'triangle', .55, 4800],
   sea: [420, 900, .09, 'sine', .12, 1400], pixel: [330, 660, .07, 'square', .05, 4000], quilt: [260, 170, .07, 'triangle', .35, 1500], space: [620, 410, .1, 'triangle', .12, 5000], contemporary: [560, 280, .11, 'triangle', .12, 5000],
 };
-const tap = theme => { const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
+// Turf gives more under a tile than a table does: a deep thump, the knock of the tile, then the grass settling
+const turf = () => { tone(260, 0, .24, { type: 'triangle', gain: .8, to: 88 }); tone(640, 0, .07, { type: 'triangle', gain: .27, to: 250 }); brush(0, .03, 1500, 800, 1.2); brush(.03, .17, 2700, 1000, .34); };
+const tap = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
 // The other player rang the hurry-up clock: a real egg timer speeds up, a bell rings, and somebody loses patience
 const HURRY = ['hurry-up', 'hurry-day', 'hurry-tick'];
