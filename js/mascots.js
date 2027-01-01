@@ -1,7 +1,7 @@
 // Each theme's little figure comes to life for a second or two: on a tap, on a cleared column, on a win.
 // Nothing here runs while it's still, and every piece tidies itself away, so a resting table costs nothing. The one exception
 // is the scarf on Pixcellent's cats, which flutters in css/styles.css: a small flip-book, redrawn about six times a second.
-import { FIGURES } from './themes.js';
+import { FIGURES, motif } from './themes.js';
 import { ACTS, film, hops, faceOf } from './pixelart.js';
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -23,6 +23,9 @@ const BALL = svg('<path fill="#9a4f26" stroke="#54270f" stroke-width="1.6" d="M2
 const BUTTON = c => svg(`<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><g fill="#000" opacity=".45"><circle cx="16" cy="16" r="2.4"/><circle cx="24" cy="16" r="2.4"/><circle cx="16" cy="24" r="2.4"/><circle cx="24" cy="24" r="2.4"/></g>`);
 const SAY = (text, c, ink) => `<b style="background:${c};color:${ink}">${text}</b>`;
 
+// The five little pictures from a theme's own cards
+const CARDS = id => ['neg', 'zero', 'low', 'mid', 'high'].map(g => motif(id, g).replace('class="mot" ', ''));
+
 /* ---------- Moves ---------- */
 const SOFT = 'cubic-bezier(.3,0,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
 // [part, where it turns from, frames, milliseconds, extras]
@@ -40,10 +43,11 @@ export const MOVES = {
     tap: [['spark', '50% 50%', ['none', 'scale(1.7) rotate(40deg)', 'scale(.8)', 'scale(1.5) rotate(-30deg)', 'none'], 700], ['all', '50% 100%', ['none', 'rotate(-5deg)', 'rotate(5deg)', 'rotate(-5deg) scale(1.06)', 'rotate(5deg) scale(1.1)', 'none'], 700]],
     cheer: [['all', '50% 70%', ['none', 'scale(1.14)', 'scale(1.32)', 'scale(0)', 'scale(0)', 'scale(1.12)', 'none'], 1300], ['spark', '50% 50%', ['none', 'scale(2.2) rotate(90deg)', 'none'], 420]],
     out: [STAR('#ffe14d'), BIT('#35e0e6'), BIT('#ff5c8a'), PUFF('#ff9a3c')], wait: 480, rain: [BIT('#ffe14d'), BIT('#35e0e6'), BIT('#ff5c8a'), BIT('#9d7bff')] },
-  contemporary: { say: ['Flickers off and back on, neck dips', 'Bobs slowly to the beat'],
-    tap: [['all', '50% 100%', null, 620, { fade: [1, .35, 1, .5, 1, 1] }], ['neck', '20% 100%', ['none', 'rotate(14deg)', 'none'], 620]],
+  contemporary: { say: ['Flickers, then stretches out its bent leg and tucks it back', 'Bobs to the beat as the pictures from its cards fly out'],
+    tap: [['all', '50% 100%', null, 620, { fade: [1, .35, 1, .5, 1, 1] }], ['neck', '20% 100%', ['none', 'rotate(-9deg)', 'rotate(-7deg)', 'rotate(-9deg)', 'none'], 1500],
+      ['leg', '53.4% 59.2%', ['none', 'rotate(-34deg)', 'rotate(-28deg)', 'rotate(-34deg)', 'none'], 1500], ['shin', '100% 0%', ['none', 'rotate(-108deg)', 'rotate(-98deg)', 'rotate(-108deg)', 'none'], 1500]],
     cheer: [['neck', '20% 100%', ['none', 'rotate(12deg)', 'none', 'rotate(-8deg)', 'none'], 800, { times: 2 }], hop(8, 800, 2)],
-    up: [STAR('#ff63b4'), STAR('#5fd9f2')], rain: [DOT('#ff63b4'), DOT('#5fd9f2'), DOT('#ffd56e')] },
+    up: [STAR('#ff63b4'), STAR('#5fd9f2')], out: CARDS('contemporary'), burst: 10, spin: 24, rain: [DOT('#ff63b4'), DOT('#5fd9f2'), DOT('#ffd56e')] },
   mobile: { say: ['The joey pops up for a look, then ducks back in', 'Bounces along, joey and all, under falling stars'],
     tap: [['joey', '50% 100%', ['none', 'translateY(-15px) rotate(-5deg)', 'translateY(-13px) rotate(5deg)', 'translateY(-15px)', 'none'], 1300], ['tail', '0% 60%', ['none', 'rotate(-9deg)', 'none'], 430, { times: 3 }]],
     cheer: [hop(20, 620, 3), ['joey', '50% 100%', ['none', 'translateY(-15px)', 'none'], 620, { times: 3 }]],
@@ -150,11 +154,11 @@ function bits(box, looks, n, path) {
     e.animate(frames, { duration: ms, delay: wait, easing: 'cubic-bezier(.15,.6,.5,1)', fill: 'both' }).finished.then(() => e.remove(), () => e.remove());
   });
 }
-const turn = () => rnd(-160, 160).toFixed(0) + 'deg';
+const turn = (most = 160) => rnd(-most, most).toFixed(0) + 'deg';
 const upward = (n, w = 0) => i => ({ size: '19%', left: 50 + (i - (n - 1) / 2) * 17, top: 34, ms: 1300, wait: w + i * 130,
   frames: [{ transform: 'translate(-50%,40%) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .9 }, { transform: `translate(${rnd(-110, 10).toFixed(0)}%,-330%) rotate(${rnd(-16, 16).toFixed(0)}deg) scale(1)`, opacity: 0 }] });
-const outward = (n, w = 0) => i => { const a = -Math.PI * (.06 + .88 * i / (n - 1)), r = rnd(300, 430); return { size: '19%', left: 50, top: 56, ms: 1100, wait: w,
-  frames: [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .9 }, { transform: `translate(${(Math.cos(a) * r - 50).toFixed(0)}%,${(Math.sin(a) * r - 30).toFixed(0)}%) rotate(${turn()}) scale(1)`, opacity: 0 }] }; };
+const outward = (n, w = 0, spin) => i => { const a = -Math.PI * (.06 + .88 * i / (n - 1)), r = rnd(300, 430); return { size: '19%', left: 50, top: 56, ms: 1100, wait: w,
+  frames: [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .9 }, { transform: `translate(${(Math.cos(a) * r - 50).toFixed(0)}%,${(Math.sin(a) * r - 30).toFixed(0)}%) rotate(${turn(spin)}) scale(1)`, opacity: 0 }] }; };
 const falling = (rise, h) => i => { const y0 = rise ? h + 20 : -30, y1 = rise ? -40 : h + 30; return { size: `${rnd(13, 22).toFixed(0)}px`, left: (i * 37 + 6) % 97, top: 0, ms: rnd(1900, 2900), wait: rnd(0, 900),
   frames: [{ transform: `translateY(${y0}px)` }, { transform: `translate(${rnd(-40, 40).toFixed(0)}px,${y1}px) rotate(${rise ? '0deg' : turn()})` }] }; };
 
@@ -175,6 +179,6 @@ export function play(box, id, what, sky) {
   if (what === 'tap' && m.swap) { duo.goggles = duo.goggles === 'up' ? 'down' : 'up'; dressDuo(box.querySelector('.mascot')); }
   if (what === 'tap') { m.tap.forEach(x => move(box, x)); if (m.up) bits(box, m.up, m.few || 3, upward(m.few || 3)); return; }
   if (what === 'clear' && m.swap) swap(box); else m.cheer.forEach(x => move(box, what === 'win' ? [x[0], x[1], x[2], x[3], { ...x[4], times: (x[4]?.times || 1) * 2 }] : x));
-  bits(box, m.out || m.up, 8, m.out ? outward(8, w) : upward(8));
+  bits(box, m.out || m.up, m.burst || 8, m.out ? outward(m.burst || 8, w, m.spin) : upward(8));
   if (what === 'win' && sky) { sky.querySelectorAll('.bit').forEach(e => e.remove()); bits(sky, m.rain, sky.clientWidth > 700 ? 44 : 26, falling(m.rise, sky.clientHeight)); }
 }
