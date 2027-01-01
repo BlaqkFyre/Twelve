@@ -112,9 +112,24 @@ const dressDuo = f => { f.dataset.cat = duo.cat; f.dataset.goggles = duo.goggles
 // One springs up and off to the right while the other drops in from the left, lands with a squash and settles
 const AWAY = ['none', 'translateY(20px) scale(1.08,.86)', 'translate(30px,-120px) rotate(14deg)', 'translate(96px,-170px) rotate(50deg)', 'translate(150px,-130px) rotate(95deg)'];
 const HERE = ['translate(-150px,-130px) rotate(-60deg)', 'translate(-80px,-175px) rotate(-26deg)', 'translate(-26px,-110px) rotate(-8deg)', 'translateY(26px) scale(1.1,.84)', 'translateY(-26px) scale(.97,1.04)', 'translateY(8px) scale(1.03,.95)', 'none'];
+// What their arms and boots do meanwhile: [pose, when it starts, 0 to 1]. Poses are drawn in js/pixelart.js.
+// Boops punches the sky with one fist at a time; Sunshine flaps both arms all the way up and down.
+export const ACTS = {
+  boops: { tap: [['wind', .19], ['punch', .39], ['fall', .62], ['wind', .78]], away: [['wind', 0], ['punch', .25], ['fall', .6]], here: [['fall', 0], ['wind', .46], ['punch', .58], ['wind', .8]],
+    hops: [[['wind', .2], ['punch', .48]], [['wind', .2], ['other', .48]]], ohno: [['wind', .1]] },
+  sunshine: { tap: [['wind', .19], ['high', .39], ['wide', .49], ['low', .58], ['wide', .68], ['wind', .78]], away: [['wind', 0], ['high', .25], ['low', .42], ['high', .58], ['low', .74]], here: [['high', 0], ['low', .12], ['high', .24], ['low', .36], ['wind', .46], ['high', .58], ['wide', .7], ['wind', .8]],
+    hops: [[['wind', .2], ['high', .45], ['low', .72]], [['wind', .2], ['wide', .45], ['high', .72]]], ohno: [['wind', .1]] },
+};
+const hops = (cat, n) => range(n).flatMap(i => ACTS[cat].hops[i % 2].map(([pose, at]) => [pose, (i + at) / n]));
+function act(box, cat, steps, ms, delay = 0) {
+  const all = [...(steps[0][1] ? [['rest', 0]] : []), ...steps, ['rest', 1]];
+  box.querySelectorAll(`.${cat} .pose`).forEach(el => {
+    if (all.some(([pose]) => pose === el.dataset.pose)) el.animate(all.map(([pose, offset]) => ({ offset, opacity: pose === el.dataset.pose ? 1 : 0, easing: 'step-end' })), { duration: ms, delay, fill: 'backwards' });
+  });
+}
 function swap(box) {
   const f = box.querySelector('.mascot'), from = f.querySelector('.' + duo.cat); duo.cat = duo.cat === 'boops' ? 'sunshine' : 'boops'; const to = f.querySelector('.' + duo.cat);
-  dressDuo(f); f.classList.add('both');
+  dressDuo(f); f.classList.add('both'); act(box, duo.cat === 'boops' ? 'sunshine' : 'boops', ACTS[duo.cat === 'boops' ? 'sunshine' : 'boops'].away, 800); act(box, duo.cat, ACTS[duo.cat].here, 1150, 330);
   for (const c of [from, to]) Object.assign(c.style, { transformBox: 'fill-box', transformOrigin: '50% 100%' });
   from.animate(AWAY.map((transform, i) => ({ transform, opacity: i < 3 ? 1 : i < 4 ? .9 : 0 })), { duration: 800, easing: 'linear', fill: 'forwards' });
   to.animate(HERE.map((transform, i) => ({ transform, opacity: i ? 1 : 0 })), { duration: 1150, delay: 330, easing: 'linear', fill: 'backwards' }).finished.then(() => { f.classList.remove('both'); from.getAnimations().forEach(a => a.cancel()); }, () => {});
@@ -158,6 +173,9 @@ export function rest(box) {
 export function play(box, id, what, sky) {
   const m = MOVES[id], w = m.wait || 0;
   rest(box);
+  if (m.swap && what === 'ohno') act(box, duo.cat, ACTS[duo.cat].ohno, 1300);
+  if (m.swap && what === 'tap') act(box, duo.cat, ACTS[duo.cat].tap, 900);
+  if (m.swap && what === 'win') act(box, duo.cat, hops(duo.cat, 6), 2880);
   if (what === 'ohno') return move(box, ['all', '50% 100%', ['none', 'scale(1.08,.8)', 'scale(1.08,.8) rotate(-4deg)', 'scale(1.08,.8) rotate(4deg)', 'scale(1.08,.8)', 'none'], 1300]);
   if (what === 'tap' && m.swap) { duo.goggles = duo.goggles === 'up' ? 'down' : 'up'; dressDuo(box.querySelector('.mascot')); }
   if (what === 'tap') { m.tap.forEach(x => move(box, x)); if (m.up) bits(box, m.up, m.few || 3, upward(m.few || 3)); return; }

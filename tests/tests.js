@@ -3,7 +3,8 @@ import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, 
 import { recordFrom, saveMatch, loadHistory, removeMatch, importHistory, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
-import { MOVES, mascot } from '../js/mascots.js';
+import { MOVES, ACTS, mascot } from '../js/mascots.js';
+import { POSES } from '../js/pixelart.js';
 import { TURN, CLEAR, OHNO, LEVELS } from '../js/sound.js';
 
 const tests = [];
@@ -327,6 +328,10 @@ test('Pixcellent’s two cats each have a fluttering scarf and goggles that go u
     same(wind.length, 12); same(new Set(wind.map(i => i.match(/href="([^"]+)"/)[1])).size, 12); same(wind.filter(i => i.includes('opacity="1"')).length, 1);
     for (const at of ['up', 'down']) ok(own.includes(`class="${at}"`), `${name} has no goggles ${at}`);
   }
+  // Their arms: every pose asked for is drawn, in time order, and the two cats never move alike
+  for (const [cat, acts] of Object.entries(ACTS)) for (const steps of [acts.tap, acts.away, acts.here, acts.ohno, ...acts.hops]) { ok(steps.every(([pose, at], i) => POSES[cat][pose] && at < 1 && at >= (i ? steps[i - 1][1] : 0)), `${cat} ${show(steps)}`); }
+  for (const what of ['tap', 'away', 'here']) { ok(ACTS.boops[what].length > 2); ok(show(ACTS.boops[what]) !== show(ACTS.sunshine[what]), what); }
+  same((mascot('pixel').match(/class="pose"[^>]*opacity="1"/g) || []).length, 2, 'only the resting pose shows');
   ok(MOVES.pixel.swap); ok(/data-cat="boops" data-goggles="up"/.test(mascot('pixel'))); ok(!/data-cat/.test(mascot('code')));
 });
 test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {

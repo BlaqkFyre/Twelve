@@ -167,12 +167,30 @@ export const back = () => {
 };
 // A whole cat, standing, without goggles or the loose end of the scarf: 60 by 62
 const MID = 32;
-const cat = (P, sunny) => {
+// How each cat holds itself: [elbow, hand] for the left and right arm, and how far each boot is from where it stands.
+// Boops is the hero: winds up, punches the sky, lands like one. Sunshine is all flap: hugs in tight, then throws both arms about.
+const STAND = [[-11, 45], [-12, 48]], stands = [STAND, STAND.map(([x, y]) => [-x, y])];
+export const POSES = {
+  boops: { rest: { arms: stands },
+    wind: { arms: [[[-13, 43], [-17, 47]], [[12, 46], [8, 49]]], boots: [[-1, 0], [1, 0]] },
+    punch: { arms: [[[-13, 45], [-10, 49]], [[16, 38], [21, 27]]], boots: [[0, 1], [1, -4]] },
+    other: { arms: [[[-16, 38], [-21, 27]], [[13, 45], [10, 49]]], boots: [[-1, -4], [0, 1]] },
+    fall: { arms: [[[-14, 40], [-20, 37]], [[13, 45], [18, 49]]], boots: [[-1, -2], [2, 0]] } },
+  sunshine: { rest: { arms: stands },
+    wind: { arms: [[[-10, 46], [-4, 46]], [[10, 46], [4, 46]]], boots: [[1, 0], [-1, 0]] },
+    high: { arms: [[[-16, 37], [-21, 29]], [[16, 37], [21, 29]]], boots: [[-3, -2], [3, -2]] },
+    wide: { arms: [[[-15, 41], [-21, 41]], [[15, 41], [21, 41]]], boots: [[-2, 0], [2, 0]] },
+    low: { arms: [[[-14, 45], [-18, 50]], [[14, 45], [18, 50]]], boots: [[-3, -1], [3, -1]] } },
+};
+const cat = (P, sunny, { arms, boots = [[0, 0], [0, 0]] }) => {
   const c = canvas(60, 62), X = MID, F = P.fur, sides = [-1, 1];
   part(c, P.line, p => { p.blobs([[46, 50, 3], [49, 48, 3], [51, 44.5, 3], [51.5, 40.5, 3]], F); p.blobs([[51, 37, 3]], P.light); });
   part(c, P.line, p => { p.blobs([[X, 43, 8.2], [X, 47, 8.6]], F); p.blobs([[X, 47.5, 5.8]], P.light, { dither: .5 }); });
-  for (const s of sides) part(c, P.line, p => { const x = X + Math.round(s * 5) - 3; p.blobs([[X + s * 5.4, 57, 4.6], [X + s * 6.4, 57.6, 4.4]], P.boot, { squash: .78 }); p.rect(x, 52, 7, 2, P.cuff[0]); p.rect(x, 53, 7, 1, P.cuff[1]); });
-  for (const s of sides) part(c, P.line, p => { p.blobs([[X + s * 9, 42, 3], [X + s * 11, 45, 2.8]], F); p.blobs([[X + s * 12, 48, 3.3]], ['#c4ccec', '#eef2ff', '#ffffff']); });
+  for (const s of sides) part(c, P.line, p => { const [bx, by] = boots[s < 0 ? 0 : 1], x = X + Math.round(s * 5) - 3 + bx; p.blobs([[X + s * 5.4 + bx, 57 + by, 4.6], [X + s * 6.4 + bx, 57.6 + by, 4.4]], P.boot, { squash: .78 }); p.rect(x, 52 + by, 7, 2, P.cuff[0]); p.rect(x, 53 + by, 7, 1, P.cuff[1]); });
+  for (const s of sides) part(c, P.line, p => {
+    const [[ex, ey], [hx, hy]] = arms[s < 0 ? 0 : 1], far = arms !== stands, mid = (a, b) => (a + b) / 2;
+    p.blobs(far ? [[X + s * 9, 42, 3], [X + mid(s * 9, ex), mid(42, ey), 2.8], [X + ex, ey, 2.7], [X + mid(ex, hx), mid(ey, hy), 2.6]] : [[X + s * 9, 42, 3], [X + ex, ey, 2.8]], F); p.blobs([[X + hx, hy, far ? 3.5 : 3.3]], ['#c4ccec', '#eef2ff', '#ffffff']);
+  });
   part(c, P.line, p => {
     for (const s of sides) if (sunny) { p.poly([[X + s * 17.5, 4], [X + s * 15, 18], [X + s * 4, 9.5]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 15.4, 7.4], [X + s * 13.6, 14.6], [X + s * 8.4, 10.8]], P.ear); p.poly([[X + s * 17.5, 4], [X + s * 16.6, 8.4], [X + s * 13.6, 6]], P.pebble[1]); } // wider ears with dipped tips
       else { p.poly([[X + s * 16, 2], [X + s * 15.5, 17], [X + s * 4, 9]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 14, 6], [X + s * 13.5, 14], [X + s * 8, 10.5]], P.ear); }
@@ -187,7 +205,7 @@ const cat = (P, sunny) => {
   part(c, P.line, p => p.blobs([[23.5, 39, 3.3]], P.stripe || P.scarf, { dither: .4 }));
   return c;
 };
-export const boops = () => cat(BOOPS), sunshine = () => cat(SUNSHINE, true);
+export const boops = (pose = 'rest') => cat(BOOPS, false, POSES.boops[pose]), sunshine = (pose = 'rest') => cat(SUNSHINE, true, POSES.sunshine[pose]);
 // Goggles, resting on the brow or pulled down over the eyes: 60 by 20, and 12 pixels lower when they're down
 export const goggles = (sunny, down) => {
   const c = canvas(60, 20), P = sunny ? SUNSHINE : BOOPS, wide = down ? 16.4 : 14.6;
