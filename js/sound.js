@@ -26,7 +26,7 @@ function brush(at, length, from, to, gain) {
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(gain, t + length * .35); g.gain.exponentialRampToValueAtTime(.0001, t + length);
   src.connect(f).connect(g).connect(speaker()); src.start(t);
 }
-const card = () => { brush(0, .15, 1400, 4200, .34); brush(.13, .035, 3200, 1800, .5); };
+const card = () => { brush(0, .29, 1100, 4400, .36); brush(.25, .035, 3200, 1800, .5); tone(300, .255, .05, { type: 'triangle', gain: .2, to: 190 }); };
 // Festive touches: a soft sleigh-bell shake, and one clean bell note.
 const shake = (at, gain = .05) => brush(at, .06, 7000, 8500, gain);
 const bell = (f, at, gain = .11) => { tone(f, at, .5, { gain }); tone(f * 2, at, .22, { gain: gain * .22 }); };
@@ -519,20 +519,20 @@ const TABLE = {
 const turf = () => { tone(260, 0, .24, { type: 'triangle', gain: .8, to: 88 }); tone(640, 0, .07, { type: 'triangle', gain: .27, to: 250 }); brush(0, .03, 1500, 800, 1.2); brush(.03, .17, 2700, 1000, .34); };
 const tap = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
-// The other player rang the hurry-up clock: a real egg timer speeds up, a bell rings, and somebody loses patience
-const HURRY = ['hurry-up', 'hurry-day', 'hurry-tick'];
+// The other player rang the hurry-up clock: a clock races, a whistle blows or an alarm rings, and somebody loses patience
+const HURRY = ['hurry-up', 'hurry-go', 'hurry-tick'];
 let lastHurry = null;
 function hurryUp() {
   const choices = HURRY.filter(n => n !== lastHurry);
   lastHurry = choices[randomInt(choices.length)];
-  if (clip(lastHurry, 0, .5)) return;
+  if (clip(lastHurry, 0, .8)) return;
   [0, .2, .37, .51, .63, .73, .82, .9].forEach(at => { brush(at, .02, 5200, 3600, .5); tone(1900, at, .03, { gain: .1 }); }); [1, 1.2].forEach(at => { bell(1760, at, .16); bell(2217, at + .06, .12); });
 }
 
 let quietUntil = 0; // when the clearing sound ends: the tunes below wait for it
 const WAITS = ['turn', 'round', 'win'];
 const SOUNDS = {
-  flip: () => { brush(0, .05, 1800, 4600, .45); tone(620, .045, .07, { type: 'triangle', gain: .34, to: 880 }); brush(.05, .02, 3400, 2200, .35); },
+  flip: () => { brush(0, .05, 1800, 4600, .78); tone(620, .045, .08, { type: 'triangle', gain: .56, to: 880 }); brush(.05, .02, 3400, 2200, .62); },
   draw: theme => { card(); if (FESTIVE.includes(theme)) chime(); },
   place: tap,
   column: theme => { quietUntil = performance.now() + 2700; loud(theme, 0, CLEAR[theme] || cheers); },
