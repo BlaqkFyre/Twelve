@@ -1,6 +1,6 @@
 // Each theme's little figure comes to life for a second or two: on a tap, on a cleared column, on a win.
 // Nothing here runs while it's still, and every piece tidies itself away, so a resting table costs nothing. The one exception
-// is Pixcellent's scarf, which flutters in css/styles.css: a small flip-book, redrawn about six times a second.
+// is the scarf on Pixcellent's cats, which flutters in css/styles.css: a small flip-book, redrawn about six times a second.
 import { FIGURES } from './themes.js';
 
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -78,9 +78,10 @@ export const MOVES = {
   code: { say: ['Squeaks: a quick squash and a quack', 'Waddles and bounces as the tests go green'],
     tap: [squash()], cheer: [hop(30, 540, 2), sway(6, 540, 2)],
     up: [SAY('quack', '#fff', '#1a2a22')], few: 1, out: [SAY('✓', '#1f9d55', '#fff'), BIT('#46e58b'), BIT('#ff7ad9')], rain: [BIT('#46e58b'), BIT('#6cb6ff'), BIT('#ff7ad9'), BIT('#ffb454')] },
-  pixel: { say: ['Boing! One bounce on the spring', 'Three bounces, each higher, with sparkles'],
-    tap: [['coil', '50% 100%', ['none', 'scale(1,.62)', 'scale(1,1.2)', 'none'], 560, { ease: 'steps(3)' }], ['all', '50% 100%', ['none', 'translateY(26px)', 'translateY(-46px)', 'translateY(-34px)', 'none'], 700, { ease: 'steps(4)' }]],
-    cheer: [['coil', '50% 100%', ['none', 'scale(1,.6)', 'scale(1,1.24)', 'none'], 480, { times: 3, ease: 'steps(3)' }], ['all', '50% 50%', ['none', 'translateY(28px)', 'translateY(-64px)', 'none'], 480, { times: 3, ease: 'steps(4)' }]],
+  pixel: { say: ['Boing! One bounce, and the goggles drop down. The next tap pops them back up', 'One cat springs away and the other lands in its place'],
+    tap: [['coil', '50% 100%', ['none', 'scale(1,.62)', 'scale(1,1.2)', 'none'], 560, { ease: 'steps(3)' }], ['all', '50% 100%', ['none', 'translateY(26px)', 'translateY(-46px)', 'translateY(-34px)', 'none'], 700, { ease: 'steps(4)' }],
+      ['down', '50% 50%', ['translateY(-21px)', 'translateY(-21px)', 'translateY(-23px)', 'none', 'translateY(4px)', 'none'], 800], ['up', '50% 50%', ['translateY(21px)', 'translateY(21px)', 'translateY(21px)', 'translateY(-7px)', 'none'], 800]],
+    swap: true, cheer: [['coil', '50% 100%', ['none', 'scale(1,.6)', 'scale(1,1.24)', 'none'], 480, { times: 3, ease: 'steps(3)' }], ['all', '50% 50%', ['none', 'translateY(28px)', 'translateY(-64px)', 'none'], 480, { times: 3, ease: 'steps(4)' }]],
     out: [PIXEL('#ffd23f'), PIXEL('#7cf0cf'), PIXEL('#ff7fb0')], rain: [PIXEL('#ffd23f'), PIXEL('#7cf0cf'), PIXEL('#ff7fb0'), PIXEL('#fff')] },
   coffee: { say: ['Cup rocks and a heart of steam rises', 'Clinks from side to side in a cloud of hearts'],
     tap: [['all', '50% 100%', ['none', 'rotate(-6deg)', 'rotate(5deg)', 'rotate(-2deg)', 'none'], 700], ['steam', '50% 100%', ['none', 'translateY(-16px) scale(1.1,1.2)', 'none'], 900]],
@@ -104,9 +105,25 @@ export const MOVES = {
     out: [STAR('#ffd23f'), DOT('#e23b45'), DOT('#3fbf6a')], rain: [DOT('#fff'), STAR('#ffd23f'), DOT('#e23b45'), DOT('#3fbf6a')] },
 };
 
+/* ---------- Two cats, one spring ---------- */
+// Who is on Pixcellent's spring, and where the goggles are. Kept while the game is open, so a new screen doesn't change it.
+export const duo = { cat: 'boops', goggles: 'up' };
+const dressDuo = f => { f.dataset.cat = duo.cat; f.dataset.goggles = duo.goggles; };
+// One springs up and off to the right while the other drops in from the left, lands with a squash and settles
+const AWAY = ['none', 'translateY(20px) scale(1.08,.86)', 'translate(30px,-120px) rotate(14deg)', 'translate(96px,-170px) rotate(50deg)', 'translate(150px,-130px) rotate(95deg)'];
+const HERE = ['translate(-150px,-130px) rotate(-60deg)', 'translate(-80px,-175px) rotate(-26deg)', 'translate(-26px,-110px) rotate(-8deg)', 'translateY(26px) scale(1.1,.84)', 'translateY(-26px) scale(.97,1.04)', 'translateY(8px) scale(1.03,.95)', 'none'];
+function swap(box) {
+  const f = box.querySelector('.mascot'), from = f.querySelector('.' + duo.cat); duo.cat = duo.cat === 'boops' ? 'sunshine' : 'boops'; const to = f.querySelector('.' + duo.cat);
+  dressDuo(f); f.classList.add('both');
+  for (const c of [from, to]) Object.assign(c.style, { transformBox: 'fill-box', transformOrigin: '50% 100%' });
+  from.animate(AWAY.map((transform, i) => ({ transform, opacity: i < 3 ? 1 : i < 4 ? .9 : 0 })), { duration: 800, easing: 'linear', fill: 'forwards' });
+  to.animate(HERE.map((transform, i) => ({ transform, opacity: i ? 1 : 0 })), { duration: 1150, delay: 330, easing: 'linear', fill: 'backwards' }).finished.then(() => { f.classList.remove('both'); from.getAnimations().forEach(a => a.cancel()); }, () => {});
+  move(box, ['coil', '50% 100%', ['none', 'scale(1,.6)', 'scale(1,1.24)', 'none', 'none', 'scale(1,.58)', 'scale(1,1.2)', 'scale(1,.9)', 'none'], 1480, { ease: 'linear' }]);
+}
+
 /* ---------- Playing them ---------- */
 // The figure as real shapes rather than a flat picture, so its parts can move
-export const mascot = id => `<svg class="mascot" viewBox="700 660 200 240" aria-hidden="true">${FIGURES[id]}</svg>`;
+export const mascot = id => `<svg class="mascot"${id === 'pixel' ? ` data-cat="${duo.cat}" data-goggles="${duo.goggles}"` : ''} viewBox="700 660 200 240" aria-hidden="true">${FIGURES[id]}</svg>`;
 
 function move(box, [part, from, frames, ms, { times = 1, ease = SOFT, step = 0, fade } = {}]) {
   return [...box.querySelectorAll('.' + part)].map((el, i) => {
@@ -131,9 +148,10 @@ const outward = (n, w = 0) => i => { const a = -Math.PI * (.06 + .88 * i / (n - 
 const falling = (rise, h) => i => { const y0 = rise ? h + 20 : -30, y1 = rise ? -40 : h + 30; return { size: `${rnd(13, 22).toFixed(0)}px`, left: (i * 37 + 6) % 97, top: 0, ms: rnd(1900, 2900), wait: rnd(0, 900),
   frames: [{ transform: `translateY(${y0}px)` }, { transform: `translate(${rnd(-40, 40).toFixed(0)}px,${y1}px) rotate(${rise ? '0deg' : turn()})` }] }; };
 
-// Stops everything at once (but not the wind in the cat's scarf), so a tile in hand or a new move never waits for a figure
+// Stops everything at once (but not the wind in a cat's scarf), so a tile in hand or a new move never waits for a figure
 export function rest(box) {
   box.querySelectorAll('.mascot *').forEach(e => e.getAnimations().forEach(a => a.animationName || a.cancel()));
+  box.querySelector('.both')?.classList.remove('both');
   box.querySelectorAll('.bit').forEach(e => e.remove());
 }
 // what: 'tap', 'clear', 'win' or 'ohno'. sky is the box the winning shower falls through.
@@ -141,8 +159,9 @@ export function play(box, id, what, sky) {
   const m = MOVES[id], w = m.wait || 0;
   rest(box);
   if (what === 'ohno') return move(box, ['all', '50% 100%', ['none', 'scale(1.08,.8)', 'scale(1.08,.8) rotate(-4deg)', 'scale(1.08,.8) rotate(4deg)', 'scale(1.08,.8)', 'none'], 1300]);
+  if (what === 'tap' && m.swap) { duo.goggles = duo.goggles === 'up' ? 'down' : 'up'; dressDuo(box.querySelector('.mascot')); }
   if (what === 'tap') { m.tap.forEach(x => move(box, x)); if (m.up) bits(box, m.up, m.few || 3, upward(m.few || 3)); return; }
-  m.cheer.forEach(x => move(box, what === 'win' ? [x[0], x[1], x[2], x[3], { ...x[4], times: (x[4]?.times || 1) * 2 }] : x));
+  if (what === 'clear' && m.swap) swap(box); else m.cheer.forEach(x => move(box, what === 'win' ? [x[0], x[1], x[2], x[3], { ...x[4], times: (x[4]?.times || 1) * 2 }] : x));
   bits(box, m.out || m.up, 8, m.out ? outward(8, w) : upward(8));
   if (what === 'win' && sky) { sky.querySelectorAll('.bit').forEach(e => e.remove()); bits(sky, m.rain, sky.clientWidth > 700 ? 44 : 26, falling(m.rise, sky.clientHeight)); }
 }

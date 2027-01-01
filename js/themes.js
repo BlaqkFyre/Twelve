@@ -513,7 +513,11 @@ const cafe = () => {
 const HAT = 'M-21-90H21V-85H-21ZM-14-114H14V-88H-14Z';
 const cup = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="33" rx="52" ry="10" fill="#cdb48f"/><ellipse cx="0" cy="30" rx="52" ry="10" fill="#fffaf0"/><ellipse cx="0" cy="29" rx="32" ry="5" fill="#dccbb0"/><path d="M34-12Q58-16 55 3 50 18 27 17" fill="none" stroke="#fffaf0" stroke-width="7"/><path fill="#fffaf0" d="M-38-20H38Q38 28 12 30H-12Q-38 28-38-20Z"/><path fill="#dccbb0" d="M18-20H38Q38 28 12 30H4Q22 18 18-20Z"/><ellipse cx="0" cy="-20" rx="38" ry="12.5" fill="#fffdf7"/><ellipse cx="0" cy="-19" rx="33" ry="9.5" fill="#9c5d30"/><path fill="#fff1d8" d="M0-12Q-25-17-20-22-13-27 0-22.5 13-27 20-22 25-17 0-12Z"/><path fill="#9c5d30" d="M0-15Q-13-18-10-20.5-6-22 0-19.5 6-22 10-20.5 13-18 0-15Z"/></g>`;
 const neon = (d, c) => [[11, .11], [6.5, .22], [3.4, 1]].map(([w, o]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('') + `<path d="${d}" stroke="#fff" stroke-width="1" opacity=".75"/>`;
-const springCat = once(() => `<ellipse cx="800" cy="864" rx="50" ry="8" fill="#000" opacity=".3"/><g class="coil">${image(paint.spring(), 761, 803, 78, 63)}</g><g class="all">${image(paint.cat(), 744, 704, 98.5, 102.6)}<g class="wind">${Array.from({ length: paint.WIND }, (_, i) => image(paint.scarf(i), 733.8, 739, 53.3, 61.5).replace('<image ', `<image opacity="${i ? 0 : 1}" `).replace('style="', `style="animation-delay:${((i / paint.WIND - 1) * 2.1).toFixed(3)}s;`)).join('')}</g></g>`);
+// Pixcellent has two: Boops the hero and Sunshine the sidekick. Both are here, and mascots.js says which one is on the spring.
+const padded = (img, more) => img.replace('<image ', `<image ${more} `);
+const standing = (art, x, y, w, h, k = .85) => image(art, 800 + (x - 800) * k, 805 + (y - 805) * k, w * k, h * k); // small enough to keep their ears clear of the tiles
+const springCat = (name, sunny) => `<g class="cat ${name}"><g class="wind">${Array.from({ length: paint.WIND }, (_, i) => padded(standing(paint.scarf(sunny, i), 731, 728.2, 53.3, 61.5), `opacity="${i ? 0 : 1}"`).replace('style="', `style="animation-delay:${((i / paint.WIND - 1) * 2.1).toFixed(3)}s;`)).join('')}</g>${standing(paint[name](), 731, 679, 123, 127)}${padded(standing(paint.goggles(sunny, false), 731, 683.1, 123, 41), 'class="up"')}${padded(standing(paint.goggles(sunny, true), 731, 707.7, 123, 41), 'class="down"')}</g>`;
+const cats = once(() => `<ellipse cx="800" cy="864" rx="50" ry="8" fill="#000" opacity=".3"/><g class="coil">${image(paint.spring(), 761, 803, 78, 63)}</g><g class="all">${springCat('sunshine', true)}${springCat('boops', false)}</g>`);
 export const FIGURES = {
   space: figure(ASTRONAUT, 30, .25),
   sea: figure(CLAM, 48, .22),
@@ -523,7 +527,7 @@ export const FIGURES = {
     <g class="all"><g transform="translate(753 730) scale(.92)">${KOOKABURRA}</g></g>`,
   quilt: figure(`<g transform="translate(-50 -89) scale(2.5)">${PINCUSHION}</g>`, 44),
   code: figure(`<g transform="translate(52 -95) scale(-2.6 2.6)">${DUCK}</g>`, 44, .4),
-  get pixel() { return springCat(); },
+  get pixel() { return cats(); },
   coffee: `<g class="steam" stroke="#fff" fill="none" stroke-width="7" stroke-linecap="round" opacity=".32"><path d="M786 736Q774 720 786 706T784 678"/><path d="M812 736Q800 718 812 702T810 670"/></g><ellipse cx="800" cy="857" rx="56" ry="8" fill="#000" opacity=".3"/><g class="all">${cup(797, 814, 1.02)}</g>`,
   // A gramophone
   refined: figure(`<g transform="translate(-1 0) scale(.94)"><path d="M10-86Q46-88 42-56 40-42 24-36" fill="none" stroke="#a97a30" stroke-width="10" stroke-linecap="round"/><path d="M10-89Q43-90 40-58" fill="none" stroke="#f3d28c" stroke-width="3" stroke-linecap="round"/>

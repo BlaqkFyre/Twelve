@@ -70,7 +70,6 @@ export const image = (c, x, y, w, h) => `<image x="${x}" y="${y}" width="${w}" h
 
 const GOLD = ['#7a3a0c', '#b4620f', '#e8951c', '#ffc83a', '#ffe683', '#fffbe2'], GREEN = ['#0c4a4e', '#137055', '#25985a', '#4fc15a', '#92e066', '#d6f78e'];
 const RED = ['#6e0f35', '#a81a42', '#e0344f', '#ff6470', '#ffa0a0', '#ffe3dc'], BLUE = ['#143a8c', '#1d5fc4', '#2f8fee', '#62c1ff', '#aee6ff', '#f0fcff'];
-const PURPLE = ['#3a1878', '#5a2aaa', '#8044dc', '#a86cf6', '#d0a4ff', '#f4e4ff'], FUR = ['#8a3410', '#c4541a', '#f07c24', '#ff9d3c', '#ffc46a', '#ffe7ae'];
 const STONE = ['#4a3c78', '#6c5ca0', '#9584c4', '#bfb0e0', '#e2d8f6', '#fbf7ff'], EARTH = ['#4a1f2a', '#713330', '#9a4c36', '#c26e42', '#e29a5c', '#f6c98a'];
 const ROOF = ['#6a1440', '#a02450', '#d8405e', '#f66c74', '#ffa692'], TEAL = ['#064a52', '#0a7272', '#15a394', '#46d4b8', '#a0f4dc'], CLOUD = ['#8ca6e4', '#aec6f4', '#cfe1fd', '#eaf4ff', '#ffffff'];
 const WOOD = ['#3c1620', '#652a22', '#964622', '#c56c2c', '#eb9c46'], DARK = '#1c1440';
@@ -120,61 +119,89 @@ export const grumble = (k = 1) => {
   return c.outline('#14143c');
 };
 
-/* ---------- The cat, its card and its spring ---------- */
+/* ---------- The two cats, their card and their spring ---------- */
 
-const STRIPE = '#a8430f';
+const GLASS = ['#1a78b8', '#36b0e4', '#86dcfa', '#e4fbff'], INDIGO = ['#3a1f88', '#5a38b8', '#8660e0', '#b898ff'];
+const BOOPS = { fur: ['#9c3a10', '#d4581a', '#f58228', '#ffa843', '#ffcf7a'], light: ['#dca878', '#ffdcae', '#fff3dc', '#ffffff'], mark: '#a8400f', ear: '#ff94ac', eye: ['#4a2490', '#8048d8', '#c89cff'],
+  strap: INDIGO, glass: GLASS, scarf: ['#064a52', '#0a7a78', '#16b09c', '#4ce0c0', '#b0fae0'], boot: INDIGO, cuff: ['#ffffff', '#ffdcae'], line: '#2a1038' };
+const SUNSHINE = { fur: ['#b87008', '#eaa814', '#ffce2a', '#ffe052', '#ffef92'], light: ['#e8c078', '#fff0c8', '#fffbec', '#ffffff'], mark: '#a85c10', pebble: ['#a4560a', '#dc8a18'], ear: '#ff9c84', eye: ['#12389c', '#2c6cec', '#8cc4ff'],
+  strap: ['#122c8c', '#1f48c8', '#3c70f0'], glass: ['#c04808', '#ff8420', '#ffc060', '#fff2d0'], scarf: ['#101f74', '#1a3cb4', '#2c5cec', '#5c90ff', '#b0d0ff'], stripe: ['#d05408', '#ff8a24', '#ffb85c'], boot: ['#a83c04', '#e46410', '#ff8c2c', '#ffbc6c'], cuff: ['#3c70f0', '#1a3cb4'], line: '#2c1430' };
+// Sunshine's coat: soft pebbles, darker round the edge, scattered so none of them touch. Each is [x, y, size]
+const HEAD_PEBBLES = [[20.5, 16, 2.1], [26.5, 13.5, 2], [32.5, 11.5, 1.7], [38, 14, 2], [43.5, 16, 2.1], [32, 17, 1.8], [17.8, 22.5, 1.7], [46.6, 22.5, 1.7], [21, 32.3, 1.7], [43.4, 32.3, 1.7]];
+const BODY_PEBBLES = [[25.4, 45.5, 1.7], [38.8, 45.5, 1.7], [25.6, 50.4, 1.6], [39, 50.4, 1.6], [47.6, 49, 1.7], [51.4, 43.4, 1.8]];
+const speckle = (c, list, [edge, middle], fur) => list.forEach(([x, y, r]) => c.paint(x - 4, y - 4, x + 4, y + 4, [edge, middle], (i, j) => { const d = Math.hypot((i + .5 - x) / 1.2, j + .5 - y); return d < r && fur.includes(c.at(i, j)) ? (d > r - .9 ? .2 : .9) : undefined; }, 0));
+const oval = (c, x, y, rx, ry, ramp, dither = .6, top = .62) => c.paint(x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1, ramp, (i, j) => { const a = (i + .5 - x) / rx, b = (j + .5 - y) / ry; return a * a + b * b < 1 ? clamp(top - a * .3 - b * .42) : undefined; }, dither);
+// Each part gets its own outline, so arms, boots and scarf stand clear of each other
+const part = (c, line, draw) => { const p = canvas(c.w, c.h); draw(p); c.stamp(p.outline(line), 0, 0); };
+function eye(c, x, y, rx, ry, { eye: iris, line }, s) {
+  const in1 = x - s * .9, light = Math.max(2, Math.round(rx * .45));
+  oval(c, x, y, rx + 1, ry + 1, [line], 0); oval(c, x, y, rx, ry, ['#c8d8f4', '#ffffff', '#ffffff'], 0, .8); oval(c, in1, y + .4, rx * .76, ry * .84, iris, .5, .45); oval(c, in1, y + .2, rx * .42, ry * .6, [line], 0);
+  c.rect(Math.round(in1 - rx * .55), Math.round(y - ry * .62), light, light, '#ffffff'); c.dot(Math.round(in1 + rx * .3), Math.round(y + ry * .45), iris[2]);
+}
+function lens(c, x, y, rx, ry, { glass, line }) {
+  oval(c, x, y, rx + 1, ry + 1, [line], 0); oval(c, x, y, rx, ry, GOLD.slice(0, 5), .5); oval(c, x, y, rx - 1.5, ry - 1.5, glass, .6, .5);
+  for (let i = 0; i < ry; i++) c.dot(Math.round(x - rx * .35) + i - 1, Math.round(y + ry * .3) - i, '#ffffff');
+}
+const woolly = ({ scarf, stripe }, lit, along) => (stripe && ((along % 7) + 7) % 7 < 2.2 ? stripe[clamp(Math.floor(lit * 3), 0, 2)] : scarf[clamp(Math.floor(lit * 5), 0, 4)]);
+
 // The head seen close up, for the card back: 50 by 54, the shape of a card
 export const inCard = (x, y) => { // the same outline cuts out the card itself
   const a = Math.min(x, 49 - x), ear = y >= Math.max(0, 9 - a * 1.35) && a < 15 && y >= (a - 6) * .78; // ears, then the top of the head between them
   return a >= 0 && y < 54 && (y >= 6 || (ear && a < 15)) && !(y < 9 - a * 1.35) && !(y > 49 && Math.hypot(Math.max(0, 5 - a), y - 48.5) > 5.6);
 };
 export const back = () => {
-  const c = canvas(50, 54), mid = x => Math.min(x, 49 - x);
-  c.paint(0, 0, 50, 54, FUR.slice(1, 5), (x, y) => (inCard(x, y) ? clamp(.95 - Math.hypot(x - 16, y - 9) / 46) : undefined), .9);
+  const c = canvas(50, 54), P = BOOPS, mid = x => Math.min(x, 49 - x);
+  c.paint(0, 0, 50, 54, P.fur, (x, y) => (inCard(x, y) ? clamp(.86 - Math.hypot(x - 17, y - 14) / 50) : undefined), .8);
   for (let y = 0; y < 54; y++) for (let x = 0; x < 50; x++) if (inCard(x, y)) { const a = mid(x);
-    if (y > 2 && y < 11 && a > 4 + (y > 8 ? 1 : 0) && a < 4 + y * .72 && a < 10) c.dot(x, y, y < 6 ? '#ff9fb4' : '#e8688c');        // inside the ears
-    if ((y > 8 && y < 15 && a > 22) || (y > 8 && y < 13 && a > 17 && a < 20)) c.dot(x, y, STRIPE);                                 // stripes between them
-    if ((y > 34 && y < 37 && a < 8) || (y > 39 && y < 42 && a < 6)) c.dot(x, y, STRIPE); }
-  c.blobs([[18, 38, 8.5], [32, 38, 8.5], [25, 42, 8]], ['#c89a7c', '#f0cfa4', '#ffe9c8', '#fffaf0'], { dither: .7 });                // muzzle
-  // flying goggles: a strap, two rims, and glass with the sky in it
-  c.paint(0, 18, 50, 31, PURPLE.slice(0, 4), (x, y) => (inCard(x, y) && y > 19 && y < 30 ? .95 - (y - 19) / 13 : undefined), .5);
-  for (const cx of [14.5, 35.5]) {
-    const r = (x, y) => Math.max(Math.abs(x + .5 - cx) / 10, Math.abs(y + .5 - 25) / 9) ** 4 * .5 + (((x + .5 - cx) / 10) ** 2 + ((y + .5 - 25) / 9) ** 2) * .5;
-    c.paint(0, 12, 50, 40, GOLD.slice(0, 5), (x, y) => (r(x, y) < 1 ? clamp(.55 - (x - cx + y - 25) / 30) : undefined), .6);
-    c.paint(0, 12, 50, 40, ['#ffffff', '#e4f7ff', '#bfe6ff', '#8fc8f4'], (x, y) => (r(x, y) < .58 ? clamp(.78 - (y - 18) / 17) : undefined), .6);
-    c.paint(0, 0, 50, 54, [DARK], (x, y) => (Math.hypot(x + .5 - cx - (cx < 25 ? 1.5 : -1.5), (y + .5 - 25.5) * .78) < 3.3 ? 0 : undefined)); const e = Math.round(cx) + (cx < 25 ? 0 : -3); c.rect(e, 23, 2, 2, '#ffffff'); c.dot(e + 3, 27, '#7a6ad8');
-    for (let i = 0; i < 6; i++) { c.dot(Math.round(cx) - 7 + i, 24 - i, '#ffffff'); }
-  }
-  c.rect(23, 33, 4, 2, '#e8507a'); c.rect(23, 33, 3, 1, '#ff9fb4'); c.rect(24, 35, 2, 2, DARK); [[23, 37], [22, 38], [21, 38], [20, 37], [26, 37], [27, 38], [28, 38], [29, 37]].forEach(([x, y]) => c.dot(x, y, DARK)); [[16, 36], [13, 38], [16, 40], [33, 36], [36, 38], [33, 40]].forEach(([x, y]) => c.dot(x, y, '#c07a58'));
-  // the scarf, knotted to one side
-  c.paint(0, 43, 50, 54, TEAL, (x, y) => (inCard(x, y) && y > 43 + Math.round(Math.sin(x / 49 * Math.PI) * 2) ? clamp(.92 - (y - 44) / 12 - (Math.sin(x * .8 + y * .5) > .5 ? .22 : 0)) : undefined), .6);
-  c.blobs([[36, 48.5, 4]], TEAL.slice(1), { dither: .5 });
-  for (let y = 0; y < 54; y++) for (let x = 0; x < 50; x++) if (inCard(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([i, j]) => !inCard(x + i, y + j))) c.dot(x, y, '#2a1038');
+    if ((y > 34 && y < 37 && a < 6) || (y > 39 && y < 42 && a < 5)) c.dot(x, y, P.mark);           // whisker stripes
+    if (y > 2 && y < 11 && a > 4 + (y > 8 ? 1 : 0) && a < 4 + y * .72 && a < 10) c.dot(x, y, P.ear); } // inside the ears
+  c.blobs([[19, 38.5, 7], [31, 38.5, 7], [25, 41, 6.5]], P.light, { dither: .5 });
+  c.paint(0, 12, 50, 18, P.strap.slice(0, 3), (x, y) => (inCard(x, y) ? .9 - (y - 12) / 7 : undefined), .3); c.rect(0, 11, 50, 1, P.line); c.rect(0, 18, 50, 1, P.line);
+  for (const x of [15, 35]) lens(c, x, 14.5, 8.3, 6.6, P);
+  for (const s of [-1, 1]) { eye(c, 25 + s * 11, 29, 6, 6.6, P, s); c.rect(25 + Math.round(s * 19) - 2, 36, 4, 2, '#ff8c8c'); }
+  c.rect(23, 34, 4, 2, '#ff6c88'); c.rect(23, 34, 3, 1, '#ffb0bc'); c.rect(24, 36, 2, 1, P.line); [[23, 37], [22, 38], [21, 38], [20, 37], [26, 37], [27, 38], [28, 38], [29, 37]].forEach(([x, y]) => c.dot(x, y, P.line));
+  const top = x => 44 + Math.round(Math.sin(x / 49 * Math.PI) * 2);
+  c.paint(0, 43, 50, 54, P.scarf, (x, y) => (inCard(x, y) && y > top(x) ? clamp(.86 - (y - 45) / 11 - (Math.sin(x * .8 + y * .5) > .5 ? .18 : 0)) : undefined), .5); for (let x = 0; x < 50; x++) c.dot(x, top(x), P.line);
+  for (let y = 0; y < 54; y++) for (let x = 0; x < 50; x++) if (!inCard(x, y)) c.dot(x, y, null); else if ([[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([i, j]) => !inCard(x + i, y + j))) c.dot(x, y, P.line);
   return c;
 };
-// The whole cat, standing: 48 by 50
-export const cat = () => {
-  const c = canvas(48, 50), X = 27;
-  c.blobs([[43, 29, 2.6], [43.5, 33, 2.6], [42, 37, 2.6], [38, 39.5, 2.6], [35, 40, 2.4]], FUR.slice(1, 5)); c.blobs([[42.6, 26.6, 2.5]], ['#e8c8a0', '#fff6e4']);       // tail
-  c.blobs([[X, 36, 9], [X, 39, 8.6]], FUR.slice(1, 5)); c.blobs([[X - 1, 38, 5.6]], ['#dcae84', '#ffe0b4', '#fff6e4']);                                                 // body and tummy
-  for (const s of [-1, 1]) { c.blobs([[X + s * 5, 46.5, 4.4]], ['#5a2aaa', '#8044dc', '#a86cf6', '#d0a4ff'], { squash: .72 }); c.blobs([[X + s * 9.5, 35, 3.2], [X + s * 11, 37.6, 2.9]], FUR.slice(1, 5)); c.blobs([[X + s * 11.4, 39, 2.8]], ['#d8d0f0', '#ffffff']); }
-  for (const s of [-1, 1]) { c.poly([[X + s * 14, 2], [X + s * 14, 14], [X + s * 3, 8]], s < 0 ? '#ff9d3c' : '#f07c24'); c.poly([[X + s * 12.4, 5], [X + s * 12, 11], [X + s * 7, 8.6]], '#ff8fa8'); }
-  c.blobs([[X, 17, 13.6], [X - 4, 18, 11.5], [X + 4, 18, 11.5]], FUR.slice(1, 5), { squash: .86 }); [[X - 1, 6, 2, 4], [X - 5, 7, 1, 3], [X + 4, 7, 1, 3]].forEach(r => c.rect(...r, STRIPE));
-  c.blobs([[X - 3.4, 23, 4.4], [X + 3.4, 23, 4.4]], ['#e0b488', '#ffe9c8', '#fffaf0'], { dither: .5 });
-  for (let y = 13; y < 20; y++) for (let x = 0; x < 48; x++) if (c.at(x, y) && Math.abs(x + .5 - X) > 11) c.dot(x, y, y < 15 ? '#8044dc' : '#5a2aaa');
-  for (const s of [-1, 1]) { const cx = X + s * 6; c.paint(0, 8, 48, 26, GOLD.slice(0, 5), (x, y) => (Math.hypot((x + .5 - cx) / 6.2, (y + .5 - 16.5) / 5.6) < 1 ? clamp(.62 - (x - cx + y - 16) / 16) : undefined), .5); c.paint(0, 8, 48, 26, ['#a8dcfb', '#dcf4ff', '#ffffff'], (x, y) => (Math.hypot((x + .5 - cx) / 4.7, (y + .5 - 16.5) / 4.2) < 1 ? clamp(.95 - (y - 13) / 9) : undefined), .5); const e = Math.round(cx - .9 - s * .4); c.rect(e, 15, 3, 4, DARK); c.rect(e, 15, 1, 2, '#ffffff'); }
-  c.rect(X - 1, 21, 3, 1, '#ff7f9c'); c.rect(X, 22, 1, 2, DARK); [[-1, 24], [-2, 24], [1, 24], [2, 24], [-3, 23], [3, 23]].forEach(([x, y]) => c.dot(X + x, y, DARK));
-  c.paint(14, 26, 41, 33, TEAL, (x, y) => { const e = Math.abs(x + .5 - X); return e < 10.5 && y >= 27 - (e > 8 ? 1 : 0) && y < 31.5 - e * .12 ? clamp(.9 - (y - 27) / 7 - (x - X) / 50) : undefined; }, .5);
-  return c.outline('#2a1038');
+// A whole cat, standing, without goggles or the loose end of the scarf: 60 by 62
+const MID = 32;
+const cat = (P, sunny) => {
+  const c = canvas(60, 62), X = MID, F = P.fur, sides = [-1, 1];
+  part(c, P.line, p => { p.blobs([[46, 50, 3], [49, 48, 3], [51, 44.5, 3], [51.5, 40.5, 3]], F); p.blobs([[51, 37, 3]], P.light); });
+  part(c, P.line, p => { p.blobs([[X, 43, 8.2], [X, 47, 8.6]], F); p.blobs([[X, 47.5, 5.8]], P.light, { dither: .5 }); });
+  for (const s of sides) part(c, P.line, p => { const x = X + Math.round(s * 5) - 3; p.blobs([[X + s * 5.4, 57, 4.6], [X + s * 6.4, 57.6, 4.4]], P.boot, { squash: .78 }); p.rect(x, 52, 7, 2, P.cuff[0]); p.rect(x, 53, 7, 1, P.cuff[1]); });
+  for (const s of sides) part(c, P.line, p => { p.blobs([[X + s * 9, 42, 3], [X + s * 11, 45, 2.8]], F); p.blobs([[X + s * 12, 48, 3.3]], ['#c4ccec', '#eef2ff', '#ffffff']); });
+  part(c, P.line, p => {
+    for (const s of sides) if (sunny) { p.poly([[X + s * 17.5, 4], [X + s * 15, 18], [X + s * 4, 9.5]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 15.4, 7.4], [X + s * 13.6, 14.6], [X + s * 8.4, 10.8]], P.ear); p.poly([[X + s * 17.5, 4], [X + s * 16.6, 8.4], [X + s * 13.6, 6]], P.pebble[1]); } // wider ears with dipped tips
+      else { p.poly([[X + s * 16, 2], [X + s * 15.5, 17], [X + s * 4, 9]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 14, 6], [X + s * 13.5, 14], [X + s * 8, 10.5]], P.ear); }
+    p.blobs([[X, 22, 14.5], [X - 4, 24, 13], [X + 4, 24, 13]], F, { squash: .86 });
+    if (!sunny) { for (const s of sides) { p.rect(s < 0 ? X - 17 : X + 13, 26, 3, 1, P.mark); p.rect(s < 0 ? X - 16 : X + 12, 29, 3, 1, P.mark); p.rect(X - 1 + s * 5, 11, 2, 3, P.mark); } p.rect(X - 1, 10, 2, 5, P.mark); } // forehead stripes, seen when the goggles are down
+    p.blobs([[X - 3.5, 30, 4.6], [X + 3.5, 30, 4.6], [X, 31.5, 4]], P.light, { dither: .4 });
+  });
+  if (sunny) { speckle(c, HEAD_PEBBLES, P.pebble, F); speckle(c, BODY_PEBBLES, P.pebble, F); }
+  for (const s of sides) { eye(c, X + s * 6.6, 23.5, 4.1, 5.1, P, s); c.rect(X + Math.round(s * 11.6) - 1, 29, 3, 1, '#ff8c8c'); }
+  c.rect(X - 1, 28, 3, 1, '#ff6c88'); c.dot(X, 29, '#d8486c'); [[0, 30], [-1, 31], [-2, 31], [1, 31], [2, 31], [-3, 30], [3, 30]].forEach(([x, y]) => c.dot(X + x, y, P.line)); c.dot(X, 32, '#e0506c');
+  part(c, P.line, p => p.paint(0, 34, 60, 42, [P.line], (x, y) => { const e = Math.abs(x + .5 - X), d = y + .5 - 37.6 + e * e * .012; if (e < 11 && Math.abs(d) < 2.7) p.dot(x, y, woolly(P, .84 - (d + 2.6) / 7 - (x - X) / 60, x + y * .5)); }, 0));
+  part(c, P.line, p => p.blobs([[23.5, 39, 3.3]], P.stripe || P.scarf, { dither: .4 }));
+  return c;
+};
+export const boops = () => cat(BOOPS), sunshine = () => cat(SUNSHINE, true);
+// Goggles, resting on the brow or pulled down over the eyes: 60 by 20, and 12 pixels lower when they're down
+export const goggles = (sunny, down) => {
+  const c = canvas(60, 20), P = sunny ? SUNSHINE : BOOPS, wide = down ? 16.4 : 14.6;
+  part(c, P.line, p => p.paint(0, 0, 60, 20, P.strap.slice(0, 3), (x, y) => { const e = Math.abs(x + .5 - MID), m = 10.6 + e * e * (down ? -.004 : .012); return e < wide && Math.abs(y + .5 - m) < 2 ? clamp(.8 - (y - m + 2) / 5) : undefined; }, .3));
+  for (const s of [-1, 1]) lens(c, MID + s * (down ? 6.3 : 5.7), 9.6, down ? 6 : 5.4, down ? 5.8 : 4.6, P);
+  return c;
 };
 // The loose end of the scarf, in twelve pictures: ripples run out to the tip, and the wind gets up and drops again. 26 by 30
 export const WIND = 12;
-export const scarf = n => {
-  const c = canvas(26, 30), t = n / WIND * Math.PI * 2, gust = .5 - .5 * Math.cos(t + .26);
-  const mid = x => { const s = (23 - x) / 21; return 12.5 + Math.sin(s * 5.6 - t * 2) * (.5 + s * (1.9 + gust * .9)) + s * (3.4 - gust * 6.4); };
-  c.paint(0, 0, 24, 30, TEAL, (x, y) => { const s = (23 - x) / 21, m = mid(x), d = y + .5 - m, end = 3 + (Math.abs(d) < 1 ? 1.6 : 0); return x >= end && Math.abs(d) < 2.3 + s * 1 ? clamp(.78 - (d + 1.6) / 7 + (mid(x - 1) - mid(x + 1)) * .16 - (x < end + 3 && x >= end + 2 ? .4 : 0)) : undefined; }, .5);
-  c.outline('#2a1038'); c.rect(24, 0, 1, 30, null); // open where it joins the neck
-  return c;
+export const scarf = (sunny, n) => {
+  const c = canvas(26, 30), P = sunny ? SUNSHINE : BOOPS, t = n / WIND * Math.PI * 2, gust = .5 - .5 * Math.cos(t + .26);
+  const mid = x => { const s = (24 - x) / 22; return 15 + Math.sin(s * 5.6 - t * 2) * (.5 + s * (1.9 + gust * .9)) + s * (3.4 - gust * 6.4); };
+  c.paint(0, 0, 26, 30, [P.line], (x, y) => { const s = (24 - x) / 22, d = y + .5 - mid(x), end = 3 + (Math.abs(d) < 1 ? 1.6 : 0); if (x >= end && Math.abs(d) < 2.4 + s) c.dot(x, y, woolly(P, clamp(.82 - (d + 1.6) / 7 + (mid(x - 1) - mid(x + 1)) * .16 + BAYER[(y & 3) * 4 + (x & 3)] * .1 - (!P.stripe && x < end + 3 && x >= end + 2 ? .4 : 0)), x + 1)); }, 0);
+  return c.outline(P.line);
 };
 export const spring = () => {
   const c = canvas(36, 29), bar = (y, ramp, w, h) => c.paint(18 - w, y, 18 + w, y + h, ramp, (x, j) => clamp(1 - (j - y) / h - Math.abs(x - 12) / 50), .5);

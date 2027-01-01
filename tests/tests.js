@@ -3,7 +3,7 @@ import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, 
 import { recordFrom, saveMatch, loadHistory, removeMatch, importHistory, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
-import { MOVES } from '../js/mascots.js';
+import { MOVES, mascot } from '../js/mascots.js';
 import { TURN, CLEAR, OHNO, LEVELS } from '../js/sound.js';
 
 const tests = [];
@@ -321,9 +321,13 @@ test('every theme’s figure can react, moving only parts it has, in ways that a
     }
   }
 });
-test('Pixcellent’s scarf flutters through different pictures, one at a time', () => {
-  const wind = FIGURES.pixel.split('class="wind">')[1].match(/<image[^>]+>/g);
-  same(wind.length, 12); same(new Set(wind.map(i => i.match(/href="([^"]+)"/)[1])).size, 12); same(wind.filter(i => i.includes('opacity="1"')).length, 1);
+test('Pixcellent’s two cats each have a fluttering scarf and goggles that go up and down', () => {
+  for (const name of ['boops', 'sunshine']) {
+    const own = FIGURES.pixel.split(`class="cat ${name}">`)[1].split('class="cat ')[0], wind = own.split('class="wind">')[1].split('</g>')[0].match(/<image[^>]+>/g);
+    same(wind.length, 12); same(new Set(wind.map(i => i.match(/href="([^"]+)"/)[1])).size, 12); same(wind.filter(i => i.includes('opacity="1"')).length, 1);
+    for (const at of ['up', 'down']) ok(own.includes(`class="${at}"`), `${name} has no goggles ${at}`);
+  }
+  ok(MOVES.pixel.swap); ok(/data-cat="boops" data-goggles="up"/.test(mascot('pixel'))); ok(!/data-cat/.test(mascot('code')));
 });
 test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {
   for (const id of ['m1', 'abc123', createMatch([{ name: 'A' }, { name: 'B' }]).id]) {
