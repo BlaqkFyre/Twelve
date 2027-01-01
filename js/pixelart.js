@@ -105,14 +105,19 @@ export const potion = () => {
   c.rect(8, 1, 4, 3, '#c56c2c'); c.rect(8, 1, 4, 1, '#f0b060'); c.rect(11, 2, 1, 2, '#803c20');
   return c.outline('#16245c');
 };
-export const slime = (k = 1) => {
-  const n = 20 * k, c = canvas(n, n), s = v => Math.round(v * k);
-  for (const m of [0, 1]) { const X = x => (m ? n - s(x) : s(x)); c.poly([[X(3), s(1.4)], [X(7.4), s(5)], [X(4), s(7.6)]], '#ffc83a'); c.poly([[X(3), s(1.4)], [X(5), s(4)], [X(4), s(7.6)]], '#fff0a8'); }
-  c.blobs([[s(10), s(11), s(8.2)], [s(6), s(13.6), s(5.2)], [s(14), s(13.6), s(5.2)]], PURPLE.slice(0, 5), { floor: s(18.4), dither: .8 });
-  for (const x of [6.3, 13.3]) { c.paint(0, 0, n, n, ['#ffffff'], (i, j) => (Math.hypot((i + .5) / k - x - .2, ((j + .5) / k - 10) * .85) < 2.15 ? 0 : undefined)); c.rect(s(x), s(9.4), s(1.6), s(2.4), DARK); c.rect(s(x), s(9.4), Math.ceil(k * .8), Math.ceil(k * .8), '#9ee8ff'); }
-  c.poly([[s(3.6), s(7)], [s(8.6), s(8.6)], [s(8.6), s(9.5)], [s(3.6), s(8)]], '#3a1878'); c.poly([[n - s(3.6), s(7)], [n - s(8.6), s(8.6)], [n - s(8.6), s(9.5)], [n - s(3.6), s(8)]], '#3a1878');
-  c.rect(s(6), s(13.6), s(8), s(2.5), '#2a0e52'); c.rect(s(7), s(13.6), s(1.4), s(1.2), '#ffffff'); c.rect(s(11.6), s(13.6), s(1.4), s(1.2), '#ffffff'); c.rect(s(9), s(15), s(2), s(1.1), '#ff6e8c');
-  return c.outline('#220a4e');
+// Grumble, a storm cloud in a bad mood: one bolt of lightning, two drops of rain. 20 by 20 on a card, larger in the background
+export const grumble = (k = 1) => {
+  const n = Math.round(20 * k), c = canvas(n, n), s = v => Math.round(v * k), big = list => list.map(p => p.map(v => v * k));
+  c.poly(big([[9.2, 12.8], [11.85, 12.8], [10.4, 15.45], [12.3, 15.45], [8.6, 19.7], [9.7, 16.5], [8, 16.5]]), '#ffd02e'); c.outline('#7a3a0c');
+  for (const [x, y] of [[5, 15.2], [14.4, 15.8]]) { c.poly(big([[x + .7, y - .6], [x + 1.6, y + 1.4], [x, y + 1.4]]), '#4cb4ff'); c.rect(s(x), s(y + 1.2), s(1.7), s(1.2), '#4cb4ff'); }
+  c.blobs(big([[6, 8.6, 4.2], [10.4, 6.6, 5.2], [14.6, 8.8, 4], [4.4, 11, 3.2], [15.8, 11, 3], [10, 11, 4.6]]), ['#2a2c58', '#444a84', '#686fb0', '#949cd8', '#ccd2fa'], { floor: s(14), dither: .7 });
+  for (const m of [-1, 1]) { // narrowed eyes, slanting down to the middle
+    const cx = 10 + m * 3.3, x = s(cx - m * .5 - .7), y = s(8.7);
+    c.paint(0, 0, n, n, ['#ffffff'], (i, j) => { const a = (i + .5) / k - cx, b = (j + .5) / k - 9.2; return Math.hypot(a / 2.2, b / 2.1) < 1 && b > -.8 - a * m * .55 ? 0 : undefined; }, 0);
+    c.rect(x, y, s(1.5), s(1.9), DARK); if (k > 1) c.dot(x, y, '#ffffff');
+  }
+  c.paint(0, 0, n, n, [DARK], (i, j) => { const a = (i + .5) / k - 10, b = (j + .5) / k - 12.6 - a * a * .12; return Math.abs(a) < 2.6 && Math.abs(b) < .55 ? 0 : undefined; }, 0);
+  return c.outline('#14143c');
 };
 
 /* ---------- The cat, its card and its spring ---------- */
@@ -263,7 +268,7 @@ export const world = () => {
   // a treasure chest, glowing at the lid
   c.rect(74, 168, 34, 22, '#2a0e1c'); c.paint(75, 169, 107, 178, WOOD, (x, y) => (Math.abs(x + .5 - 91) > 13 && y < 171 ? undefined : clamp(.95 - (y - 169) / 11)), .5); c.paint(75, 180, 107, 189, WOOD.slice(0, 4), (x, y) => ((x - 75) % 8 === 0 ? 0 : clamp(.85 - (y - 180) / 14)), .4); c.rect(75, 178, 32, 2, '#fff0a0');
   for (const x of [78, 100]) { c.rect(x, 169, 4, 20, '#e8951c'); c.rect(x, 169, 1, 20, '#ffe683'); c.rect(x + 3, 169, 1, 20, '#8a430c'); } c.rect(88, 175, 7, 8, '#4c2208'); c.rect(89, 176, 5, 6, '#ffc83a'); c.rect(89, 176, 5, 1, '#fffbe2'); c.rect(91, 178, 1, 3, '#4c2208'); c.stamp(heart(), 81, 143);
-  c.stamp(slime(1.6), 309, G - 29); [[272, 156], [294, 148], [316, 156]].forEach(([x, y]) => c.stamp(coin(), x, y - 12));
+  c.stamp(grumble(1.9), 314, G - 43); [[254, 156], [275, 148], [296, 156]].forEach(([x, y]) => c.stamp(coin(), x, y - 12));
   for (const [x, p] of [[28, SNOW], [50, SUN], [121, PINK], [171, PINK], [226, SUN], [283, SNOW], [345, PINK]]) bloom(x, G, ...p);
   return c;
 };

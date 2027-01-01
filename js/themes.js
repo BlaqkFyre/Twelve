@@ -126,7 +126,7 @@ BACKS.code = `<rect x="7" y="8" width="86" height="92" rx="8" fill="#0a100e" str
 // Pixcellent's pictures are painted pixel by pixel in pixelart.js, the first time they are needed
 const once = make => { let made; return () => (made ??= make()); };
 const spriteArt = make => once(() => image(make(), 0, 0, 40, 40));
-const GEM = spriteArt(paint.gem), COIN = spriteArt(paint.coin), HEART = spriteArt(paint.heart), POTION = spriteArt(paint.potion), BLOB = spriteArt(paint.slime);
+const GEM = spriteArt(paint.gem), COIN = spriteArt(paint.coin), HEART = spriteArt(paint.heart), POTION = spriteArt(paint.potion), GRUMBLE = spriteArt(paint.grumble);
 Object.defineProperty(BACKS, 'pixel', { enumerable: true, get: once(() => image(paint.back(), 0, 0, 100, 108)) });
 
 // Coffee: a latte from above, a doughnut for nought, a croissant, a cup to go, and a stovetop pot
@@ -142,7 +142,7 @@ const BEAN = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}
 // The whole tile is a cup from above, handle in the corner. Face down shows the latte art
 BACKS.coffee = `<path fill="#fffaf0" d="M0 0h100v108H0z"/><path fill="none" stroke="#cdb48f" stroke-width="3" d="M87.1 32.5L89.7 36.7L91.9 41.3L93.5 46.0L94.7 50.9L95.4 55.9L95.5 60.9L95.1 65.9L94.1 70.8L92.7 75.6L90.7 80.3L88.3 84.7L85.4 88.8L82.1 92.6L78.4 96.0L74.4 99.0L70.1 101.5L65.5 103.6L60.8 105.2L55.9 106.3L50.9 106.9L45.9 107.0L40.9 106.5L35.9 105.4L31.2 103.9L26.6 101.9L22.2 99.4L18.1 96.4L14.4 93.1L11.1 89.4L8.1 85.3L5.6 80.9L3.6 76.3L2.1 71.6L1 66.6L0.5 61.6L0.6 56.6L1.2 51.6L2.3 46.7L3.9 42.0L6 37.4L8.5 33.1L11.5 29.1L14.9 25.4L18.7 22.1L22.8 19.2L27.2 16.8L31.9 14.8L36.7 13.4L41.6 12.4L46.6 12.0L51.6 12.1L56.6 12.8L61.5 14.0L66.2 15.6L70.8 17.8L75 20.4L83.7 11.8L85.9 10.2L88.4 9.4L91 9.4L93.6 10.2L95.7 11.8L97.3 13.9L98.1 16.5L98.1 19.1L97.3 21.6L95.7 23.8Z"/><path d="M76 31.5 91 16.5" stroke="#dccbb0" stroke-width="5" stroke-linecap="round"/><path d="M75 29.5 89 15.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path fill="none" stroke="#dccbb0" stroke-width="3.5" d="M91.5 59.5A43.5 43.5 0 0 1 48 103.0"/><circle cx="48" cy="59.5" r="38.5" fill="#6b3a1d"/><circle cx="48" cy="59.5" r="36.5" fill="#b06f3e"/><path d="M17.5 45.3A33.6 33.6 0 0 1 36.5 27.9" stroke="#d39a63" stroke-width="2.4" stroke-linecap="round" fill="none"/>${latteHeart(2.6, 48, 59.5)}`;
 const MOTIFS = {
-  pixel: { get neg() { return GEM(); }, get zero() { return COIN(); }, get low() { return HEART(); }, get mid() { return POTION(); }, get high() { return BLOB(); } },
+  pixel: { get neg() { return GEM(); }, get zero() { return COIN(); }, get low() { return HEART(); }, get mid() { return POTION(); }, get high() { return GRUMBLE(); } },
   coffee: { neg: '<g stroke="#fffaf0" stroke-width="2.5" stroke-linejoin="round"><path fill="#2f6b2a" d="M19 35C3 30 3 16 6 7 17 11 23 20 19 35Z"/><path fill="#4f9a3c" d="M20 35C18 21 25 12 36 10 38 22 34 33 20 35Z"/></g><path d="M9 13Q15 22 19 33M32 15Q24 22 21 32" stroke="#cfe8a8" stroke-width="1.6" stroke-linecap="round" fill="none"/>', zero: DONUT, low: CROISSANT, mid: TOGO, high: MOKA },
   quilt: { neg: PATCH, zero: BUTTON, low: SPOOL, mid: SCISSORS, high: PINCUSHION },
   code: { neg: PASSED, zero: BRACES, low: DUCK, mid: COFFEE, high: BUG },
