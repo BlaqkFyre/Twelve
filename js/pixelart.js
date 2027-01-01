@@ -210,19 +210,39 @@ export const spring = () => {
   return c.outline(DARK);
 };
 
-/* ---------- Crest: a winged coin, 100 by 34 ---------- */
+/* ---------- Crest: a winged coin, 160 by 56, so each pixel is a whole one at the sizes css/styles.css gives it ---------- */
 
+const WING = ['#7f93dc', '#a8b9f2', '#cfdcfd', '#f0f5ff', '#ffffff'], QUILL = '#4c5cae';
+// One feather: from a root, at an angle, with a gentle curve. Bright along the top, shaded underneath, a clean line all round.
+function feather(c, s, [x, y], turn, long, wide, bend) {
+  const cos = Math.cos(turn), sin = Math.sin(turn), p = canvas(c.w, c.h);
+  p.paint(0, 0, c.w, c.h, WING, (i, j) => {
+    const dx = (i + .5 - 80) * s - x, dy = j + .5 - y, u = (dx * cos + dy * sin) / long, v = (dy * cos - dx * sin) + bend * u * u;
+    if (u < 0 || u > 1) return; const half = wide * Math.min(1, .55 + u) * Math.sqrt(1 - Math.max(0, (u - .72) / .28) ** 2);
+    return Math.abs(v) < half ? clamp(.66 - v / wide * .42 + u * .1 - (u < .22 ? .22 - u : 0)) : undefined;
+  }, .12);
+  c.stamp(p.outline(QUILL), 0, 0);
+}
 export const crest = () => {
-  const c = canvas(100, 36);
-  [[15, 7, 43], [12, 13, 36], [9, 18, 28], [6, 22, 19]].reverse().forEach(([, y, reach], n) => { // feathers, longest on top
-    for (const s of [-1, 1]) c.paint(0, 0, 100, 36, ['#7486cc', '#a9b9ee', '#d6e0fd', '#ffffff'], (x, j) => { const e = (x + .5 - 50) * s - 7, k = e / reach, m = y + 1.5 - Math.sin(clamp(k) * 2.3) * 5; return e > 0 && k < 1 && Math.abs(j + .5 - m) < 2.9 * Math.sqrt(1 - k ** 4) ? clamp(.95 - (j - m + 2) / 6.5 - (n % 2) * .05) : undefined; }, .5);
-  });
-  c.outline(DARK);
-  const big = canvas(28, 28), d = (x, y) => Math.hypot(x + .5 - 14, y + .5 - 14);
-  big.paint(0, 0, 28, 28, GOLD, (x, y) => { const r = d(x, y); if (r > 12.6) return; const lit = (28 - x - y) / 34 + .5; return r > 9.8 ? clamp(lit * .95 + .06) : clamp(.68 - lit * .3); }, .7);
-  const star = range(10).map(i => [14 + Math.sin(i * Math.PI / 5) * (i % 2 ? 3.6 : 8.4), 14.4 - Math.cos(i * Math.PI / 5) * (i % 2 ? 3.6 : 8.4)]);
-  big.poly(star.map(([x, y]) => [x + 1, y + 1]), '#8a430c'); big.poly(star, '#ffe683'); big.poly([star[0], star[1], [14, 14], star[9]], '#fffbe2'); big.poly([star[9], star[8], [14, 14]], '#fffbe2'); [[5, 8], [6, 7], [7, 6], [5, 9], [8, 5]].forEach(([x, y]) => big.dot(x, y, '#ffffff'));
-  return c.stamp(big.outline('#4c2208'), 36, 5);
+  const c = canvas(160, 56), wings = canvas(160, 56);
+  for (const s of [-1, 1]) {
+    [[.66, 27, 3.4], [.47, 36, 3.5], [.3, 46, 3.6], [.15, 55, 3.7], [.02, 62, 3.8], [-.1, 66, 3.7]].forEach(([turn, long, wide], i) => feather(wings, s, [9, 31 - i * 1.9], turn, long, wide, 5)); // flight feathers, lowest first
+    [[.5, 21, 3], [.3, 27, 3.1], [.12, 33, 3.2], [-.05, 38, 3.3]].forEach(([turn, long, wide], i) => feather(wings, s, [9, 27.5 - i * 2.4], turn, long, wide, 3.4));                                         // a shorter row over them
+  }
+  c.stamp(wings.outline(DARK), 0, 0);
+  // the coin: a bright bevelled rim, a groove, a sunk face, and a star cut in facets
+  const X = 80, Y = 29, far = (x, y) => Math.hypot(x + .5 - X, y + .5 - Y), coin = canvas(160, 56);
+  coin.paint(X - 21, Y - 21, X + 21, Y + 21, GOLD, (x, y) => {
+    const r = far(x, y), lit = ((X - x) * .6 + (Y - y) * .8) / 20; if (r > 19.5) return;
+    return r > 17.8 ? clamp(.5 + lit * .5) : r > 15 ? clamp(.72 + lit * .42) : r > 13.8 ? clamp(.2 - lit * .18) : clamp(.5 - lit * .2);
+  }, .18);
+  const tip = (i, r) => [X + Math.sin(i * Math.PI / 5) * r, Y + .6 - Math.cos(i * Math.PI / 5) * r], star = (r, small) => range(10).map(i => tip(i, i % 2 ? small : r));
+  coin.poly(star(13.6, 6.9), '#8a430c');
+  range(10).forEach(i => { const j = (i + 1) % 10; coin.poly([[X, Y + .6], tip(i, i % 2 ? 5.4 : 12), tip(j, j % 2 ? 5.4 : 12)], i % 2 ? '#fff6c4' : i < 4 ? '#ffc83a' : '#ffdc6a'); });
+  for (const [x, y, n] of [[-13, -10, 2], [-11, -12, 2], [-9, -14, 2]]) coin.rect(X + x, Y + y, n, n, '#ffffff'); // a glint on the rim
+  c.stamp(coin.outline('#4c2208'), 0, 0);
+  for (const [x, y] of [[106, 5], [30, 46]]) { c.rect(x - 2, y, 5, 1, '#ffffff'); c.rect(x, y - 2, 1, 5, '#ffffff'); }
+  return c;
 };
 
 /* ---------- The world: 400 by 225, ground at 190. Far things are paler and bluer, so the front stands out ---------- */
@@ -235,7 +255,7 @@ export const world = () => {
   c.paint(300, 0, 400, 80, ['#62adf2', '#86c8f8', '#bfe4ee', '#fdf3d6'], (x, y) => { const r = Math.hypot(x - 340, y - 38); return r < 44 && r >= 16 && BAYER[(y & 3) * 4 + (x & 3)] + .5 < 1.1 - r / 42 ? clamp(1.25 - r / 40) : undefined; }, .6);
   c.paint(320, 18, 360, 58, ['#ffc24a', '#ffdc6e', '#fff0a4', '#fffbe0'], (x, y) => { const r = Math.hypot(x + .5 - 340, y + .5 - 38); return r < 16 ? clamp(1 - Math.hypot(x - 335, y - 33) / 24) : undefined; });
   const cloud = (x, y, s, ramp = CLOUD) => c.blobs([[0, 0, 9], [11, -5, 11], [25, -2, 12], [38, 1, 8], [-9, 3, 5.5], [47, 4, 5], [17, 4, 9], [5, 4, 7], [32, 4, 7]].map(([a, b, r]) => [x + a * s, y + b * s, r * s]), ramp, { floor: Math.round(y + 7 * s), dither: .7 });
-  cloud(28, 22, 1); cloud(122, 48, .8); cloud(352, 66, 1); cloud(152, 13, .62); cloud(222, 17, .66); cloud(270, 40, .5); cloud(66, 66, .6); cloud(188, 42, .36);
+  cloud(28, 22, 1); cloud(122, 48, .8); cloud(352, 66, 1); cloud(152, 13, .62); cloud(222, 17, .66); cloud(270, 40, .5); cloud(66, 66, .6);
 
   // mountains: a lit side, a shaded side and snow running down between the ridges
   const range1 = [[18, 98, 62], [78, 82, 70], [140, 104, 52], [196, 76, 74], [252, 98, 58], [310, 80, 72], [372, 92, 66]];

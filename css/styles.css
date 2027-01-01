@@ -329,3 +329,10 @@ dialog.full > .handover { position: relative; } .handover p { font-weight: 500; 
 .round-btn.refresh::after { content: ""; position: absolute; inset: -4px; } .round-btn.refresh svg { width: 21px; height: 21px; } .refresh svg { transition: transform .3s; } .refresh:active svg { transform: rotate(90deg); } .refresh.going svg { animation: spin .8s linear infinite; }
 .sums b, .big-score b { text-shadow: var(--score-pop, none); }
 :root:not([data-theme="snow"], [data-theme="mobile"]) .logo small { text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+/* Pixcellent's logo: a gold game title with a hard outline, and a crest whose 160 pixels each land on whole ones */
+[data-theme="pixel"] .logo span { display: inline-block; position: relative; color: #2a1038; text-shadow: .045em 0 #2a1038, -.045em 0 #2a1038, 0 -.045em #2a1038, .045em -.045em #2a1038, -.045em -.045em #2a1038, 0 .1em #2a1038, .045em .1em #2a1038, -.045em .1em #2a1038, .045em .05em #2a1038, -.045em .05em #2a1038; }
+[data-theme="pixel"] .logo span::after { content: "TWELVE"; content: "TWELVE" / ""; position: absolute; left: 0; top: 0; color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text; /* the bands are two of the letters’ own pixels deep */
+  background-image: linear-gradient(#fffde8 15.2%, #fff0a0 15.2% 29.4%, #ffdc58 29.4% 43.6%, #ffc430 43.6% 57.8%, #fba626 57.8% 72%, #ee861a 72%); }
+[data-theme="pixel"] .home .emblem { width: 240px; } @media (max-height: 780px) { [data-theme="pixel"] .home .emblem { width: 160px; } }
+[data-theme="pixel"] .game .logo span { display: block; width: fit-content; margin-inline: auto; } [data-theme="pixel"] .game .emblem { width: 107px; margin-block: -3px; }
+@media (max-height: 740px) { [data-theme="pixel"] .game .emblem { width: 80px; } } @media (min-height: 800px) { [data-theme="pixel"] .game .emblem { width: 160px; margin-block: -4px; } }
