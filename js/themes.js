@@ -11,6 +11,7 @@ export const THEMES = [
   { id: 'coffee', name: 'Brewtiful', note: 'Corner café at dusk', bar: '#0f342c' },
   { id: 'snow', name: 'Brrrilliant', note: 'Bright winter day', bar: '#8cc4ee' },
   { id: 'castle', name: 'Castle Defender', note: 'Stone, steel and banners', bar: '#1a1c2c' },
+  { id: 'footy', name: 'Cromulant', note: 'Footy on a sunny day', bar: '#1f66a8' },
   { id: 'code', name: 'Ctrlfreak', note: 'Late-night coding', bar: '#070d0a' },
   { id: 'forest', name: 'Elfish', note: 'Enchanted woodland', bar: '#0d1f14' },
   { id: 'mobile', name: 'Fluffaroo', note: 'A knitted baby mobile', bar: '#efe4d2' },
@@ -21,7 +22,6 @@ export const THEMES = [
   { id: 'jazz', name: 'Moodswing', note: 'A jazz bar after midnight', bar: '#0e0b10' },
   { id: 'pixel', name: 'Pixcellent', note: 'Run, jump and collect', bar: '#1f4fb4' },
   { id: 'quilt', name: 'Sewperb', note: 'Patchwork and thread', bar: '#5a3029' },
-  { id: 'footy', name: 'Speccy', note: 'Footy on a sunny day', bar: '#1f66a8' },
   { id: 'refined', name: 'Swanky', note: 'Navy and warm gold', bar: '#0b1626' },
   { id: 'gridiron', name: 'Touchdown', note: 'Gridiron under lights', bar: '#0a0c13' },
 ];
@@ -293,7 +293,7 @@ const GARLAND = (() => {
 })();
 const CRESTS = {
   ...LOGOS,
-  code: () => LOGOS.code(art(DUCK, 1.32, 0, 0)), footy: () => LOGOS.footy(art(BADGE, 1.2)), gridiron: () => LOGOS.gridiron(art(HELMET, 1.08, .5, .5)), matilda: () => LOGOS.matilda(art(PINK_BLOOM, 1.42)),
+  code: () => LOGOS.code(art(DUCK, 1.05, 0, 0)), footy: () => LOGOS.footy(art(BADGE.slice(BADGE.indexOf('<path')), 1.34, -1, -1.5)), gridiron: () => LOGOS.gridiron(art(HELMET, 1.08, .5, .5)), matilda: () => LOGOS.matilda(art(PINK_BLOOM, 1.42)),
   pixel: once(() => image(paint.crest(), -80, -28, 160, 56)),
   snow: once(() => pair(FIR + crystal(68, -17, 7)) + crystal(0, 0, 25.9)),
   christmas: once(() => `<defs>${BAUBLES}</defs>${pair(GARLAND)}${goldStar(0, 1.5, 27)}`),
@@ -500,15 +500,14 @@ const coding = () => {
   const K = '#ff7ad9', F = '#6cb6ff', V = '#e6edf3', N = '#ffb454', G = '#46e58b', D = '#6e8a7c';
   const win = (x, y, w, h, title, lines, size = 21) => `<g transform="translate(${x} ${y})"><rect x="6" y="10" width="${w}" height="${h}" rx="14" fill="#000" opacity=".4"/><rect width="${w}" height="${h}" rx="14" fill="#0e1613" stroke="#2f5a45" stroke-width="2"/><path fill="#18251f" d="M14 1H${w - 14}Q${w - 1} 1 ${w - 1} 14V38H1V14Q1 1 14 1Z"/><circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="43" cy="20" r="6.5" fill="#febc2e"/><circle cx="64" cy="20" r="6.5" fill="#28c840"/><text x="${w / 2}" y="26" text-anchor="middle" font-family="monospace" font-size="16" fill="${D}">${title}</text>
     ${lines.map((l, i) => `<text x="22" y="${72 + i * size * 1.5}" font-family="monospace" font-size="${size}" xml:space="preserve">${l.map(([t, c]) => `<tspan fill="${c}">${t}</tspan>`).join('')}</text>`).join('')}</g>`;
-  // A wide screen behind the board. Its line numbers and small overview sit where a phone shows the edges.
+  // A wide screen behind the board. Its wallpaper is a circuit board, brightest at the top where a phone shows it.
   const words = [70, 118, 46, 96, 150, 62, 84], tones = [K, F, V, N, G, V], deep = [0, 1, 1, 2, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0];
-  const code = range(18).map(r => { let x = 612 + deep[r % 15] * 30; const y = 124 + r * 31; return `<text x="596" y="${y + 9}" text-anchor="end" font-family="monospace" font-size="15" fill="#54776a">${r + 1}</text>` + (r % 7 === 6 || y < 300 ? '' : range(2 + r % 3).map(i => { const w = words[(r * 3 + i * 5) % 7], out = `<rect x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="${r % 8 === 2 ? D : tones[(r * 5 + i * 7) % 6]}"/>`; x += w + 14; return x < 1000 ? out : ''; }).join('')); }).join('');
-  const small = range(62).map(r => `<rect x="${1012 + deep[r % 15] * 3}" y="${114 + r * 6}" width="${9 + (r * 7) % 17}" height="2.6" fill="${tones[(r * 5) % 6]}"/>`).join('');
+  const code = range(18).map(r => { let x = 612 + deep[r % 15] * 30; const y = 124 + r * 31; return (r % 7 === 6 || y < 345 ? '' : range(2 + r % 3).map(i => { const w = words[(r * 3 + i * 5) % 7], out = `<rect x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="${r % 8 === 2 ? D : tones[(r * 5 + i * 7) % 6]}"/>`; x += w + 14; return x < 1000 ? out : ''; }).join('')); }).join('');
   const shelf = (x, y, w) => `<path fill="#22362d" d="M${x} ${y}h${w}v12h${-w}Z"/><path fill="#000" opacity=".3" d="M${x} ${y + 12}h${w}v8h${-w}Z"/>`;
   const books = (x, y) => [['#2f7f68', 24, 92], ['#7a4f8f', 18, 80], ['#c98a3d', 28, 100], ['#3c6ea8', 20, 86], ['#a8475f', 24, 96]].map(([c, w, h], i, all) => { const at = x + all.slice(0, i).reduce((n, b) => n + b[1] + 3, 0); return `<path fill="${c}" d="M${at} ${y - h}h${w}V${y}h${-w}Z"/><path fill="#fff" opacity=".25" d="M${at + 4} ${y - h + 14}h${w - 8}v5h${8 - w}Z"/>`; }).join('');
   return `<defs>${grad('a', [[0, '#07110d'], [.6, '#0e2019'], [1, '#12271f']])}${grad('d', [[0, '#314a3f'], [1, '#121d18']])}${grad('s', [[0, '#10201a'], [1, '#0a1511']])}${glow('g', '#46e58b')}${glow('k', '#ff7ad9')}</defs>${fill('a')}
     <circle cx="260" cy="380" r="420" fill="url(#g)" opacity=".22"/><circle cx="1340" cy="420" r="420" fill="url(#k)" opacity=".16"/>${shelf(1130, 250, 380)}${books(1150, 250)}${shelf(1190, 480, 330)}<g transform="translate(1246 414) scale(1.6)">${BUG}</g><rect x="1236" y="398" width="84" height="82" rx="14" fill="#cfeee0" opacity=".16"/><rect x="1236" y="398" width="84" height="82" rx="14" fill="none" stroke="#cfeee0" stroke-width="2.5" opacity=".6"/><path d="M1246 412V454" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><path fill="#c98a3d" d="M1244 384H1312V399H1244Z"/><path fill="#000" opacity=".2" d="M1244 393H1312V399H1244Z"/><g transform="translate(1350 402) scale(1.95)">${PASSED}</g><path fill="#8a5c3c" d="M1418 206h54l-8 44h-38Z"/><path fill="#3f9a62" d="M1445 208Q1400 190 1392 138 1436 146 1445 208ZM1445 208Q1490 184 1494 126 1450 146 1445 208ZM1445 208Q1428 150 1446 104 1464 150 1445 208Z"/>
-    <circle cx="800" cy="360" r="560" fill="url(#g)" opacity=".28"/><path fill="#1b2c25" d="M720 706H880L896 768H704Z"/><rect x="546" y="-20" width="508" height="730" rx="16" fill="#26382f"/><rect x="556" y="-12" width="488" height="712" rx="9" fill="url(#s)"/><path fill="#172821" d="M556-12H1044V48H556Z"/><path fill="#11201a" d="M556 48H1044V90H556Z"/><path fill="#0d1a15" d="M604 60V60H700V34Q700 24 690 24H614Q604 24 604 34Z" transform="translate(0 30)"/><path fill="#46e58b" d="M604 87H700V90H604Z"/><text x="612" y="76" font-family="monospace" font-size="15" fill="#cfe9db">twelve.js</text><circle cx="616" cy="25" r="7.5" fill="#ff5f57"/><circle cx="640" cy="25" r="7.5" fill="#febc2e"/><circle cx="664" cy="25" r="7.5" fill="#28c840"/><rect x="894" y="53" width="106" height="28" rx="14" fill="#123d29" stroke="#46e58b" stroke-width="1.5"/><path d="M906 67l5 5 9-10" fill="none" stroke="#46e58b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="926" y="72" font-family="monospace" font-size="15" fill="#a9f0c8">passing</text><path d="M604 90V700M1004 90V700" stroke="#23392f" stroke-width="2"/><path fill="#46e58b" opacity=".12" d="M556 254H1004V284H556Z"/><g opacity=".5">${code}</g><g opacity=".62">${small}</g><rect x="1007" y="114" width="34" height="92" fill="#fff" opacity=".08"/><path fill="#1f7a4c" d="M556 680H1044V700H556Z"/>
+    <circle cx="800" cy="360" r="560" fill="url(#g)" opacity=".28"/><path fill="#1b2c25" d="M720 706H880L896 768H704Z"/><rect x="546" y="-20" width="508" height="730" rx="16" fill="#26382f"/><rect x="556" y="-12" width="488" height="712" rx="9" fill="url(#s)"/>${aloft.circuit()}<g opacity=".5">${code}</g><path fill="#1f7a4c" d="M556 680H1044V700H556Z"/>
     <path fill="url(#d)" d="M0 748H1600V900H0Z"/><path fill="#46e58b" opacity=".75" d="M0 746H1600V750H0Z"/><ellipse cx="800" cy="768" rx="360" ry="40" fill="url(#g)" opacity=".4"/>
     ${win(100, 190, 412, 392, 'turn.js', [[['function ', K], ['turn', F], ['() {', V]], [['  let ', K], ['tile = ', V], ['draw', F], ['();', V]], [['  // wishful thinking', D]], [['  if ', K], ['(tile &lt;= ', V], ['4', N], [')', V]], [['    keep', F], ['(tile);', V]], [['  else', K]], [['    discard', F], ['(tile);', V]], [['  return ', K], ["'your go'", G], [';', V]], [['}', V]]])}
     <path fill="#1c2a24" d="M236 582H316L330 742H222Z"/><path fill="#26382f" d="M176 738H376Q388 738 388 752H164Q164 738 176 738Z"/>

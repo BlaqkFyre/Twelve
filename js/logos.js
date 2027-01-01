@@ -26,10 +26,12 @@ const castle = () => {
     <path fill="#e8324a" stroke="#6c0d1e" stroke-width="1" d="M0 16.6 5 21 0 25.3-5 21Z"/><path fill="#ff9aa8" d="M0 16.6-5 21H0Z"/>${pair(`<ellipse cx="12.5" cy="20" rx="3" ry="2.5" fill="#3f80e6" stroke="#123a80" stroke-width=".9"/><circle cx="11.7" cy="19.2" r=".9" fill="#cfe4ff"/>${berry(20.5, 18.4, 1.5, '#fff', '#efe7d6', '#8a5a1c')}`)}`;
 };
 
-// The duck itself is js/themes.js's rubber duck
+// Ctrl + Duck + Del: three chunky keys, seen from a little above. The duck is js/themes.js's rubber duck.
+const key = (x, y, w, h, [lit, face, side, edge], id, art = '') => `<defs>${fade(id, [[0, lit], [1, face]])}</defs><path fill="${side}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round" d="M${x - w / 2 + 3} ${y - h / 2}H${x + w / 2 - 3}Q${x + w / 2} ${y - h / 2} ${x + w / 2} ${y - h / 2 + 3}L${x + w / 2 + 1.5} ${y + h / 2 + 3}Q${x + w / 2 + 1.5} ${y + h / 2 + 7} ${x + w / 2 - 3} ${y + h / 2 + 7}H${x - w / 2 + 3}Q${x - w / 2 - 1.5} ${y + h / 2 + 7} ${x - w / 2 - 1.5} ${y + h / 2 + 3}L${x - w / 2} ${y - h / 2 + 3}Q${x - w / 2} ${y - h / 2} ${x - w / 2 + 3} ${y - h / 2}Z"/><rect x="${x - w / 2 + 2.6}" y="${y - h / 2 + 1.8}" width="${w - 5.2}" height="${h - 2}" rx="4.5" fill="url(#${id})"/><path d="M${x - w / 2 + 7} ${y - h / 2 + 3.2}H${x + w / 2 - 7}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>${art}`;
 const code = duck => {
-  const brace = 'M37-21Q45-21 45-13V-7Q45 0 53 0 45 0 45 7V13Q45 21 37 21', tag = 'M61-7 69 0 61 7';
-  return `<defs>${fade('ldg', [[0, '#9dffc6'], [.45, '#3fe08c'], [1, '#15944f']])}</defs><ellipse cy="23.5" rx="25" ry="3.6" fill="#1c6b47" opacity=".55"/><ellipse cy="23.5" rx="17" ry="2" fill="#57e39a" opacity=".35"/>${pair(lines(brace, '#04170d', 9) + lines(brace, 'url(#ldg)', 5.6) + lines('M37.5-22.3Q44-22 44-13V-7', '#e6fff1', 1.1, 'opacity=".85"') + lines(tag, '#04170d', 7) + lines(tag, '#2aa866', 3.8) + lines('M61.2-7.8 68-1.3', '#a9f5cb', .9, 'opacity=".8"'))}${duck}`;
+  const say = (x, text, c) => `<text x="${x}" y="11.5" text-anchor="middle" style="font-weight:800;letter-spacing:-.02em;word-spacing:0" font-size="17" fill="${c}">${text}</text>`, plus = x => lines(`M${x - 3.2} 6H${x + 3.2}M${x} 2.8V9.2`, '#04170d', 4.6) + lines(`M${x - 3.2} 6H${x + 3.2}M${x} 2.8V9.2`, '#d9ffe9', 2);
+  return key(-54, 6, 44, 27, ['#7dffb4', '#2fd07c', '#12804a', '#04170d'], 'lkc', say(-54, 'Ctrl', '#053a20')) + key(54, 6, 44, 27, ['#ffa8e4', '#f062c2', '#9c2c7c', '#1d0616'], 'lkd', say(54, 'Del', '#4a0a38')) + plus(-27) + plus(27)
+    + key(0, 11, 42, 19, ['#35544a', '#22382f', '#101d18', '#04100a'], 'lkk') + `<ellipse cy="15.5" rx="16" ry="2.8" fill="#04100a" opacity=".55"/><g transform="translate(0 -4.5)">${duck}</g>`;
 };
 
 const bean = `<ellipse rx="6.8" ry="4.7" fill="url(#lfb)" stroke="#2a1006" stroke-width="1.2"/>${lines('M-5.3 .6Q-2.2-2.3 0 0T5.3-.6', '#2a1006', 1.3)}${lines('M-4-2.6Q-1.5-3.8 1-3.5', '#d99a6a', .9)}`;
@@ -46,17 +48,19 @@ const coffee = () => {
 
 // Bent glass tubes: a wide soft glow, a tighter one, the colour, and a white-hot core
 const tube = (d, c, w = 2.6) => lines(d, c, w * 3.6, 'opacity=".13"') + lines(d, c, w * 2, 'opacity=".28"') + lines(d, c, w) + lines(d, '#fff', w * .34, 'opacity=".92"');
-const contemporary = () => {
-  const arc = (r, h) => `M${-r} 11A${r} ${h} 0 0 1 ${r} 11`, PINK = '#ff4fb0', BLUE = '#4fdcff', GLOW = '#ffb45e';
-  return `<defs><radialGradient id="lns" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#ffb45e" stop-opacity=".55"/><stop offset=".6" stop-color="#ff4fb0" stop-opacity=".2"/><stop offset="1" stop-color="#ff4fb0" stop-opacity="0"/></radialGradient></defs><path fill="url(#lns)" d="M-42 11A42 38 0 0 1 42 11Z"/>
-    ${tube(arc(40, 36), BLUE)}${tube(arc(30.5, 27), PINK)}${tube(arc(21, 18), BLUE)}${tube(arc(11.5, 9.5), GLOW)}
-    ${pair(tube('M50 11H77', PINK) + tube('M23 17.5H67', BLUE) + tube('M58 2H66', BLUE, 1.7))}${tube('M-13 17.5H13', GLOW)}${tube('M-46 24H-22M-12 24H12M22 24H46', PINK, 2.2)}
-    <path fill="#fff" d="${burst(-58, -14, 4.5, 1, 4)}${burst(60, -18, 3.6, .8, 4)}"/>`;
-};
+const contemporary = () => `<defs><linearGradient id="lns" x2="0" y2="1"><stop stop-color="#ff4fb0" stop-opacity=".1"/><stop offset="1" stop-color="#ffb45e" stop-opacity=".5"/></linearGradient></defs><path fill="url(#lns)" d="M-30 9A30 30 0 0 1 30 9Z"/>
+  ${tube('M-30 9A30 30 0 0 1 30 9', '#ff4fb0', 3.4)}${tube('M-66 9H66', '#4fdcff', 3)}${tube('M-38 17H38', '#4fdcff', 2.6)}${tube('M-16 24.5H16', '#4fdcff', 2.4)}`;
 
-// The bird on its badge is js/themes.js's crow
-const footy = badge => `<defs>${fade('lsn', [[0, '#2c4788'], [.5, '#16295a'], [1, '#0b1638']])}${fade('lsr', [[0, '#f2475a'], [1, '#b51a31']])}${fade('lsg', GOLD)}${fade('lss', [[0, '#050b20', .6], [1, '#050b20', 0]], SIDE)}</defs>${pair(`<path fill="url(#lsn)" stroke="#070e26" stroke-width="1.8" stroke-linejoin="round" d="M18-15.5H78L70.5 0 78 15.5H18Z"/><path fill="url(#lsr)" d="M20-10H74.4L71.9-4.8H20ZM20 4.8H71.9L74.4 10H20Z"/><path fill="url(#lsg)" d="M20-4.8H71.9L71-2.6H20ZM20 2.6H71L71.9 4.8H20Z"/><path d="M26-13H75.5M26 13H75.5" stroke="#ffd75e" stroke-width="1" stroke-dasharray="3 2.4" opacity=".9"/><path fill="url(#lss)" d="M20-14.5H46V14.5H20Z"/>`)}
-  <circle r="27" fill="#070e26"/><circle r="25.6" fill="url(#lsg)"/><circle r="22.8" fill="#070e26"/>${badge}<path d="M-20.5-15.5A25.6 25.6 0 0 1-3-25.4" stroke="#fffbe0" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
+// Running through the banner: crepe paper on two poles, and js/themes.js's crow bursting out of the middle
+const footy = crow => {
+  const sheet = 'M-72-16Q-48-21-24-17T24-17T72-16V17Q48 21 24 17T-24 17T-72 17Z', hoop = (y, w, c) => `<path d="M-76 ${y}Q-48 ${y - 4.5}-24 ${y}T24 ${y}T76 ${y}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+  const rip = (k, j) => 'M' + range(26).map(i => { const a = i * Math.PI / 13, r = (i % 2 ? .8 : 1) * (1 + ((i * 7 + j) % 5 - 2) * .05) * k; return `${n1(Math.sin(a) * r * 1.24)} ${n1(-Math.cos(a) * r)}`; }).join('L') + 'Z';
+  const flap = (x, y, turn, c, d) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path fill="${c}" stroke="#0a1330" stroke-width="1.3" stroke-linejoin="round" d="M-6 0 6 0Q7-7 1-12-1-5-6 0Z"/><path fill="${d}" d="M1-12Q7-7 6 0L2 0Q4-6 1-12Z"/></g>`, pole = `<path d="M74-24V27" stroke="#3a1f0c" stroke-width="5.4" stroke-linecap="round"/><path d="M74-24V27" stroke="#c98d4c" stroke-width="3"/><path d="M73.2-22V26" stroke="#f3cf98" stroke-width="1"/>${berry(74, -24.5, 3.3, '#fffbe0', '#f8cf5e', '#5a3208')}`;
+  return `<defs><clipPath id="lsc"><path d="${sheet}"/></clipPath>${fade('lss', [[0, '#fff', .26], [.25, '#fff', 0], [.5, '#000', .22], [.75, '#fff', .2], [1, '#000', .2]], SIDE)}<radialGradient id="lsk"><stop stop-color="#fff8d8"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffc13c"/></radialGradient></defs>${pair(pole)}
+    <path fill="#17295c" d="${sheet}"/><g clip-path="url(#lsc)">${hoop(-9, 7.5, '#e2344a')}${hoop(-1.5, 4.2, '#ffcb3d')}${hoop(6, 7.5, '#e2344a')}<path fill="url(#lss)" d="M-72-24H72V24H-72Z"/></g><path d="${sheet}" fill="none" stroke="#0a1330" stroke-width="2" stroke-linejoin="round"/>
+    <path fill="#fffdf4" stroke="#0a1330" stroke-width="1.8" stroke-linejoin="round" d="${rip(27, 0)}"/><path fill="url(#lsk)" d="${rip(22.5, 2)}"/>${flap(-27, -10, -62, '#ff6a78', '#b51a31')}${flap(-28, 10, -118, '#ffdc74', '#d99a1e')}${flap(27, -10, 62, '#ffdc74', '#d99a1e')}${flap(28, 11, 120, '#ff6a78', '#b51a31')}${crow}
+    <g stroke="#0a1330" stroke-width=".8"><path fill="#ffcb3d" d="M-41-25 -36-27 -35-23Z"/><path fill="#e2344a" d="M40-27 45-25 41-22.5Z"/><path fill="#fffdf4" d="M-52 23.5 -47 25 -51 27.5Z"/><path fill="#ffcb3d" d="M50 23 54 26 49 27Z"/></g>`;
+};
 
 const forest = () => {
   const a = leaf('#a6d864', '#5f9e3c', '#1f3d18', '#e6fbb8'), b = leaf('#7fbf52', '#43802f', '#1f3d18', '#cdf09c');

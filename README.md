@@ -47,7 +47,7 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 
 ### Sound credits
 Voices ("Ho ho ho!", "Sew good!", "Order up!", "Hurry up!", "Any day now!", "Tick tock!"): Kokoro text-to-speech (Apache 2.0). These recordings from Freesound are all CC0:
-- Stadium crowds for Touchdown and Speccy: Millerntor stadium "Goal 01" (829455) and "Excited 01" (829453) by itmightgetloud, "19 Football Crowd - Reaction To Goal" (528799) by D.jones, Crowd Cheer (397434) by FoolBoyMedia, crowd 'oh' - disappointed (619007) by mrrap4food
+- Stadium crowds for Touchdown and Cromulant: Millerntor stadium "Goal 01" (829455) and "Excited 01" (829453) by itmightgetloud, "19 Football Crowd - Reaction To Goal" (528799) by D.jones, Crowd Cheer (397434) by FoolBoyMedia, crowd 'oh' - disappointed (619007) by mrrap4food
 - Referee's whistle (538422) by Rosa-Orenes256 and (218318) by SpliceSound; football hits (276600, 517744, 575418)
 - Australian ravens (555187) by dbache, Australian magpies (319767) by DangerLaef, kookaburra (841979) by soundofsong
 - Sewing machine (410616) by tutenchwimse
