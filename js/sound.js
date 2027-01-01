@@ -103,7 +103,11 @@ const echo = (play, gap, times = 3) => { for (let i = 0; i < times; i++) play(i 
 
 // Neon: late-night synths. A running arpeggio, a bass drop into a chord, and an arcade "level up".
 const kick = (at, gain = .3) => tone(150, at, .16, { gain, to: 45 });
-const neonDrive = () => { [220, 330, 440, 523, 659, 880].forEach((f, i) => synth(f, i * .085, .2, { open: 5 + i })); kick(0); kick(.34); [440, 523, 659].forEach(f => synth(f, .51, .55, { gain: .05 })); };
+const neonDrive = () => { // two bars down the strip: the run climbs, lifts a step, and opens into the chord
+  [[220, 330, 440, 523, 659, 880], [262, 392, 523, 587, 784, 1047]].forEach((run, bar) => run.forEach((f, i) => synth(f, (bar * 6 + i) * .09, .22, { gain: .075, open: 5 + i })));
+  [0, .36, .72, 1.08].forEach(at => kick(at, .24)); [110, 131].forEach((f, bar) => synth(f, bar * .54, .5, { gain: .05, open: 5 }));
+  [440, 523, 659, 880].forEach(f => synth(f, 1.08, .95, { gain: .045, open: 7 })); echo((at, v) => synth(1319, 1.2 + at, .2, { gain: .035 * v, open: 4 }), .18);
+};
 const neonDrop = () => { synth(440, 0, .42, { gain: .1, to: 55, slide: .34 }); kick(.42, .36); [174, 349, 440, 523].forEach(f => synth(f, .42, .2, { gain: .05, open: 8 })); [196, 392, 494, 587].forEach(f => synth(f, .66, .5, { gain: .05, open: 8 })); kick(.66, .3); };
 const neonArcade = () => { [659, 784, 988, 784, 1175].forEach((f, i) => synth(f, i * .07, .09, { type: 'square', gain: .06, open: 4 })); echo((at, v) => synth(1319, .38 + at, .2, { type: 'square', gain: .05 * v, open: 4 }), .13, 4); synth(165, .38, .5, { gain: .09 }); };
 
@@ -281,11 +285,12 @@ const kaboom = () => {
   tone(120, .46, .5, { gain: .5, to: 32 }); brush(.46, .12, 1200, 500, .8); brush(.48, .8, 420, 120, .7);
   [.72, .79, .84, .93, .99, 1.08, 1.13, 1.24].forEach((at, i) => { brush(at, .03, 3500 + i % 3 * 1500, 3000, .35); tone([1568, 2093, 2637, 1760][i % 4], at, .2, { gain: .035 }); });
 };
-// A siren of a synth climbing to a big shining chord
+// A siren of a synth climbing to a big shining chord, which lifts once more as the sign comes fully on
 const glowUp = () => {
-  synth(110, 0, .5, { gain: .1, to: 880, open: 9 }); [0, .125, .25, .3125, .375, .4375].forEach(at => kick(at, .2));
-  kick(.52, .42); brush(.52, .5, 6000, 3000, .16); [220, 440, 554, 659, 831].forEach(f => synth(f, .52, .95, { gain: .05, open: 10 }));
-  echo((at, v) => [1109, 1319, 1661].forEach((f, i) => synth(f, .62 + i * .06 + at, .14, { type: 'square', gain: .035 * v, open: 5 })), .24, 3);
+  synth(110, 0, .74, { gain: .08, to: 880, open: 11 }); synth(220, .2, .54, { gain: .05, to: 1760, open: 9 }); [0, .18, .36, .45, .54, .6, .66].forEach((at, i) => kick(at, .1 + i * .015));
+  kick(.76, .3); brush(.76, .6, 6000, 3000, .3); [220, 440, 554, 659, 831].forEach((f, i) => synth(f, .76, .8, { gain: i ? .062 : .035, open: 11 }));
+  kick(1.3, .26); brush(1.3, .8, 7000, 3200, .26); [294, 587, 740, 880, 1109].forEach((f, i) => synth(f, 1.3, 1.3, { gain: i ? .066 : .035, open: 11 }));
+  echo((at, v) => [1109, 1480, 1760].forEach((f, i) => synth(f, 1.42 + i * .07 + at, .16, { type: 'square', gain: .05 * v, open: 5 })), .26, 4);
 };
 // Three laser shots, one for each tile, then the blast
 const zapped = () => {
@@ -434,7 +439,7 @@ export const OHNO = {
   // a fuse that fizzles into one sad little pop
   hybrid: mishap(at => { brush(at, .6, 5200, 2600, .3); [0, .09, .16, .27, .35, .47].forEach(late => brush(at + late, .02, 4200, 3000, .35)); tone(520, at + .72, .1, { type: 'triangle', gain: .3, to: 130 }); tone(300, at + .9, .3, { gain: .1, to: 170 }); }),
   // the power goes out
-  contemporary: mishap(at => { [440, 554, 659].forEach(f => synth(f, at, .95, { gain: .06, to: f / 8, open: 7 })); kick(at + .92, .4); brush(at + .9, .06, 1200, 400, .4); }),
+  contemporary: mishap(at => { [440, 554, 659].forEach(f => synth(f, at, .95, { gain: .085, to: f / 8, open: 12 })); kick(at + .92, .34); brush(at + .9, .07, 1600, 600, .9); tone(1900, at + .9, .03, { type: 'square', gain: .12, to: 900 }); }),
   // radio crackle, the cabin alarm, and the line drops out
   space: mishap(at => {
     brush(at, .16, 2200, 2700, .4); [.03, .07, .12].forEach(late => brush(at + late, .02, 3800, 2400, .5));
@@ -517,7 +522,9 @@ const TABLE = {
 };
 // Turf gives more under a tile than a table does: a deep thump, the knock of the tile, then the grass settling
 const turf = () => { tone(260, 0, .24, { type: 'triangle', gain: .8, to: 88 }); tone(640, 0, .07, { type: 'triangle', gain: .27, to: 250 }); brush(0, .03, 1500, 800, 1.2); brush(.03, .17, 2700, 1000, .34); };
-const tap = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
+const TICK = { contemporary: 2.1, space: 2.1 }; // soft sounds that need a little more
+const tap = theme => { if (TICK[theme]) { through(speaker(), TICK[theme], () => knock(theme)); return; } knock(theme); };
+const knock = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
 // The other player rang the hurry-up clock: a clock races, a whistle blows or an alarm rings, and somebody loses patience
 const HURRY = ['hurry-up', 'hurry-go', 'hurry-tick'];
