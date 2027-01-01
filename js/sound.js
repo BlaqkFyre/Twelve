@@ -245,7 +245,7 @@ const clips = {}, VOICED = {
   christmas: ['hoho', 'xmas-jingle', 'xmas-wish', 'xmas-joy'], snow: ['snow-deck', 'snow-king', 'snow-tree'],
   sea: ['sea-clear', 'sea-harp', 'sea-dance'], matilda: ['gum-clear', 'gum-waltz', 'gum-shears', 'gum-magpie', 'gum-kookaburra'],
   refined: ['swank-rag', 'swank-serenade', 'swank-waltz'], hybrid: ['boom-gallop', 'boom-cancan', 'boom-king'],
-  coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash'],
+  coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash', 'brew-cup1', 'brew-cup2', 'brew-cup3'],
   quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
   jazz: ['jazz-encore', 'jazz-piano', 'jazz-bass', 'jazz-flugel', 'jazz-trombone'],
   mobile: ['mobile-sweet', 'mobile-brahms', 'mobile-twinkle', 'mobile-jacques', 'mobile-sleepy'],
@@ -404,8 +404,8 @@ const levelClear = () => { // the whole band: a run up, three stabs and a long l
 // Coffee: café recordings with a little electric piano. Each has a stand-in made from the sounds above.
 const grindTamp = () => clip('brew-grind', 0, .55) || (brush(0, .6, 3800, 3000, .3), thud(.7, .3), tune([415, 523, 622], .1, { gain: .1 }));
 const steamMilk = () => clip('brew-steam', 0, .5) || (brush(0, .5, 5200, 6000, .3), tone(2100, .6, .2, { gain: .08 }), tune([349, 415, 523, 784], .12, { gain: .1 }));
-const shopDoor = () => clip('brew-door', 0, .5) || (ding(0), ding(.14), brush(.35, .7, 900, 1800, .2));
-const orderUp = () => clip('brew-order', 0, .6) || (ding(0), ding(.18), cheers());
+const shopDoor = () => clip('brew-door', 0, .31) || (ding(0), ding(.14), brush(.35, .7, 900, 1800, .2));
+const orderUp = () => clip('brew-order', 0, .8) || ([0, .2, .4].forEach(at => brush(at, .03, 3800, 2600, .5)), ding(.66), ding(.84), tune([349, 523, 659, 784], .1, { gain: .1 }));
 
 // Moodswing: a real upright, double bass, a soft flugelhorn and brushes. Fluffaroo: a glockenspiel and harp playing old lullabies.
 // The stand-ins are the same notes on the plain voices above.
@@ -433,7 +433,7 @@ export const OHNO = {
   // off the edge, a bonk, and a dizzy tumble down the stairs
   pixel: mishap(at => { chipNote(1319, at, .42, { width: .5, gain: .09, to: 165 }); tone(150, at + .44, .14, { type: 'triangle', gain: .4, to: 60 }); chipSnare(at + .44, .4); [[523, .62], [466, .74], [494, .86], [415, .98]].forEach(([f, late]) => chipNote(f, at + late, .1, { gain: .1 })); chipNote(311, at + 1.12, .34, { gain: .11, to: 247, wobble: .02 }); chipBass(78, at + 1.12, .25); }),
   // a cup goes over the edge
-  coffee: mishap(at => { if (clip('brew-smash', at, .6)) return; tone(1400, at, .3, { gain: .08, to: 600 }); shatter(at + .32); sorryHorns(at + .7); }),
+  coffee: mishap(at => { if (clip('brew-smash', at, .8)) return; tone(1400, at, .3, { gain: .08, to: 600 }); shatter(at + .32); sorryHorns(at + .7); }),
   // the glass slips, and lands
   refined: mishap(at => { tone(1900, at, .34, { gain: .1, to: 520 }); shatter(at + .36, .9); tone(110, at + .36, .14, { gain: .3, to: 60 }); }),
   // a fuse that fizzles into one sad little pop
@@ -523,7 +523,8 @@ const TABLE = {
 // Turf gives more under a tile than a table does: a deep thump, the knock of the tile, then the grass settling
 const turf = () => { tone(260, 0, .24, { type: 'triangle', gain: .8, to: 88 }); tone(640, 0, .07, { type: 'triangle', gain: .27, to: 250 }); brush(0, .03, 1500, 800, 1.2); brush(.03, .17, 2700, 1000, .34); };
 const TICK = { contemporary: 2.1, space: 2.1 }; // soft sounds that need a little more
-const tap = theme => { if (TICK[theme]) { through(speaker(), TICK[theme], () => knock(theme)); return; } knock(theme); };
+const CUPS = ['brew-cup1', 'brew-cup2', 'brew-cup3'], setDown = () => clip(CUPS[randomInt(3)], 0, .6); // a real cup on its saucer, never quite the same way
+const tap = theme => { if (theme === 'coffee' && setDown()) return; if (TICK[theme]) { through(speaker(), TICK[theme], () => knock(theme)); return; } knock(theme); };
 const knock = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
 // The other player rang the hurry-up clock: a clock races, a whistle blows or an alarm rings, and somebody loses patience
