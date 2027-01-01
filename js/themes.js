@@ -556,8 +556,11 @@ const neon = (d, c) => [[11, .11], [6.5, .22], [3.4, 1]].map(([w, o]) => `<path 
 // Pixcellent has two: Boops the hero and Sunshine the sidekick. Both are here, and mascots.js says which one is on the spring.
 const padded = (img, more) => img.replace('<image ', `<image ${more} `);
 const standing = (art, x, y, w, h, k = .85) => image(art, 800 + (x - 800) * k, 805 + (y - 805) * k, w * k, h * k); // small enough to keep their ears clear of the tiles
-// Every pose is a picture of the whole cat; js/mascots.js flips through them, and only "rest" shows while it's still
-const springCat = (name, sunny) => `<g class="cat ${name}"><g class="wind">${Array.from({ length: paint.WIND }, (_, i) => padded(standing(paint.scarf(sunny, i), 731, 728.2, 53.3, 61.5), `opacity="${i ? 0 : 1}"`).replace('style="', `style="animation-delay:${((i / paint.WIND - 1) * 2.1).toFixed(3)}s;`)).join('')}</g>${Object.keys(paint.POSES[name]).map(pose => padded(standing(paint[name](pose), 731, 679, 123, 127), `class="pose" data-pose="${pose}" opacity="${pose === 'rest' ? 1 : 0}"`)).join('')}${padded(standing(paint.goggles(sunny, false), 731, 683.1, 123, 41), 'class="up"')}${padded(standing(paint.goggles(sunny, true), 731, 707.7, 123, 41), 'class="down"')}</g>`;
+// Body, then arms and boots, then head, then scarf. js/mascots.js flips through the arms and faces; only "rest" shows while it's still.
+const springCat = (name, sunny) => {
+  const at = (art, more) => padded(standing(art, 731, 679, 123, 127), more), one = (part, id, art) => at(art, `class="${part}" data-at="${id.replace('>', '&gt;')}" opacity="${id === 'rest' ? 1 : 0}"`), reel = paint.reel(name);
+  return `<g class="cat ${name}"><g class="wind">${Array.from({ length: paint.WIND }, (_, i) => padded(standing(paint.scarf(sunny, i), 731, 728.2, 53.3, 61.5), `opacity="${i ? 0 : 1}"`).replace('style="', `style="animation-delay:${((i / paint.WIND - 1) * 2.1).toFixed(3)}s;`)).join('')}</g>${at(paint.body(sunny), '')}${reel.map(pose => one('pose', pose, paint.limbs(sunny, pose))).join('')}${[...new Set(reel.map(pose => paint.faceOf(name, pose)))].map(face => one('look', face, paint.head(sunny, face))).join('')}${at(paint.collar(sunny), '')}${padded(standing(paint.goggles(sunny, false), 731, 683.1, 123, 41), 'class="up"')}${padded(standing(paint.goggles(sunny, true), 731, 707.7, 123, 41), 'class="down"')}</g>`;
+};
 const cats = once(() => `<ellipse cx="800" cy="864" rx="50" ry="8" fill="#000" opacity=".3"/><g class="coil">${image(paint.spring(), 761, 803, 78, 63)}</g><g class="all">${springCat('sunshine', true)}${springCat('boops', false)}</g>`);
 export const FIGURES = {
   space: figure(ASTRONAUT, 30, .25),

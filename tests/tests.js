@@ -3,8 +3,8 @@ import { buildDeck, shuffle, randomInt, createMatch, play, viewFor, scoreRound, 
 import { recordFrom, saveMatch, loadHistory, removeMatch, importHistory, clearHistory, playerStats, highlights, toCSV } from '../js/stats.js';
 import { createRoom, joinRoom, playInRoom, nudgeInRoom, rematchInRoom, memoryTransport } from '../js/room.js';
 import { THEMES, lookFor, scene, backArt, motif, emblem, FIGURES } from '../js/themes.js';
-import { MOVES, ACTS, mascot } from '../js/mascots.js';
-import { POSES } from '../js/pixelart.js';
+import { MOVES, mascot } from '../js/mascots.js';
+import { POSES, ACTS, film, hops, faceOf } from '../js/pixelart.js';
 import { TURN, CLEAR, OHNO, LEVELS } from '../js/sound.js';
 
 const tests = [];
@@ -331,7 +331,13 @@ test('Pixcellent’s two cats each have a fluttering scarf and goggles that go u
   // Their arms: every pose asked for is drawn, in time order, and the two cats never move alike
   for (const [cat, acts] of Object.entries(ACTS)) for (const steps of [acts.tap, acts.away, acts.here, acts.ohno, ...acts.hops]) { ok(steps.every(([pose, at], i) => POSES[cat][pose] && at < 1 && at >= (i ? steps[i - 1][1] : 0)), `${cat} ${show(steps)}`); }
   for (const what of ['tap', 'away', 'here']) { ok(ACTS.boops[what].length > 2); ok(show(ACTS.boops[what]) !== show(ACTS.sunshine[what]), what); }
-  same((mascot('pixel').match(/class="pose"[^>]*opacity="1"/g) || []).length, 2, 'only the resting pose shows');
+  for (const part of ['pose', 'look']) same((mascot('pixel').match(new RegExp(`class="${part}"[^>]*opacity="1"`, 'g')) || []).length, 2, `only the resting ${part} shows`);
+  // Every in-between picture an act asks for is there, in time order, and everyone ends up standing still
+  for (const cat of ['boops', 'sunshine']) {
+    const own = FIGURES.pixel.split(`class="cat ${cat}">`)[1].split('class="cat ')[0], has = (part, at) => own.includes(`class="${part}" data-at="${at.replace('>', '&gt;')}"`), a = ACTS[cat];
+    for (const [steps, ms] of [[a.tap, 900], [a.away, 800], [a.here, 1150], [a.ohno, 1300], [hops(cat, 6), 2880]]) { const all = film(steps, ms);
+      same(all.at(-1)[0], 'rest'); all.forEach(([pose, at], i) => { ok(has('pose', pose) && has('look', faceOf(cat, pose)), `${cat} has no ${pose}`); ok(at >= 0 && at < 1 && (!i || at > all[i - 1][1]), `${cat} ${pose} is out of order`); }); }
+  }
   ok(MOVES.pixel.swap); ok(/data-cat="boops" data-goggles="up"/.test(mascot('pixel'))); ok(!/data-cat/.test(mascot('code')));
 });
 test('"Surprise me" gives every round a new look, in an order both phones agree on', () => {

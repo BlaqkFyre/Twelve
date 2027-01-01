@@ -167,30 +167,73 @@ export const back = () => {
 };
 // A whole cat, standing, without goggles or the loose end of the scarf: 60 by 62
 const MID = 32;
-// How each cat holds itself: [elbow, hand] for the left and right arm, and how far each boot is from where it stands.
-// Boops is the hero: winds up, punches the sky, lands like one. Sunshine is all flap: hugs in tight, then throws both arms about.
-const STAND = [[-11, 45], [-12, 48]], stands = [STAND, STAND.map(([x, y]) => [-x, y])];
+// How each cat holds itself: [elbow, paw] for the left and right arm, how far each boot is from where it stands, and its face.
+// Boops is the hero: fists on hips, one fist at the sky, chin up. Sunshine is carefree: arms loose, swaying, eyes shut with joy.
 export const POSES = {
-  boops: { rest: { arms: stands },
-    wind: { arms: [[[-13, 43], [-17, 47]], [[12, 46], [8, 49]]], boots: [[-1, 0], [1, 0]] },
-    punch: { arms: [[[-13, 45], [-10, 49]], [[16, 38], [21, 27]]], boots: [[0, 1], [1, -4]] },
-    other: { arms: [[[-16, 38], [-21, 27]], [[13, 45], [10, 49]]], boots: [[-1, -4], [0, 1]] },
-    fall: { arms: [[[-14, 40], [-20, 37]], [[13, 45], [18, 49]]], boots: [[-1, -2], [2, 0]] } },
-  sunshine: { rest: { arms: stands },
-    wind: { arms: [[[-10, 46], [-4, 46]], [[10, 46], [4, 46]]], boots: [[1, 0], [-1, 0]] },
-    high: { arms: [[[-16, 37], [-21, 29]], [[16, 37], [21, 29]]], boots: [[-3, -2], [3, -2]] },
-    wide: { arms: [[[-15, 41], [-21, 41]], [[15, 41], [21, 41]]], boots: [[-2, 0], [2, 0]] },
-    low: { arms: [[[-14, 45], [-18, 50]], [[14, 45], [18, 50]]], boots: [[-3, -1], [3, -1]] } },
+  boops: { rest: { arms: [[[-16, 45], [-10.5, 49]], [[16, 45], [10.5, 49]]], boots: [[-1, 0], [1, 0]] },
+    ready: { arms: [[[-15, 43], [-15, 50]], [[13, 46], [7, 46]]], boots: [[-1, 0], [1, 0]], face: 'brave' },
+    punch: { arms: [[[-16, 45], [-10.5, 49]], [[17, 38], [20, 26]]], boots: [[0, 1], [1, -4]], face: 'brave' },
+    other: { arms: [[[-17, 38], [-20, 26]], [[16, 45], [10.5, 49]]], boots: [[-1, -4], [0, 1]], face: 'brave' },
+    glide: { arms: [[[-15, 43], [-21, 45]], [[17, 39], [22, 32]]], boots: [[-3, 0], [1, -3]], face: 'brave' },
+    land: { arms: [[[-16, 41], [-22, 41]], [[14, 47], [13, 53]]], boots: [[-3, 0], [3, 0]], face: 'brave' },
+    oops: { arms: [[[-14, 46], [-6, 45]], [[14, 46], [6, 45]]], face: 'oops' } },
+  sunshine: { rest: { arms: [[[-14, 45], [-16.5, 50]], [[14, 45], [16.5, 50]]] },
+    hug: { arms: [[[-14, 46], [-5, 46]], [[14, 46], [5, 46]]], boots: [[1, 0], [-1, 0]], face: 'joy' },
+    high: { arms: [[[-16, 38], [-20, 27]], [[16, 38], [20, 27]]], boots: [[-3, -2], [3, -2]], face: 'joy' },
+    left: { arms: [[[-16, 39], [-22, 31]], [[15, 43], [21, 47]]], boots: [[-4, -2], [1, 0]], face: 'joy' },
+    right: { arms: [[[-15, 43], [-21, 47]], [[16, 39], [22, 31]]], boots: [[-1, 0], [4, -2]], face: 'joy' },
+    float: { arms: [[[-16, 42], [-22.5, 39]], [[16, 42], [22.5, 39]]], boots: [[-2, -1], [2, -1]], face: 'joy' },
+    oops: { arms: [[[-15, 42], [-21, 46]], [[15, 42], [21, 46]]], boots: [[1, 0], [-1, 0]], face: 'oops' } },
 };
-const cat = (P, sunny, { arms, boots = [[0, 0], [0, 0]] }) => {
-  const c = canvas(60, 62), X = MID, F = P.fur, sides = [-1, 1];
+// What their arms, boots and faces do while the whole cat bounces: [pose, when it arrives, 0 to 1].
+// Boops strikes one strong shape at a time; Sunshine never stops swaying.
+export const ACTS = {
+  boops: { tap: [['ready', .14], ['punch', .38], ['land', .74]], away: [['ready', 0], ['punch', .24], ['glide', .58]], here: [['glide', 0], ['land', .45], ['ready', .66]],
+    hops: [[['ready', .14], ['punch', .46]], [['ready', .14], ['other', .46]]], ohno: [['oops', .1]] },
+  sunshine: { tap: [['hug', .13], ['high', .34], ['left', .5], ['right', .66]], away: [['hug', 0], ['high', .22], ['left', .42], ['right', .64]], here: [['float', 0], ['left', .18], ['right', .34], ['hug', .48], ['high', .62], ['float', .78]],
+    hops: [[['hug', .14], ['high', .5]], [['left', .2], ['right', .62]]], ohno: [['oops', .1]] },
+};
+export const hops = (name, n) => range(n).flatMap(i => ACTS[name].hops[i % 2].map(([pose, at]) => [pose, (i + at) / n]));
+// Two pictures between one pose and the next, so a paw swings round in a curve instead of jumping. 'a>b:1' is a third of the way from a to b.
+export const BETWEEN = 2;
+const poseOf = (name, pose) => {
+  const [pair, step] = pose.split(':'), [a, b] = pair.split('>').map(p => POSES[name][p]); if (!b) return a;
+  const k = step / (BETWEEN + 1), mix = (p, q) => p + (q - p) * k, both = (p, q) => p.map((v, i) => mix(v, q[i])), still = [[0, 0], [0, 0]];
+  return { arms: a.arms.map(([e, h], i) => { const [e2, h2] = b.arms[i], out = (i ? 1 : -1) * Math.sin(k * Math.PI) * Math.hypot(h2[0] - h[0], h2[1] - h[1]) * .16, [hx, hy] = both(h, h2); return [both(e, e2), [hx + out, hy]]; }),
+    boots: (a.boots || still).map((v, i) => both(v, (b.boots || still)[i]).map(Math.round)) };
+};
+// The steps of an act as single pictures, in-betweens and all: [picture, when, 0 to 1]. Each in-between shows for about two blinks of the screen.
+export const film = (steps, ms) => {
+  const all = [...(steps[0][1] ? [['rest', 0]] : []), ...steps, ['rest', Math.max(.93, (1 + steps.at(-1)[1]) / 2)]];
+  return all.flatMap(([pose, at], i) => { if (!i) return [[pose, at]]; const [from, before] = all[i - 1], d = Math.min(38 / ms, (at - before) / (BETWEEN + 1)), flip = from > pose;
+    return [...range(BETWEEN).map(k => [flip ? `${pose}>${from}:${BETWEEN - k}` : `${from}>${pose}:${k + 1}`, at - d * (BETWEEN - k)]), [pose, at]]; });
+};
+export const reel = name => { const a = ACTS[name]; return [...new Set(['rest', ...[a.tap, a.away, a.here, a.ohno, hops(name, 3), hops(name, 2)].flatMap(steps => film(steps, 900).map(([pose]) => pose))])]; };
+export const faceOf = (name, pose) => { const [pair, step] = pose.split(':'), ends = pair.split('>'); return POSES[name][ends[step > BETWEEN / 2 ? 1 : 0]].face || 'rest'; };
+const catOf = sunny => (sunny ? SUNSHINE : BOOPS);
+// Each cat is four pictures, 60 by 62, laid on top of each other: tail and body, limbs, head, and the scarf round its neck
+export const body = sunny => {
+  const c = canvas(60, 62), P = catOf(sunny), X = MID, F = P.fur;
   part(c, P.line, p => { p.blobs([[46, 50, 3], [49, 48, 3], [51, 44.5, 3], [51.5, 40.5, 3]], F); p.blobs([[51, 37, 3]], P.light); });
   part(c, P.line, p => { p.blobs([[X, 43, 8.2], [X, 47, 8.6]], F); p.blobs([[X, 47.5, 5.8]], P.light, { dither: .5 }); });
-  for (const s of sides) part(c, P.line, p => { const [bx, by] = boots[s < 0 ? 0 : 1], x = X + Math.round(s * 5) - 3 + bx; p.blobs([[X + s * 5.4 + bx, 57 + by, 4.6], [X + s * 6.4 + bx, 57.6 + by, 4.4]], P.boot, { squash: .78 }); p.rect(x, 52 + by, 7, 2, P.cuff[0]); p.rect(x, 53 + by, 7, 1, P.cuff[1]); });
-  for (const s of sides) part(c, P.line, p => {
-    const [[ex, ey], [hx, hy]] = arms[s < 0 ? 0 : 1], far = arms !== stands, mid = (a, b) => (a + b) / 2;
-    p.blobs(far ? [[X + s * 9, 42, 3], [X + mid(s * 9, ex), mid(42, ey), 2.8], [X + ex, ey, 2.7], [X + mid(ex, hx), mid(ey, hy), 2.6]] : [[X + s * 9, 42, 3], [X + ex, ey, 2.8]], F); p.blobs([[X + hx, hy, far ? 3.5 : 3.3]], ['#c4ccec', '#eef2ff', '#ffffff']);
+  if (sunny) speckle(c, BODY_PEBBLES, P.pebble, F);
+  return c;
+};
+// An arm is one smooth curve from shoulder to paw, a little plumper at the top, with a mitten on the end
+export const limbs = (sunny, pose = 'rest') => {
+  const c = canvas(60, 62), P = catOf(sunny), X = MID, { arms, boots = [[0, 0], [0, 0]] } = poseOf(sunny ? 'sunshine' : 'boops', pose);
+  for (const s of [-1, 1]) part(c, P.line, p => { const [bx, by] = boots[s < 0 ? 0 : 1], x = X + Math.round(s * 5) - 3 + bx; p.blobs([[X + s * 5.4 + bx, 57 + by, 4.6], [X + s * 6.4 + bx, 57.6 + by, 4.4]], P.boot, { squash: .78 }); p.rect(x, 52 + by, 7, 2, P.cuff[0]); p.rect(x, 53 + by, 7, 1, P.cuff[1]); });
+  for (const s of [-1, 1]) part(c, P.line, p => {
+    const [[ex, ey], [hx, hy]] = arms[s < 0 ? 0 : 1], sx = s * 7.5, sy = 41.5, cx = ex * 2 - (sx + hx) / 2, cy = ey * 2 - (sy + hy) / 2; // the curve passes through the elbow
+    const curve = k => [X + sx * (1 - k) ** 2 + 2 * cx * k * (1 - k) + hx * k * k, sy * (1 - k) ** 2 + 2 * cy * k * (1 - k) + hy * k * k], [wx, wy] = curve(.86), a = Math.atan2(hy + .01 - wy, X + hx - wx);
+    p.blobs(range(13).map(i => [...curve(i / 13), 3.5 - i * .055]), P.fur, { dither: .35 });
+    p.blobs([[X + hx, hy, 3.7], [X + hx + Math.cos(a) * .9, hy + Math.sin(a) * .9, 3.5], [X + hx + Math.cos(a - s * 1.5) * 2.5, hy + Math.sin(a - s * 1.5) * 2.5, 1.7]], ['#b9c3ea', '#e6ecff', '#ffffff', '#ffffff'], { dither: .3 });
   });
+  return c;
+};
+// face: 'rest', 'brave' for Boops (brows down, a sure grin) or 'joy' for Sunshine (eyes shut, laughing), and 'oops' for both
+export const head = (sunny, face = 'rest') => {
+  const c = canvas(60, 62), P = catOf(sunny), X = MID, F = P.fur, sides = [-1, 1], dots = (list, colour) => list.forEach(([x, y]) => c.dot(X + x, y, colour));
   part(c, P.line, p => {
     for (const s of sides) if (sunny) { p.poly([[X + s * 17.5, 4], [X + s * 15, 18], [X + s * 4, 9.5]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 15.4, 7.4], [X + s * 13.6, 14.6], [X + s * 8.4, 10.8]], P.ear); p.poly([[X + s * 17.5, 4], [X + s * 16.6, 8.4], [X + s * 13.6, 6]], P.pebble[1]); } // wider ears with dipped tips
       else { p.poly([[X + s * 16, 2], [X + s * 15.5, 17], [X + s * 4, 9]], F[s < 0 ? 3 : 2]); p.poly([[X + s * 14, 6], [X + s * 13.5, 14], [X + s * 8, 10.5]], P.ear); }
@@ -198,14 +241,30 @@ const cat = (P, sunny, { arms, boots = [[0, 0], [0, 0]] }) => {
     if (!sunny) { for (const s of sides) { p.rect(s < 0 ? X - 17 : X + 13, 26, 3, 1, P.mark); p.rect(s < 0 ? X - 16 : X + 12, 29, 3, 1, P.mark); p.rect(X - 1 + s * 5, 11, 2, 3, P.mark); } p.rect(X - 1, 10, 2, 5, P.mark); } // forehead stripes, seen when the goggles are down
     p.blobs([[X - 3.5, 30, 4.6], [X + 3.5, 30, 4.6], [X, 31.5, 4]], P.light, { dither: .4 });
   });
-  if (sunny) { speckle(c, HEAD_PEBBLES, P.pebble, F); speckle(c, BODY_PEBBLES, P.pebble, F); }
-  for (const s of sides) { eye(c, X + s * 6.6, 23.5, 4.1, 5.1, P, s); c.rect(X + Math.round(s * 11.6) - 1, 29, 3, 1, '#ff8c8c'); }
-  c.rect(X - 1, 28, 3, 1, '#ff6c88'); c.dot(X, 29, '#d8486c'); [[0, 30], [-1, 31], [-2, 31], [1, 31], [2, 31], [-3, 30], [3, 30]].forEach(([x, y]) => c.dot(X + x, y, P.line)); c.dot(X, 32, '#e0506c');
+  if (sunny) speckle(c, HEAD_PEBBLES, P.pebble, F);
+  for (const s of sides) {
+    if (face === 'joy') for (let i = -4; i <= 4; i++) { const y = 22 + Math.round(i * i * .2); c.rect(X + Math.round(s * 6.6) + i - (s < 0 ? 1 : 0), y, 1, 2, P.line); }
+    else eye(c, X + s * 6.6, 23.5, 4.1, 5.1, P, s);
+    if (face === 'brave') for (let i = 0; i < 9; i++) { const x = X + s * (3 + i) - (s < 0 ? 1 : 0), y = 19 - Math.floor(i * .3); c.rect(x, 17, 1, Math.max(0, y - 17), F[s < 0 ? 3 : 2]); c.rect(x, y, 1, 2, P.line); } // the lids come down to a set brow
+    const wide = face === 'joy' ? 4 : 3; c.rect(X + Math.round(s * 11.6) - 1, face === 'joy' ? 28 : 29, wide, face === 'joy' ? 2 : 1, '#ff8c8c');
+  }
+  c.rect(X - 1, 28, 3, 1, '#ff6c88'); c.dot(X, 29, '#d8486c');
+  if (face === 'joy') { c.rect(X - 4, 30, 9, 1, P.line); c.rect(X - 3, 31, 7, 1, '#ffffff'); c.rect(X - 3, 32, 7, 1, '#a01c40'); c.rect(X - 2, 33, 5, 1, '#ff7c94'); dots([[-5, 29], [5, 29], [-4, 31], [4, 31], [-4, 32], [4, 32], [-3, 33], [3, 33], [-2, 34], [-1, 34], [0, 34], [1, 34], [2, 34]], P.line); }
+  else if (face === 'oops') { c.rect(X - 1, 31, 3, 2, '#a01c40'); dots([[-1, 30], [0, 30], [1, 30], [-2, 31], [2, 31], [-2, 32], [2, 32], [-1, 33], [0, 33], [1, 33]], P.line); }
+  else if (face === 'brave') { c.rect(X - 3, 30, 7, 1, P.line); c.rect(X - 2, 31, 5, 1, '#ffffff'); c.rect(X - 2, 32, 5, 1, '#a01c40'); dots([[-4, 29], [4, 29], [5, 28], [-3, 31], [3, 31], [-3, 32], [3, 32], [-2, 33], [-1, 33], [0, 33], [1, 33], [2, 33]], P.line); }
+  else if (sunny) { dots([[-3, 30], [-2, 30], [-1, 30], [0, 30], [1, 30], [2, 30], [3, 30], [-2, 31], [2, 31], [-1, 32], [0, 32], [1, 32]], P.line); dots([[-1, 31], [0, 31], [1, 31]], '#ff6c88'); } // a small open smile
+  else dots([[0, 30], [-1, 31], [-2, 31], [1, 31], [2, 31], [3, 30], [4, 29], [-3, 30]], P.line); // one corner up: quietly sure of itself
+  return c;
+};
+export const collar = sunny => {
+  const c = canvas(60, 62), P = catOf(sunny), X = MID;
   part(c, P.line, p => p.paint(0, 34, 60, 42, [P.line], (x, y) => { const e = Math.abs(x + .5 - X), d = y + .5 - 37.6 + e * e * .012; if (e < 11 && Math.abs(d) < 2.7) p.dot(x, y, woolly(P, .84 - (d + 2.6) / 7 - (x - X) / 60, x + y * .5)); }, 0));
   part(c, P.line, p => p.blobs([[23.5, 39, 3.3]], P.stripe || P.scarf, { dither: .4 }));
   return c;
 };
-export const boops = (pose = 'rest') => cat(BOOPS, false, POSES.boops[pose]), sunshine = (pose = 'rest') => cat(SUNSHINE, true, POSES.sunshine[pose]);
+// A whole cat in one picture, for anywhere it stands still
+const whole = (sunny, pose = 'rest') => [limbs(sunny, pose), head(sunny, faceOf(sunny ? 'sunshine' : 'boops', pose)), collar(sunny)].reduce((all, part) => all.stamp(part, 0, 0), body(sunny));
+export const boops = pose => whole(false, pose), sunshine = pose => whole(true, pose);
 // Goggles, resting on the brow or pulled down over the eyes: 60 by 20, and 12 pixels lower when they're down
 export const goggles = (sunny, down) => {
   const c = canvas(60, 20), P = sunny ? SUNSHINE : BOOPS, wide = down ? 16.4 : 14.6;

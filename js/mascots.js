@@ -2,6 +2,7 @@
 // Nothing here runs while it's still, and every piece tidies itself away, so a resting table costs nothing. The one exception
 // is the scarf on Pixcellent's cats, which flutters in css/styles.css: a small flip-book, redrawn about six times a second.
 import { FIGURES } from './themes.js';
+import { ACTS, film, hops, faceOf } from './pixelart.js';
 
 const range = n => Array.from({ length: n }, (_, i) => i);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -79,9 +80,9 @@ export const MOVES = {
     tap: [squash()], cheer: [hop(30, 540, 2), sway(6, 540, 2)],
     up: [SAY('quack', '#fff', '#1a2a22')], few: 1, out: [SAY('✓', '#1f9d55', '#fff'), BIT('#46e58b'), BIT('#ff7ad9')], rain: [BIT('#46e58b'), BIT('#6cb6ff'), BIT('#ff7ad9'), BIT('#ffb454')] },
   pixel: { say: ['Boing! One bounce, and the goggles drop down. The next tap pops them back up', 'One cat springs away and the other lands in its place'],
-    tap: [['coil', '50% 100%', ['none', 'scale(1,.62)', 'scale(1,1.2)', 'none'], 560, { ease: 'steps(3)' }], ['all', '50% 100%', ['none', 'translateY(26px)', 'translateY(-46px)', 'translateY(-34px)', 'none'], 700, { ease: 'steps(4)' }],
+    tap: [['coil', '50% 100%', ['none', 'scale(1,.62)', 'scale(1,1.2)', 'none'], 560, { ease: 'steps(3)' }], ['all', '50% 100%', ['none', 'translateY(26px)', 'translateY(-46px)', 'translateY(-34px)', 'none'], 700, { ease: 'steps(8)' }],
       ['down', '50% 50%', ['translateY(-21px)', 'translateY(-21px)', 'translateY(-23px)', 'none', 'translateY(4px)', 'none'], 800], ['up', '50% 50%', ['translateY(21px)', 'translateY(21px)', 'translateY(21px)', 'translateY(-7px)', 'none'], 800]],
-    swap: true, cheer: [['coil', '50% 100%', ['none', 'scale(1,.6)', 'scale(1,1.24)', 'none'], 480, { times: 3, ease: 'steps(3)' }], ['all', '50% 50%', ['none', 'translateY(28px)', 'translateY(-64px)', 'none'], 480, { times: 3, ease: 'steps(4)' }]],
+    swap: true, cheer: [['coil', '50% 100%', ['none', 'scale(1,.6)', 'scale(1,1.24)', 'none'], 480, { times: 3, ease: 'steps(3)' }], ['all', '50% 50%', ['none', 'translateY(28px)', 'translateY(-64px)', 'none'], 480, { times: 3, ease: 'steps(8)' }]],
     out: [PIXEL('#ffd23f'), PIXEL('#7cf0cf'), PIXEL('#ff7fb0')], rain: [PIXEL('#ffd23f'), PIXEL('#7cf0cf'), PIXEL('#ff7fb0'), PIXEL('#fff')] },
   coffee: { say: ['Cup rocks and a heart of steam rises', 'Clinks from side to side in a cloud of hearts'],
     tap: [['all', '50% 100%', ['none', 'rotate(-6deg)', 'rotate(5deg)', 'rotate(-2deg)', 'none'], 700], ['steam', '50% 100%', ['none', 'translateY(-16px) scale(1.1,1.2)', 'none'], 900]],
@@ -112,19 +113,13 @@ const dressDuo = f => { f.dataset.cat = duo.cat; f.dataset.goggles = duo.goggles
 // One springs up and off to the right while the other drops in from the left, lands with a squash and settles
 const AWAY = ['none', 'translateY(20px) scale(1.08,.86)', 'translate(30px,-120px) rotate(14deg)', 'translate(96px,-170px) rotate(50deg)', 'translate(150px,-130px) rotate(95deg)'];
 const HERE = ['translate(-150px,-130px) rotate(-60deg)', 'translate(-80px,-175px) rotate(-26deg)', 'translate(-26px,-110px) rotate(-8deg)', 'translateY(26px) scale(1.1,.84)', 'translateY(-26px) scale(.97,1.04)', 'translateY(8px) scale(1.03,.95)', 'none'];
-// What their arms and boots do meanwhile: [pose, when it starts, 0 to 1]. Poses are drawn in js/pixelart.js.
-// Boops punches the sky with one fist at a time; Sunshine flaps both arms all the way up and down.
-export const ACTS = {
-  boops: { tap: [['wind', .19], ['punch', .39], ['fall', .62], ['wind', .78]], away: [['wind', 0], ['punch', .25], ['fall', .6]], here: [['fall', 0], ['wind', .46], ['punch', .58], ['wind', .8]],
-    hops: [[['wind', .2], ['punch', .48]], [['wind', .2], ['other', .48]]], ohno: [['wind', .1]] },
-  sunshine: { tap: [['wind', .19], ['high', .39], ['wide', .49], ['low', .58], ['wide', .68], ['wind', .78]], away: [['wind', 0], ['high', .25], ['low', .42], ['high', .58], ['low', .74]], here: [['high', 0], ['low', .12], ['high', .24], ['low', .36], ['wind', .46], ['high', .58], ['wide', .7], ['wind', .8]],
-    hops: [[['wind', .2], ['high', .45], ['low', .72]], [['wind', .2], ['wide', .45], ['high', .72]]], ohno: [['wind', .1]] },
-};
-const hops = (cat, n) => range(n).flatMap(i => ACTS[cat].hops[i % 2].map(([pose, at]) => [pose, (i + at) / n]));
+// What their arms, boots and faces do meanwhile is in js/pixelart.js. Each picture waits unseen, and only its turn is shown.
 function act(box, cat, steps, ms, delay = 0) {
-  const all = [...(steps[0][1] ? [['rest', 0]] : []), ...steps, ['rest', 1]];
-  box.querySelectorAll(`.${cat} .pose`).forEach(el => {
-    if (all.some(([pose]) => pose === el.dataset.pose)) el.animate(all.map(([pose, offset]) => ({ offset, opacity: pose === el.dataset.pose ? 1 : 0, easing: 'step-end' })), { duration: ms, delay, fill: 'backwards' });
+  const all = film(steps, ms);
+  for (const [part, name] of [['pose', pose => pose], ['look', pose => faceOf(cat, pose)]]) box.querySelectorAll(`.${cat} .${part}`).forEach(el => {
+    const on = all.map(([pose]) => name(pose) === el.dataset.at); if (!on.some(Boolean)) return;
+    const frames = all.map(([, offset], i) => ({ offset, opacity: on[i] ? 1 : 0, easing: 'step-end' })).filter((f, i) => !i || f.opacity !== (on[i - 1] ? 1 : 0)); // only the moments it changes
+    el.animate([...frames, { offset: 1, opacity: frames.at(-1).opacity }], { duration: ms, delay, fill: 'backwards' });
   });
 }
 function swap(box) {
