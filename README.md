@@ -46,17 +46,17 @@ Plain HTML, CSS and JavaScript: no build step and nothing to install.
 | `js/sounds/` | Voices, instruments and everyday noises (credits below) |
 
 ### Sound credits
-Voices ("Ho ho ho!", "Sew good!"): Kokoro text-to-speech (Apache 2.0). "Hurry up!" and "Go, go, go!" are voice actors Jeffrey M. Smith and Giselle, from [Kenney](https://kenney.nl)'s Voiceover Pack (CC0), and the cups, plates and breaking china are from Kenney's Impact Sounds (CC0). These recordings from Freesound are all CC0:
+Voices ("Ho ho ho!", "Sew good!"): Kokoro text-to-speech (Apache 2.0). "Hurry up!" and "Go, go, go!" are voice actors Jeffrey M. Smith and Giselle, from [Kenney](https://kenney.nl)'s Voiceover Pack (CC0), and the cups, plates and breaking china are from Kenney's Impact Sounds and the cloth from Kenney's RPG Audio (both CC0). These recordings from Freesound are all CC0:
 - Stadium crowds for Touchdown and Cromulant: Millerntor stadium "Goal 01" (829455) and "Excited 01" (829453) by itmightgetloud, "19 Football Crowd - Reaction To Goal" (528799) by D.jones, Crowd Cheer (397434) by FoolBoyMedia, crowd 'oh' - disappointed (619007) by mrrap4food, Soccer stadium Oehh (494362) by Sandermotions
 - Referee's whistle (538422) by Rosa-Orenes256 and (218318) by SpliceSound; football hits (276600, 517744, 575418), player grunt (397276)
 - Australian ravens (555187) by dbache, Australian magpies (319767) by DangerLaef, kookaburra (841979) by soundofsong
-- Sewing machine (410616) by tutenchwimse
+- Sewing Machine Short 01 (699196) by Rudmer_Rotteveel
 - Sewing Pin Through Fabric (456772) by WavJunction.com
 - Hand Crank Music Box, G5 (732943) by moodyfingers
 - coffeegrinder (56563) by guitarguy1985, CoffeeMachine (824112) by derjuli, steam wand (538894) by AGFX, Coffee_espresso machine (504961) by Andra4
 - Egg Timer, Ticking, Ringing (468081) and Bicycle Bell Ringing (431320) by Kinoton
 - Shop door bell (494565) by 775noise, pouring boiling water into large cup 1 (740116) by FOSSarts, Stirring Cup Of Coffee (848940) by IENBA, Tea cup set down (460242) by TheHiraHira, MugClinks (547489) by sidequesting, mugs-clinking (835819) by BogumilaMerc
-- All the music (`all-`, `boom-`, `elf-`, `footy-song`, `fort-`, `gum-`, `jazz-`, `mobile-`, `sea-`, `snow-`, `swank-`, `xmas-`): arranged for TWELVE and played on instruments from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0). The tunes are traditional or out of copyright, such as Joplin, Offenbach, Rossini, Grieg, Strauss, Brahms, Mozart and "Waltzing Matilda", or original
+- All the music (`all-`, `boom-`, `elf-`, `footy-song`, `fort-`, `gum-`, `jazz-`, `mobile-`, `sea-`, `sew-tag`, `snow-`, `swank-`, `xmas-`): arranged for TWELVE and played on instruments from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0). The tunes are traditional or out of copyright, such as Joplin, Offenbach, Rossini, Grieg, Strauss, Brahms, Mozart and "Waltzing Matilda", or original
 
 The Ctrlfreak keyboard is from [Ben Burnes' Keyboard Sounds](https://abstractionmusic.com) (CC0).
 

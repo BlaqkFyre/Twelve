@@ -354,8 +354,8 @@ test('theme ids never change, so saved choices keep working', () => {
   const ids = THEMES.map(t => t.id);
   ['refined', 'hybrid', 'contemporary', 'forest', 'castle', 'snow', 'christmas', 'space', 'sea', 'footy', 'gridiron', 'matilda', 'quilt', 'code', 'pixel', 'coffee', 'jazz', 'mobile'].forEach(id => ok(ids.includes(id), `${id} is missing`));
 });
-test('every theme has three turn tunes, shared with no other theme', () => {
-  THEMES.forEach(({ id }) => same(TURN[id]?.length, 3, id));
+test('every theme has at least three turn tunes, shared with no other theme', () => {
+  THEMES.forEach(({ id }) => ok(TURN[id]?.length >= 3, `${id} has too few`));
   const all = Object.values(TURN).flat(); same(new Set(all).size, all.length, 'repeated tune');
 });
 test('every theme has its own sound for clearing a column', () => {
@@ -368,8 +368,8 @@ test('every theme has its own "oh no" for when the other player clears one', () 
 });
 
 test('no sound is used for two different moments, and each has a level', () => {
-  const all = THEMES.flatMap(({ id }) => [CLEAR[id], OHNO[id], ...TURN[id]]); same(new Set(all).size, THEMES.length * 5, 'used twice');
-  THEMES.forEach(({ id }) => { same(LEVELS[id]?.length, 5, id); ok(LEVELS[id].every(n => n > .2 && n < 5), `${id} is far too loud or quiet`); });
+  const all = THEMES.flatMap(({ id }) => [CLEAR[id], OHNO[id], ...TURN[id]]); same(new Set(all).size, all.length, 'used twice');
+  THEMES.forEach(({ id }) => { same(LEVELS[id]?.length, 2 + TURN[id].length, id); ok(LEVELS[id].every(n => n > .2 && n < 5), `${id} is far too loud or quiet`); });
 });
 
 /* ---------- Statistics ---------- */

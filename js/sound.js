@@ -246,9 +246,9 @@ const clips = {}, VOICED = {
   sea: ['sea-clear', 'sea-harp', 'sea-dance'], matilda: ['gum-clear', 'gum-waltz', 'gum-shears', 'gum-magpie', 'gum-kookaburra'],
   refined: ['swank-rag', 'swank-serenade', 'swank-waltz'], hybrid: ['boom-gallop', 'boom-cancan', 'boom-king'],
   coffee: ['brew-grind', 'brew-steam', 'brew-door', 'brew-order', 'brew-smash', 'brew-cup1', 'brew-cup2', 'brew-cup3'],
-  quilt: ['sew-machine', 'sew-needle', 'sew-musicbox', 'sew-good', 'sew-jam'],
+  quilt: ['sew-machine', 'sew-needle', 'sew-tag', 'sew-good', 'sew-rip', 'sew-patch1', 'sew-patch2', 'sew-patch3'],
   jazz: ['jazz-encore', 'jazz-piano', 'jazz-bass', 'jazz-flugel', 'jazz-trombone'],
-  mobile: ['mobile-sweet', 'mobile-brahms', 'mobile-twinkle', 'mobile-jacques', 'mobile-sleepy'],
+  mobile: ['mobile-sweet', 'mobile-brahms', 'mobile-twinkle', 'mobile-jacques', 'mobile-sleepy', 'sew-musicbox'],
 };
 async function load(name) {
   if (clips[name]) return;
@@ -353,8 +353,10 @@ const allGreen = () => {
 // Patchwork again, from real recordings: a sewing machine, a needle and thread, and "Pop Goes the Weasel" (traditional)
 // on a music box, for its penny for a spool of thread. Clearing is a run of stitches, a snip and "Sew good!"
 const sewMachine = () => clip('sew-machine', 0, .6) || treadle();
-const needleThread = () => clip('sew-needle', 0, .55) || snipSnip();
+const needleThread = () => clip('sew-needle', 0, .34) || snipSnip();
 const penny = () => clip('sew-musicbox', 0, .4) || musicBox();
+// An old tag line (1899) on plucked strings, with stitches for a beat and the scissors for a full stop
+const tagLine = () => clip('sew-tag', 0, .8) || tune([523, 392, 392, 440, 392, 0, 494, 523].map(f => f || 30), .17, { type: 'triangle' });
 const sewGood = () => clip('sew-good', 0, .65) || zipUp();
 
 // Brings a gentle sound up to the level of the others
@@ -453,7 +455,7 @@ export const OHNO = {
   // flag on the play
   gridiron: mishap(at => clip('grid-flag', at, .8) || inStadium(() => { whistle(at, .1); whistle(at + .15, .36, .14); voices(at + .5, .75, [480, 820], { gain: .7, rise: .1, low: 95, high: 230, glide: .78, people: 20 }); })),
   // the machine jams
-  quilt: mishap(at => { if (clip('sew-jam', at, .6)) return; let t = at; for (let i = 0; i < 11; i++) { stitch(t, .4); t += .04 + i * .012; } tone(110, t, .3, { type: 'triangle', gain: .25, to: 55 }); }),
+  quilt: mishap(at => { if (clip('sew-rip', at, .55)) return; let t = at; for (let i = 0; i < 11; i++) { stitch(t, .4); t += .04 + i * .012; } tone(110, t, .3, { type: 'triangle', gain: .25, to: 55 }); }),
   // the build fails
   code: mishap(at => louder(2, () => { [[233, 0], [233, .16]].forEach(([f, late]) => tone(f, at + late, .11, { type: 'square', gain: .1 })); chip8([392, 370, 349, 330, 311, 294, 277, 262], at + .38, .06, .08); tone(82, at + .88, .3, { type: 'square', gain: .09, to: 55 }); })()),
   // a kookaburra finds it very funny
@@ -479,13 +481,13 @@ export const TURN = {
   pixel: [skipAlong, springs, treasure],
   coffee: [grindTamp, steamMilk, shopDoor],
   matilda: [recorded('gum-waltz', waltzing), shears, magpie],
-  quilt: [sewMachine, needleThread, penny],
+  quilt: [sewMachine, needleThread, tagLine],
   code: [typing, modem, buildPassed],
   footy: [goal, ballUp, cheerSquad],
   gridiron: [bigHit, snap, defence],
   contemporary: [slowDrive, slowDrop, slowArcade],
   jazz: [lateSet, stroll, blueNote],
-  mobile: [cradleSong, littleStar, brotherJohn],
+  mobile: [cradleSong, littleStar, brotherJohn, penny],
   space: [liftOff, radioCall, stardust],
   sea: [recorded('sea-harp', pearlHarp), whaleHello, recorded('sea-dance', bubbleDance)],
   christmas: [recorded('xmas-jingle', jingleBells), recorded('xmas-wish', weWishYou), recorded('xmas-joy', joyToTheWorld)],
@@ -508,7 +510,7 @@ export const LEVELS = {
   castle: [.99, .95, .9, .9, .9], christmas: [1.7, 2, .91, .9, .91], code: [1, 2.2, 1, 1.5, 2.5],
   coffee: [1.1, .98, 1.3, 1.1, 1.1], contemporary: [3.1, 2.6, 3.3, 3.5, 3.4], footy: [1, .95, .91, .91, .95],
   forest: [.95, .95, .91, .9, .91], gridiron: [1.05, .95, .87, .91, .91], hybrid: [1.7, 2.2, .91, .91, .91],
-  jazz: [1.3, 1.2, 1.1, 1, .91], matilda: [1, .9, .91, .91, .9], mobile: [1, .86, .93, .93, .94],
+  jazz: [1.3, 1.2, 1.1, 1, .91], matilda: [1, .9, .91, .91, .9], mobile: [1, .86, .93, .93, .94, 1],
   pixel: [2, 2.6, 2.6, 3.3, 2.9], quilt: [1.2, 1.7, 1.4, 1.5, 1], refined: [2.4, 1.9, .91, .9, .91],
   sea: [.97, 4.5, .9, 2.4, .9], snow: [2.6, 1.7, .9, .91, .9], space: [2.4, 2.1, 2.5, 2.3, 2.1],
 };
@@ -523,8 +525,9 @@ const TABLE = {
 // Turf gives more under a tile than a table does: a deep thump, the knock of the tile, then the grass settling
 const turf = () => { tone(260, 0, .24, { type: 'triangle', gain: .8, to: 88 }); tone(640, 0, .07, { type: 'triangle', gain: .27, to: 250 }); brush(0, .03, 1500, 800, 1.2); brush(.03, .17, 2700, 1000, .34); };
 const TICK = { contemporary: 2.1, space: 2.1 }; // soft sounds that need a little more
-const CUPS = ['brew-cup1', 'brew-cup2', 'brew-cup3'], setDown = () => clip(CUPS[randomInt(3)], 0, .6); // a real cup on its saucer, never quite the same way
-const tap = theme => { if (theme === 'coffee' && setDown()) return; if (TICK[theme]) { through(speaker(), TICK[theme], () => knock(theme)); return; } knock(theme); };
+const CUPS = ['brew-cup1', 'brew-cup2', 'brew-cup3'], PATCHES = ['sew-patch1', 'sew-patch2', 'sew-patch3'];
+const SET_DOWN = { coffee: () => clip(CUPS[randomInt(3)], 0, .6), quilt: () => clip(PATCHES[randomInt(3)], 0, .6) }; // real cups and cloth, never quite the same way twice
+const tap = theme => { if (SET_DOWN[theme]?.()) return; if (TICK[theme]) { through(speaker(), TICK[theme], () => knock(theme)); return; } knock(theme); };
 const knock = theme => { if (['footy', 'gridiron'].includes(theme)) { turf(); return; } const [f, to, length, type, hiss, pitch] = TABLE[theme] || WOOD; tone(f, 0, length, { type, gain: type === 'square' ? .22 : .7, to }); tone(f * 2.7, 0, length * .4, { gain: .13 }); brush(0, .022, pitch, pitch * .7, hiss * 2.2); };
 
 // The other player rang the hurry-up clock: a clock races, a whistle blows or an alarm rings, and somebody loses patience
