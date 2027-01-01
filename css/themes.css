@@ -7,7 +7,7 @@
 @font-face { font-family: "hybrid numbers"; src: url("fonts/hybrid-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 108%; }
 @font-face { font-family: "contemporary numbers"; src: url("fonts/contemporary-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 113%; }
 @font-face { font-family: "space numbers"; src: url("fonts/space-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 89%; }
-@font-face { font-family: "sea numbers"; src: url("fonts/sea-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 106%; }
+@font-face { font-family: "sea numbers"; src: url("fonts/sea-numbers.woff2") format("woff2"); font-display: swap; ascent-override: 84%; size-adjust: 111%; }
 @font-face { font-family: "footy numbers"; src: url("fonts/footy-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 89%; }
 @font-face { font-family: "gridiron numbers"; src: url("fonts/gridiron-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 92%; }
 @font-face { font-family: "matilda numbers"; src: url("fonts/matilda-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 99%; }
@@ -16,8 +16,9 @@
 @font-face { font-family: "forest numbers"; src: url("fonts/forest-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 90%; }
 @font-face { font-family: "castle numbers"; src: url("fonts/castle-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 115%; }
 @font-face { font-family: "castle numbers"; src: url("fonts/castle-letters.woff2") format("woff2"); font-display: swap; unicode-range: U+41-5A; }
-@font-face { font-family: "snow numbers"; src: url("fonts/snow-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 100%; }
-@font-face { font-family: "christmas numbers"; src: url("fonts/christmas-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "snow numbers"; src: url("fonts/snow-numbers.woff2") format("woff2"); font-display: swap; ascent-override: 97.7%; size-adjust: 103%; }
+@font-face { font-family: "christmas numbers"; src: url("fonts/christmas-numbers.woff2") format("woff2"); font-display: swap; ascent-override: 84%; size-adjust: 114%; }
+@font-face { font-family: "christmas numbers"; src: url("fonts/christmas-letters.woff2") format("woff2"); font-display: swap; unicode-range: U+41-5A; size-adjust: 112%; }
 @font-face { font-family: "jazz numbers"; src: url("fonts/jazz-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 103%; }
 @font-face { font-family: "mobile numbers"; src: url("fonts/mobile-numbers.woff2") format("woff2"); font-display: swap; size-adjust: 118%; }
 /* Start each theme card fresh, so the theme in use doesn't lend it these colours */
@@ -263,7 +264,7 @@
   --pop: .03em 0 0 rgb(255 255 255 / .95), .026em .015em 0 rgb(255 255 255 / .95), .015em .026em 0 rgb(255 255 255 / .95), 0 .03em 0 rgb(255 255 255 / .95), -.015em .026em 0 rgb(255 255 255 / .95), -.026em .015em 0 rgb(255 255 255 / .95), -.03em 0 0 rgb(255 255 255 / .95), -.026em -.015em 0 rgb(255 255 255 / .95), -.015em -.026em 0 rgb(255 255 255 / .95), 0 -.03em 0 rgb(255 255 255 / .95), .015em -.026em 0 rgb(255 255 255 / .95), .026em -.015em 0 rgb(255 255 255 / .95), 0 .03em .02em rgb(120 190 240 / .9), 0 .075em .05em rgb(30 84 150 / .35);
 }
 [data-theme="christmas"] {
-  --numbers: "christmas numbers", serif; --numbers-weight: 400; --numbers-stroke: .03em;
+  --numbers: "christmas numbers", serif; --numbers-weight: 400;
   --veil: rgb(9 18 42 / .36); --muted: #c3cfe6; --panel: #132448; --panel2: #1e3565; --panel-muted: #c3cfe6; --chip: rgb(10 20 46 / .86); --chart: #0e1b38;
   --p1: #7fe3ff; --p2: #ffcd68; --accent: #ecc061; --accent-ink: #1f1503;
   --btn-a: linear-gradient(#2c72b8, #174578); --btn-a-ink: #fff; --btn-b: linear-gradient(#d23a3f, #931c22); --btn-b-ink: #fff;

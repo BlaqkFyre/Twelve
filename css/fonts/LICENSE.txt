@@ -1,4 +1,4 @@
-The number fonts here are cut-down copies (numerals and a few letters, renamed) of these free fonts. All are under the SIL Open Font License 1.1, except Chewy and Luckiest Guy, which are under the Apache License 2.0. Both licences are below.
+The number fonts here are cut-down copies (numerals and a few letters, renamed) of these free fonts. All are under the SIL Open Font License 1.1, except Luckiest Guy, which is under the Apache License 2.0. Both licences are below.
 
 pixel-numbers: jersey-10
 Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
@@ -20,7 +20,8 @@ Copyright 2019 The Tilt Project Authors (https://github.com/googlefonts/Tilt-Fon
 space: audiowide
 Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Audiowide"
 
-sea: chewy
+sea: sansita-swashed (instance at weight 800)
+Copyright 2020 The Sansita Swashed Project Authors (https://github.com/Omnibus-Type/Sansita-Swashed)
 
 footy: anton
 Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
@@ -43,11 +44,14 @@ Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 castle: grenze-gotisch
 Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
 
-snow: ribeye
-Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
+snow: paytone-one
+Copyright 2011 The Paytone Project Authors (https://github.com/googlefonts/paytoneFont)
 
-christmas: emilys-candy
-Copyright (c) 2012, Font Diner (www.fontdiner.com),
+christmas: sansita (bold)
+Copyright 2016 The Sansita Project Authors (https://github.com/Omnibus-Type/Sansita)
+
+christmas-letters: caprasimo
+Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts)
 
 jazz: righteous
 Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Righteous"
