@@ -245,13 +245,13 @@ export const head = (sunny, face = 'rest') => {
   for (const s of sides) {
     if (face === 'joy') for (let i = -4; i <= 4; i++) { const y = 22 + Math.round(i * i * .2); c.rect(X + Math.round(s * 6.6) + i - (s < 0 ? 1 : 0), y, 1, 2, P.line); }
     else eye(c, X + s * 6.6, 23.5, 4.1, 5.1, P, s);
-    if (face === 'brave') for (let i = 0; i < 9; i++) { const x = X + s * (3 + i) - (s < 0 ? 1 : 0), y = 19 - Math.floor(i * .3); c.rect(x, 17, 1, Math.max(0, y - 17), F[s < 0 ? 3 : 2]); c.rect(x, y, 1, 2, P.line); } // the lids come down to a set brow
+    if (face === 'brave') for (let i = 0; i < 7; i++) { const x = X + s * (4 + i) - (s < 0 ? 1 : 0); c.rect(x, 17 - Math.round(i * .3), 1, 2, P.line); } // short brows, set but not cross
     const wide = face === 'joy' ? 4 : 3; c.rect(X + Math.round(s * 11.6) - 1, face === 'joy' ? 28 : 29, wide, face === 'joy' ? 2 : 1, '#ff8c8c');
   }
   c.rect(X - 1, 28, 3, 1, '#ff6c88'); c.dot(X, 29, '#d8486c');
   if (face === 'joy') { c.rect(X - 4, 30, 9, 1, P.line); c.rect(X - 3, 31, 7, 1, '#ffffff'); c.rect(X - 3, 32, 7, 1, '#a01c40'); c.rect(X - 2, 33, 5, 1, '#ff7c94'); dots([[-5, 29], [5, 29], [-4, 31], [4, 31], [-4, 32], [4, 32], [-3, 33], [3, 33], [-2, 34], [-1, 34], [0, 34], [1, 34], [2, 34]], P.line); }
   else if (face === 'oops') { c.rect(X - 1, 31, 3, 2, '#a01c40'); dots([[-1, 30], [0, 30], [1, 30], [-2, 31], [2, 31], [-2, 32], [2, 32], [-1, 33], [0, 33], [1, 33]], P.line); }
-  else if (face === 'brave') { c.rect(X - 3, 30, 7, 1, P.line); c.rect(X - 2, 31, 5, 1, '#ffffff'); c.rect(X - 2, 32, 5, 1, '#a01c40'); dots([[-4, 29], [4, 29], [5, 28], [-3, 31], [3, 31], [-3, 32], [3, 32], [-2, 33], [-1, 33], [0, 33], [1, 33], [2, 33]], P.line); }
+  else if (face === 'brave') { c.rect(X - 3, 30, 7, 1, P.line); c.rect(X - 2, 31, 6, 1, '#ffffff'); c.rect(X - 1, 32, 4, 1, '#ff7c94'); dots([[-4, 29], [4, 29], [5, 28], [-3, 31], [4, 31], [5, 30], [-2, 32], [3, 32], [-1, 33], [0, 33], [1, 33], [2, 33]], P.line); } // a big grin, higher on one side
   else if (sunny) { dots([[-3, 30], [-2, 30], [-1, 30], [0, 30], [1, 30], [2, 30], [3, 30], [-2, 31], [2, 31], [-1, 32], [0, 32], [1, 32]], P.line); dots([[-1, 31], [0, 31], [1, 31]], '#ff6c88'); } // a small open smile
   else dots([[0, 30], [-1, 31], [-2, 31], [1, 31], [2, 31], [3, 30], [4, 29], [-3, 30]], P.line); // one corner up: quietly sure of itself
   return c;
