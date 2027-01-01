@@ -248,6 +248,30 @@ const lines = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" 
 // A leafy branch reaching out to the side: [x, y, turn, size] for each leaf
 const sprig = (stem, leaf, vein, at) => lines('M24 12Q48 14 72-4', stem, 2) + at.map(([x, y, turn, s]) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path fill="${leaf}" d="M0 0Q5-9 20-8 15 5 0 0Z"/>${lines('M2-.6Q8-4 14-5', vein, 1)}</g>`).join('');
 const LEAVES = [[30, 12, -8, 1], [36, 13, 62, .85], [44, 11, -28, 1], [50, 10, 48, .85], [58, 6, -44, .95], [63, 3, 32, .8], [70, -3, -22, .8]];
+// Brrrilliant: a snowflake cut from ice. Every spike is two flat faces, each as bright as the way it's turned to the light.
+const ICE = ['#3f86cf', '#74b4ea', '#b4dcf8', '#e6f6ff', '#ffffff'];
+const crystal = (x, y, r) => {
+  const big = r > 12, faces = [], at = (px, py) => `${(x + px).toFixed(2)} ${(y + py).toFixed(2)}`;
+  const spike = (px, py, turn, long, wide) => {
+    const c = Math.cos(turn), n = Math.sin(turn), on = (u, v) => at(px + c * u - n * v, py + n * u + c * v);
+    for (const side of [-1, 1]) { const light = (n * side * -.55 - c * side * .83) * -1, tone = Math.max(0, Math.min(4, Math.round(2 - light * 2.3))); faces.push([tone, `M${on(0, 0)}L${on(long * .68, wide * side)} ${on(long, 0)}Z`]); }
+  };
+  for (let i = 0; i < 6; i++) {
+    const t = i * Math.PI / 3 - Math.PI / 2, c = Math.cos(t), n = Math.sin(t);
+    for (const [along, long, wide] of big ? [[.34, .34, .062], [.58, .27, .052]] : [[.45, .36, .09]]) for (const s of [-1, 1]) spike(c * r * along, n * r * along, t + s * Math.PI / 3, r * long, r * wide);
+    spike(0, 0, t, r, r * (big ? .085 : .12));
+  }
+  const d = faces.map(f => f[1]).join(''), hex = k => 'M' + [0, 1, 2, 3, 4, 5].map(i => at(Math.sin(i * Math.PI / 3) * r * k, -Math.cos(i * Math.PI / 3) * r * k)).join('L') + 'Z';
+  return `<path d="${d}" fill="#123a74" stroke="#123a74" stroke-width="${big ? 3.4 : 2.2}" stroke-linejoin="round"/>` + ICE.map((c, i) => `<path fill="${c}" d="${faces.filter(f => f[0] === i).map(f => f[1]).join('')}"/>`).join('')
+    + (big ? `<path d="${hex(.2)}" fill="#74b4ea" stroke="#123a74" stroke-width="1.1"/><path d="${hex(.12)}" fill="#fff"/>` : '');
+};
+// A fir branch bowed under snow, reaching out to the right
+const FIR = (() => {
+  const stem = t => [25 + 42 * t, 9 - 9 * Math.sin(t * 2.3) + 5 * t * t], dark = [], lit = [];
+  for (let i = 0; i <= 11; i++) { const t = i / 11, [x, y] = stem(t), [x2, y2] = stem(t + .02), turn = Math.atan2(y2 - y, x2 - x), long = 13 - 5.5 * t - (i % 2) * 1.6; for (const s of [-1, 1]) (s < 0 ? lit : dark).push(`M${x.toFixed(1)} ${y.toFixed(1)}L${(x + Math.cos(turn + s * .62) * long).toFixed(1)} ${(y + Math.sin(turn + s * .62) * long).toFixed(1)}`); }
+  const snow = [[33, .4, 4], [39, -2.6, 5], [46, -3.2, 4.6], [52.6, -2, 3.7], [58, .2, 2.7]], lumps = (up, more) => snow.map(([x, y, r]) => `M${x - r - more} ${y - up}a${r + more} ${(r + more) * .74} 0 1 1 ${(r + more) * 2} 0 ${r + more} ${(r + more) * .5} 0 1 1 ${-(r + more) * 2} 0Z`).join('');
+  return `<g fill="none" stroke-linecap="round"><path d="${dark.join('')}" stroke="#0f4a55" stroke-width="2.3"/><path d="${lit.join('')}" stroke="#238278" stroke-width="2.3"/><path d="M23 10Q43-7 67 5" stroke="#5a3b2a" stroke-width="2"/></g><path fill="#4d8ac6" d="${lumps(-.5, .8)}"/><path fill="#fff" d="${lumps(0, 0)}"/><g fill="#d9303f" stroke="#7d1226" stroke-width=".8"><circle cx="37" cy="9" r="2.7"/><circle cx="43" cy="7.4" r="2.7"/><circle cx="40.4" cy="12.2" r="2.7"/></g><g fill="#fff"><circle cx="36.2" cy="8.2" r=".8"/><circle cx="42.2" cy="6.6" r=".8"/><circle cx="39.6" cy="11.4" r=".8"/></g>`;
+})();
 const CRESTS = {
   forest: () => pair(sprig('#5b7a35', '#6fa544', '#3c5a22', LEAVES) + '<circle cx="46" cy="18" r="2.6" fill="#e0523f"/><circle cx="51" cy="20" r="2.6" fill="#c93b30"/>') + art(MOTIFS.forest.low, 1.4),
   castle: () => [1, -1].map(s => `<g transform="scale(${s} 1) translate(0 3) rotate(-70)"><path fill="#dfe5f2" d="M-2.6-66 0-74 2.6-66V34H-2.6Z"/><path fill="#aab4cc" d="M0-74 2.6-66V34H0Z"/><path fill="#e0a83a" d="M-9 34H9V38.5H-9ZM-2 38H2V50H-2Z"/><circle cy="52" r="3.6" fill="#e0a83a"/></g>`).join('')
@@ -260,7 +284,7 @@ const CRESTS = {
   code: () => pair(lines('M37-20Q45-20 45-12V-6Q45 0 52 0 45 0 45 6V12Q45 20 37 20', '#4fe08a', 4.4)) + lines('M62-8 72 0 62 8M-62-8-72 0-62 8', '#3f9c68', 3) + art(DUCK, 1.32, 0, 0),
   footy: () => pair(`<path fill="#13234b" d="M20-15H75L68 0 75 15H20Z"/><path fill="${'#d42a3c'}" d="M20-9.5H72.4L70.3-5H20ZM20 5H70.3L72.4 9.5H20Z"/><path fill="#ffc83a" d="M20-5H70.3L69-2H20ZM20 9.5H72.4L73.8 12.5H20Z"/>`) + art(BADGE, 1.36),
   gridiron: () => pair('<path fill="#ff7a1f" d="M24-16H76L70-7H24Z"/><path fill="#fff" d="M24-4H68L62 5H24Z"/><path fill="#ff7a1f" d="M24 8H60L54 17H24Z"/>') + `<circle r="26.5" fill="#15171d"/><circle r="26.5" fill="none" stroke="#fff" stroke-width="1.6"/>` + art(HELMET, 1.12, .5, .5),
-  snow: () => pair(lines('M30-6Q42-12 52-8M30 8Q40 16 52 12', 'currentColor', 1.8, 'opacity=".7"') + `<g transform="translate(64 0)">${flake(0, 0, 10.5, 1.7)}</g><circle cx="46" cy="0" r="1.9" fill="currentColor"/>`) + flake(0, 0, 25, 3),
+  snow: once(() => pair(FIR + crystal(68, -17, 7)) + crystal(0, 0, 25.9)),
   space: () => `<ellipse rx="70" ry="13" fill="none" stroke="#6fb7ff" stroke-width="1.8" transform="rotate(-9)" opacity=".9"/><circle cx="-60" cy="9" r="9" fill="#f0925a"/><path d="M-68 6Q-60 10-51.5 7M-67.5 12Q-60 15.5-52.5 13" stroke="#c4602f" stroke-width="2" fill="none"/><circle cx="58" cy="-10" r="5.5" fill="#dfe6fb"/><circle cx="56.5" cy="-11.5" r="1.4" fill="#aab6dc"/><circle cx="60" cy="-8" r="1" fill="#aab6dc"/><g fill="#ffe27a"><path d="${burst(38, -20, 5, 1.6, 4)}"/><path d="${burst(-36, -17, 4, 1.4, 4)}"/><path d="${burst(38, 17, 3.5, 1.3, 4)}"/></g>` + art(ROCKET, 1.42, 0, 0, 40),
   sea: () => pair('<path fill="#ff8f7a" d="M40 12Q41-4 33-11 30-15 33-17 39-14 43-6 43-16 40-22 41-26 45-24 49-16 49-6 53-12 58-13 60-10 56-7 50 0 50 12Z"/>' + lines('M26 18Q38 6 50 14T74 10M30 8Q42-2 53 5T70 1', '#8fe4ee', 2.4) + '<circle cx="60" cy="-14" r="3" fill="none" stroke="#dffaff" stroke-width="1.4"/><circle cx="68" cy="-20" r="2" fill="none" stroke="#dffaff" stroke-width="1.2"/>') + art(SHELL, 1.42, 0, 1) + '<circle cy="19" r="5.6" fill="#fdf6ff" stroke="#b9a7d6" stroke-width="1"/><circle cx="-1.8" cy="17.2" r="1.6" fill="#fff"/>',
   christmas: () => pair(lines('M16 8Q46 22 74 2', '#2c7a45', 3) + range(12).map(i => { const x = 22 + i * 4.5, y = 9.5 + Math.sin((x - 14) / 60 * 3.1) * 5 - (x - 14) * .09; return `<path fill="${i % 2 ? '#38a058' : '#2f8a4a'}" d="M${x} ${y}l-5-8 7 4 1-8 3 9 7-3-5 8 4 5-8-2-4 6-2-7-6 1z"/>`; }).join('') + '<circle cx="36" cy="17" r="4" fill="#e8313f"/><circle cx="50" cy="16" r="4" fill="#ffd23f"/><circle cx="63" cy="11" r="4" fill="#e8313f"/><circle cx="34.8" cy="15.5" r="1.2" fill="#fff" opacity=".8"/><circle cx="61.8" cy="9.5" r="1.2" fill="#fff" opacity=".8"/>') + art(line(STAR, '#a86d0c', 1.6), 1.5, 0, 1),
